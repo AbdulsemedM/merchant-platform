@@ -15,6 +15,7 @@
 |---|---|
 | 0.4 | Initial discovery specification. |
 | 0.5 | Confirmed: real product heading to merchant pilot; NestJS + PostgreSQL backend (D-014); offline-first from day one (D-016); Ethiopian + Gregorian calendar (D-017); users may belong to multiple businesses (D-020); negative stock allowed and flagged (D-021); customer credit in MVP (D-022); Android-only pilot on low-end devices (D-023). Added §16 delivery roadmap and §17 architecture summary. Answered §10 questions 1, 8, 12, 33, 37, 38. |
+| 0.5.1 | Client sync engine is synclane 1.0 (D-028); ADR 0001 maps the sync model onto it. |
 
 ------------------------------------------------------------------------
 
@@ -541,7 +542,7 @@ Notifications should be actionable, localized, and configurable. Avoid excessive
 | Main database | PostgreSQL, with row-level security as defense in depth | Confirmed (D-015) |
 | API | REST + OpenAPI, Dart client generated from the contract | Confirmed |
 | Authentication | Phone + SMS OTP, device registration, PIN quick-switch on registered devices | Confirmed (ADR 0004); SMS provider to choose in slice 1 |
-| Offline sync | Durable local outbox, server idempotency, change feed | Confirmed (ADR 0001) |
+| Offline sync | synclane outbox on Drift, server idempotency, change feed | Confirmed (ADR 0001, D-028) |
 | File storage | S3-compatible object storage | Later decision |
 | Notifications | Platform notifications and/or SMS provider | Later decision |
 | Hosting | Docker-based, portable; region/provider to choose before pilot | Open |
@@ -964,6 +965,7 @@ Most importantly, a merchant should be able to complete common daily tasks witho
 | D-025 | Drizzle ORM + PostgreSQL RLS | Confirmed (v0.5) — ADR 0003 |
 | D-026 | Phone OTP + device registration + PIN quick-switch | Proposed — ADR 0004; SMS provider open |
 | D-027 | Hosting provider and region | Open |
+| D-028 | Client sync engine: synclane 1.0 on the app's Drift DB, `accountId` = business | Confirmed (v0.5.1) — ADR 0001 |
 
 ------------------------------------------------------------------------
 
@@ -999,7 +1001,7 @@ Parallel track: merchant interviews and prototype testing (§11) before slice 5 
 
 See `docs/decisions/` for full ADRs.
 
-- **0001 Offline-first sync** — UUIDv7 client IDs, append-only command outbox, idempotent server apply, versioned master data, server state machines, change feed, quarantine.
+- **0001 Offline-first sync** — UUIDv7 client IDs, append-only command outbox, idempotent server apply, versioned master data, server state machines, change feed, quarantine. Built on synclane (D-028).
 - **0002 Integer money and quantity** — santim and thousandths; snapshot conversions and prices on every line.
 - **0003 NestJS + Drizzle + RLS** — modular monolith; `business_id` on every tenant table; `SET LOCAL app.business_id` per request transaction.
 - **0004 Authentication** — phone + SMS OTP, device registration with refresh tokens, PIN quick-switch on registered devices only.

@@ -201,6 +201,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.1"
+  dio:
+    dependency: transitive
+    description:
+      name: dio
+      sha256: "852ec3b48cc431ac04fff978413c541502b67ffc3e26921e74e3d994694192c1"
+      url: "https://pub.dev"
+    source: hosted
+    version: "5.11.1"
+  dio_web_adapter:
+    dependency: transitive
+    description:
+      name: dio_web_adapter
+      sha256: "3a1b2cd7be71086f38504956e3ebcd2837288d231ff454bafa78021244102bfc"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.2.2"
   drift:
     dependency: "direct main"
     description:
@@ -786,6 +802,46 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.1"
+  synclane:
+    dependency: "direct main"
+    description:
+      name: synclane
+      sha256: dc1706182ef75b4019d90d70bd8c4a4a25865f00345c59127b43329c2ecac35a
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
+  synclane_dio:
+    dependency: "direct main"
+    description:
+      name: synclane_dio
+      sha256: df1a27d3397d9b9cdd1eb0f8f2edd91d83e9e9c640182a96750e7b10282c410e
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
+  synclane_drift:
+    dependency: "direct main"
+    description:
+      name: synclane_drift
+      sha256: "8561217a2d4eb2eadd04dcf18b1ee35dd7753bb7e8a151ce8fd67199150d403d"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.1"
+  synclane_flutter:
+    dependency: "direct main"
+    description:
+      name: synclane_flutter
+      sha256: a7de993a90bfb986138e8a36764bd866264fd5ff8dbb3718004378ec364a11e6
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
+  synclane_test:
+    dependency: "direct dev"
+    description:
+      name: synclane_test
+      sha256: "31151b61ad63f12a5f77b96a8b7673e9bf7aae842353efbac38ddee8313f0c79"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
   term_glyph:
     dependency: transitive
     description:
