@@ -60,5 +60,19 @@
   "firstLocationLabel": "Maqaa suuqii kee isa jalqabaa",
   "mainShopDefault": "Suuqii guddaa",
   "signOutAction": "Ba'i",
-  "switchBusinessAction": "Daldala jijjiiri"
+  "switchBusinessAction": "Daldala jijjiiri",
+  "pinSetTitle": "PIN filadhu",
+  "pinConfirmTitle": "PIN irra deebi'ii galchi",
+  "pinSetExplain": "Lakkoofsa 4 hanga 6. Bilbila kana irratti appii banuuf itti fayyadamta, interneetii malees.",
+  "pinMismatch": "PIN-oonni wal hin simne. Irra deebi'ii yaali.",
+  "pinEnterTitle": "PIN kee galchi",
+  "pinWrong": "PIN dogoggora.",
+  "pinLocked": "Yaaliin dogoggoraa baay'ate. Sekondii {seconds} eegi.",
+  "pinDisabled": "Yaaliin dogoggoraa baay'ate. Imeelii ykn bilbilaan irra deebi'ii seeni.",
+  "lockTitle": "Appii kan fayyadamaa jiru eenyu?",
+  "useAnotherAccount": "Herrega biraa fayyadami",
+  "forgotPin": "PIN irraanfatte? Irra deebi'ii seeni",
+  "lockAction": "Cufi",
+  "noticeAccessRemoved": "Seensi kee gara {business} haqameera.",
+  "noticeDeviceRevoked": "Bilbilli kun {business} irraa haqameera."
 }

@@ -49,9 +49,9 @@ void main() {
     server = FakeServer(handle);
     final dio = Dio(BaseOptions(baseUrl: 'http://api.test'))..httpClientAdapter = server;
     final refreshDio = Dio(BaseOptions(baseUrl: 'http://api.test'))..httpClientAdapter = server;
-    store = InMemorySessionStore(session('old-access', 'old-refresh'));
-    return ApiClient(baseUrl: 'http://api.test', store: store, dio: dio, refreshDio: refreshDio, onSessionExpired: () => expired++)
-      ..session = store.session;
+    store = InMemorySessionStore([session('old-access', 'old-refresh')]);
+    return ApiClient(baseUrl: 'http://api.test', store: store, dio: dio, refreshDio: refreshDio, onSessionExpired: (_) => expired++)
+      ..session = store.sessions['u1'];
   }
 
   setUp(() {
@@ -78,7 +78,7 @@ void main() {
     final me = await api.me();
     expect(me.name, 'Almaz');
     expect(refreshes, 1);
-    expect(store.session!.tokens.refreshToken, 'new-refresh');
+    expect(store.sessions['u1']!.tokens.refreshToken, 'new-refresh');
     expect(api.session!.tokens.accessToken, 'new-access');
   });
 
@@ -95,7 +95,7 @@ void main() {
         : json(401, {'code': 'unauthorized', 'message': 'expired'}));
     await expectLater(api.me(), throwsA(isA<ApiException>().having((e) => e.status, 'status', 401)));
     expect(expired, 1);
-    expect(store.session, isNull);
+    expect(store.sessions, isEmpty);
     expect(api.session, isNull);
   });
 

@@ -46,6 +46,7 @@ class _BusinessesScreenState extends ConsumerState<BusinessesScreen> {
     final theme = Theme.of(context);
     final mine = ref.watch(myBusinessesProvider);
     final email = ref.watch(sessionProvider)?.user.email ?? '';
+    final notice = ref.watch(businessNoticeProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -55,7 +56,7 @@ class _BusinessesScreenState extends ConsumerState<BusinessesScreen> {
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: l10n.signOutAction,
-            onPressed: () => ref.read(sessionProvider.notifier).signOut(),
+            onPressed: () => ref.read(accountsProvider.notifier).signOut(),
           ),
         ],
       ),
@@ -67,6 +68,23 @@ class _BusinessesScreenState extends ConsumerState<BusinessesScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              if (notice != null)
+                Card(
+                  key: const ValueKey('business-notice'),
+                  color: theme.colorScheme.errorContainer,
+                  child: ListTile(
+                    leading: const Icon(Icons.info_outline),
+                    title: Text(
+                      notice.code == 'device_revoked'
+                          ? l10n.noticeDeviceRevoked(notice.business)
+                          : l10n.noticeAccessRemoved(notice.business),
+                    ),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => ref.read(businessNoticeProvider.notifier).dismiss(),
+                    ),
+                  ),
+                ),
               if (_error != null) Text(_error!, style: TextStyle(color: theme.colorScheme.error)),
               if (data.invitations.isNotEmpty) ...[
                 Text(l10n.invitationsTitle, style: theme.textTheme.titleMedium),
@@ -92,7 +110,10 @@ class _BusinessesScreenState extends ConsumerState<BusinessesScreen> {
                     leading: const Icon(Icons.storefront),
                     title: Text(business.name, style: theme.textTheme.titleMedium),
                     trailing: const Icon(Icons.chevron_right),
-                    onTap: () => ref.read(selectedBusinessProvider.notifier).select(business),
+                    onTap: () {
+                      ref.read(businessNoticeProvider.notifier).dismiss();
+                      ref.read(selectedBusinessProvider.notifier).select(business);
+                    },
                   ),
                 ),
               if (data.businesses.isEmpty && data.invitations.isEmpty)

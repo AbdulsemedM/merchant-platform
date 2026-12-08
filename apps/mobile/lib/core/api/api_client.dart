@@ -22,7 +22,8 @@ class ApiClient {
   }
 
   final SessionStore store;
-  final void Function()? onSessionExpired;
+  /// Called with the user whose refresh token the server refused.
+  final void Function(String userId)? onSessionExpired;
   final Dio _dio;
   final Dio _refreshDio;
   /// The session the client signs requests with; set after sign-in and at
@@ -108,6 +109,9 @@ class ApiClient {
     return BusinessSummary.fromJson(json['business'] as Map<String, dynamic>);
   }
 
+  /// The caller's roles, permissions per location and device code in a business.
+  Future<BusinessAccess> access(String businessId) async => BusinessAccess.fromJson(await _get('/businesses/$businessId/access'));
+
   // ---- Plumbing ----
 
   Future<Map<String, dynamic>> _get(String path) => _send('GET', path, null);
@@ -160,8 +164,8 @@ class ApiClient {
     } on DioException catch (e) {
       if (e.response?.statusCode == 401) {
         session = null;
-        await store.clear();
-        onSessionExpired?.call();
+        await store.remove(current.user.id);
+        onSessionExpired?.call(current.user.id);
         return handler.next(error);
       }
       // Offline or server trouble: keep the session, report the original failure.

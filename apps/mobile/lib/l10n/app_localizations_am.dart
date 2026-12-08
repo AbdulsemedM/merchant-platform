@@ -206,4 +206,53 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get switchBusinessAction => 'ንግድ ቀይር';
+
+  @override
+  String get pinSetTitle => 'ፒን ይምረጡ';
+
+  @override
+  String get pinConfirmTitle => 'ፒኑን እንደገና ያስገቡ';
+
+  @override
+  String get pinSetExplain =>
+      'ከ4 እስከ 6 አሃዝ። በዚህ ስልክ መተግበሪያውን ለመክፈት ይጠቀሙበታል፤ ያለ ኢንተርኔትም ይሰራል።';
+
+  @override
+  String get pinMismatch => 'ፒኖቹ አይመሳሰሉም። እንደገና ይሞክሩ።';
+
+  @override
+  String get pinEnterTitle => 'ፒንዎን ያስገቡ';
+
+  @override
+  String get pinWrong => 'ፒኑ ትክክል አይደለም።';
+
+  @override
+  String pinLocked(int seconds) {
+    return 'ብዙ የተሳሳቱ ሙከራዎች። $seconds ሰከንድ ይጠብቁ።';
+  }
+
+  @override
+  String get pinDisabled => 'ብዙ የተሳሳቱ ሙከራዎች። በኢሜይል ወይም በስልክ ቁጥርዎ እንደገና ይግቡ።';
+
+  @override
+  String get lockTitle => 'መተግበሪያውን ማን እየተጠቀመ ነው?';
+
+  @override
+  String get useAnotherAccount => 'ሌላ መለያ ይጠቀሙ';
+
+  @override
+  String get forgotPin => 'ፒን ረሱ? እንደገና ይግቡ';
+
+  @override
+  String get lockAction => 'ቆልፍ';
+
+  @override
+  String noticeAccessRemoved(String business) {
+    return 'ወደ $business ያለዎት መዳረሻ ተወግዷል።';
+  }
+
+  @override
+  String noticeDeviceRevoked(String business) {
+    return 'ይህ ስልክ ከ$business ተወግዷል።';
+  }
 }

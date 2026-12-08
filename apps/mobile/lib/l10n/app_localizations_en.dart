@@ -209,4 +209,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get switchBusinessAction => 'Switch business';
+
+  @override
+  String get pinSetTitle => 'Choose a PIN';
+
+  @override
+  String get pinConfirmTitle => 'Enter the PIN again';
+
+  @override
+  String get pinSetExplain =>
+      '4 to 6 digits. You\'ll use it to open the app on this phone, even without internet.';
+
+  @override
+  String get pinMismatch => 'The PINs don\'t match. Try again.';
+
+  @override
+  String get pinEnterTitle => 'Enter your PIN';
+
+  @override
+  String get pinWrong => 'Wrong PIN.';
+
+  @override
+  String pinLocked(int seconds) {
+    return 'Too many wrong tries. Wait $seconds s.';
+  }
+
+  @override
+  String get pinDisabled =>
+      'Too many wrong tries. Sign in with your email or phone again.';
+
+  @override
+  String get lockTitle => 'Who is using the app?';
+
+  @override
+  String get useAnotherAccount => 'Use another account';
+
+  @override
+  String get forgotPin => 'Forgot PIN? Sign in again';
+
+  @override
+  String get lockAction => 'Lock';
+
+  @override
+  String noticeAccessRemoved(String business) {
+    return 'Your access to $business was removed.';
+  }
+
+  @override
+  String noticeDeviceRevoked(String business) {
+    return 'This phone was removed from $business.';
+  }
 }

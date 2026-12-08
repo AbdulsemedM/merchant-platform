@@ -8,4 +8,6 @@ abstract final class Routes {
   static const profile = '/profile';
   static const businesses = '/businesses';
   static const createBusiness = '/businesses/new';
+  static const lock = '/lock';
+  static const setPin = '/pin';
 }

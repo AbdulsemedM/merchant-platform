@@ -1,88 +1,176 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/api/api_error.dart';
 import '../../core/api/models.dart';
 import '../../core/auth/device_id.dart';
+import '../../core/auth/pin_vault.dart';
 import '../../core/auth/session_store.dart';
 import '../localization/app_settings.dart';
 
 final sessionStoreProvider = Provider<SessionStore>((ref) => SecureSessionStore());
+final pinVaultProvider = Provider<PinVault>((ref) => PinVault());
 
-/// The session read from secure storage at startup (overridden in bootstrap).
-final initialSessionProvider = Provider<Session?>((ref) => null);
+/// What bootstrap read from secure storage before the first frame.
+@immutable
+class StartupAccounts {
+  const StartupAccounts({this.sessions = const [], this.withPin = const {}});
+
+  final List<Session> sessions;
+
+  /// Users who have set a PIN on this device.
+  final Set<String> withPin;
+}
+
+final startupAccountsProvider = Provider<StartupAccounts>((ref) => const StartupAccounts());
 
 final deviceIdProvider = Provider<String>((ref) => deviceId(ref.read(sharedPreferencesProvider)));
 
 final apiClientProvider = Provider<ApiClient>((ref) {
-  final client = ApiClient(
+  return ApiClient(
     baseUrl: apiBaseUrl,
     store: ref.read(sessionStoreProvider),
-    // The refresh token was rejected: back to sign-in.
-    onSessionExpired: () => ref.read(sessionProvider.notifier).expired(),
+    // The server refused this person's refresh token: they must sign in again.
+    onSessionExpired: (userId) => ref.read(accountsProvider.notifier).expired(userId),
   );
-  client.session = ref.read(initialSessionProvider);
-  return client;
 });
 
-/// Who is signed in on this device, or null.
-final sessionProvider = NotifierProvider<SessionController, Session?>(SessionController.new);
+/// Everyone signed in on this device, and who is using the app right now.
+@immutable
+class DeviceAccounts {
+  const DeviceAccounts({this.sessions = const {}, this.withPin = const {}, this.activeUserId});
 
-class SessionController extends Notifier<Session?> {
-  @override
-  Session? build() => ref.read(initialSessionProvider);
+  final Map<String, Session> sessions;
+  final Set<String> withPin;
 
+  /// Null while the app is locked (or nobody is signed in).
+  final String? activeUserId;
+
+  Session? get active => activeUserId == null ? null : sessions[activeUserId];
+
+  /// People who can unlock from the lock screen.
+  List<Session> get lockable => [for (final s in sessions.values) if (withPin.contains(s.user.id)) s];
+
+  DeviceAccounts copyWith({Map<String, Session>? sessions, Set<String>? withPin, String? Function()? activeUserId}) =>
+      DeviceAccounts(
+        sessions: sessions ?? this.sessions,
+        withPin: withPin ?? this.withPin,
+        activeUserId: activeUserId != null ? activeUserId() : this.activeUserId,
+      );
+}
+
+final accountsProvider = NotifierProvider<AccountsController, DeviceAccounts>(AccountsController.new);
+
+class AccountsController extends Notifier<DeviceAccounts> {
   ApiClient get _api => ref.read(apiClientProvider);
   SessionStore get _store => ref.read(sessionStoreProvider);
+  PinVault get _pins => ref.read(pinVaultProvider);
 
+  @override
+  DeviceAccounts build() {
+    final startup = ref.read(startupAccountsProvider);
+    final sessions = {for (final s in startup.sessions) s.user.id: s};
+    // Opening the app starts locked. The exception is one person still in
+    // onboarding (no PIN yet): they continue where they left off.
+    final withoutPin = sessions.keys.where((id) => !startup.withPin.contains(id)).toList();
+    final resume = sessions.length == 1 && withoutPin.length == 1 ? withoutPin.single : null;
+    if (resume != null) _api.session = sessions[resume];
+    return DeviceAccounts(sessions: sessions, withPin: startup.withPin, activeUserId: resume);
+  }
+
+  /// After email/phone sign-in: the person is added (or refreshed) and becomes active.
   Future<void> signedIn(SignInResult result) async {
     final session = Session(tokens: result.tokens, user: result.user);
     await _store.write(session);
-    _api.session = session;
-    state = session;
+    _activate(session, {...state.sessions, session.user.id: session});
+  }
+
+  /// After the right PIN on the lock screen.
+  void unlock(String userId) {
+    final session = state.sessions[userId];
+    if (session != null) _activate(session, state.sessions);
+  }
+
+  void lock() {
+    if (state.active == null || !state.withPin.contains(state.activeUserId)) return;
+    _api.session = null;
+    state = state.copyWith(activeUserId: () => null);
+  }
+
+  Future<void> pinSet(String userId, String pin) async {
+    await _pins.setPin(userId, pin);
+    state = state.copyWith(withPin: {...state.withPin, userId});
   }
 
   Future<void> updateProfile({String? name, String? phone}) async {
     final user = await _api.updateMe(name: name, phone: phone);
     // The client's copy has the latest tokens (refreshes rotate them).
-    final session = (_api.session ?? state!).copyWith(user: user);
-    _api.session = session;
+    final session = (_api.session ?? state.active!).copyWith(user: user);
     await _store.write(session);
-    state = session;
+    _activate(session, {...state.sessions, user.id: session});
   }
 
+  /// Signs the active person out of this device: their session, PIN and choices go.
   Future<void> signOut() async {
+    final userId = state.activeUserId;
+    if (userId == null) return;
     try {
       await _api.logout();
     } on Exception {
       // Offline: the server session expires on its own; local sign-out still happens.
     }
-    await _clear();
+    await forget(userId);
   }
 
-  /// The server refused the refresh token (revoked, expired or reused).
-  void expired() => _clear();
+  /// Too many wrong PINs, "forgot PIN", or a refused refresh token.
+  Future<void> forget(String userId) async {
+    await _store.remove(userId);
+    await _pins.remove(userId);
+    await clearUserPrefs(ref, userId);
+    if (state.activeUserId == userId) _api.session = null;
+    state = DeviceAccounts(
+      sessions: {...state.sessions}..remove(userId),
+      withPin: {...state.withPin}..remove(userId),
+      activeUserId: state.activeUserId == userId ? null : state.activeUserId,
+    );
+  }
 
-  Future<void> _clear() async {
-    await _store.clear();
-    _api.session = null;
-    await ref.read(selectedBusinessProvider.notifier).clear();
-    state = null;
+  void expired(String userId) => forget(userId);
+
+  void _activate(Session session, Map<String, Session> sessions) {
+    _api.session = session;
+    state = state.copyWith(sessions: sessions, activeUserId: () => session.user.id);
   }
 }
 
-/// The business the app is working in, remembered across restarts.
+/// The person using the app right now, or null while locked.
+final sessionProvider = Provider<Session?>((ref) => ref.watch(accountsProvider).active);
+
+/// Removes what the app remembers for [userId] (selected business, cached access).
+Future<void> clearUserPrefs(Ref ref, String userId) async {
+  final prefs = ref.read(sharedPreferencesProvider);
+  for (final key in prefs.getKeys().where((k) => k.endsWith('.$userId') || k.contains('.$userId.')).toList()) {
+    await prefs.remove(key);
+  }
+}
+
+/// The business the active person is working in, remembered per person.
 final selectedBusinessProvider = NotifierProvider<SelectedBusinessController, BusinessSummary?>(
   SelectedBusinessController.new,
 );
 
 class SelectedBusinessController extends Notifier<BusinessSummary?> {
-  static const _key = 'business.selected';
+  String? get _userId => ref.read(accountsProvider).activeUserId;
+  String _key(String userId) => 'business.selected.$userId';
 
   @override
   BusinessSummary? build() {
-    final raw = ref.read(sharedPreferencesProvider).getString(_key);
+    final userId = ref.watch(accountsProvider.select((a) => a.activeUserId));
+    if (userId == null) return null;
+    final raw = ref.read(sharedPreferencesProvider).getString(_key(userId));
     if (raw == null) return null;
     try {
       return BusinessSummary.fromJson(jsonDecode(raw) as Map<String, dynamic>);
@@ -92,12 +180,55 @@ class SelectedBusinessController extends Notifier<BusinessSummary?> {
   }
 
   Future<void> select(BusinessSummary business) async {
+    final userId = _userId;
+    if (userId == null) return;
     state = business;
-    await ref.read(sharedPreferencesProvider).setString(_key, jsonEncode(business.toJson()));
+    await ref.read(sharedPreferencesProvider).setString(_key(userId), jsonEncode(business.toJson()));
   }
 
   Future<void> clear() async {
+    final userId = _userId;
     state = null;
-    await ref.read(sharedPreferencesProvider).remove(_key);
+    if (userId != null) await ref.read(sharedPreferencesProvider).remove(_key(userId));
   }
 }
+
+/// Why the app left a business on its own (access removed, device revoked).
+final businessNoticeProvider = NotifierProvider<BusinessNotice, ({String business, String code})?>(BusinessNotice.new);
+
+class BusinessNotice extends Notifier<({String business, String code})?> {
+  @override
+  ({String business, String code})? build() => null;
+
+  void show(String business, String code) => state = (business: business, code: code);
+  void dismiss() => state = null;
+}
+
+/// The active person's access in the selected business: fresh from the API
+/// when online, the cached copy when not. If the server says the person or
+/// this device no longer belongs, the business's local data is dropped
+/// (slice 1 spec §4.9–4.10).
+final accessProvider = FutureProvider<BusinessAccess?>((ref) async {
+  final userId = ref.watch(accountsProvider.select((a) => a.activeUserId));
+  final business = ref.watch(selectedBusinessProvider);
+  if (userId == null || business == null) return null;
+  final prefs = ref.read(sharedPreferencesProvider);
+  final key = 'access.$userId.${business.id}';
+
+  try {
+    final access = await ref.read(apiClientProvider).access(business.id);
+    await prefs.setString(key, jsonEncode(access.toJson()));
+    return access;
+  } on NetworkException {
+    final cached = prefs.getString(key);
+    return cached == null ? null : BusinessAccess.fromJson(jsonDecode(cached) as Map<String, dynamic>);
+  } on ApiException catch (e) {
+    if (const {'access_removed', 'device_revoked', 'business_not_found'}.contains(e.code)) {
+      await prefs.remove(key);
+      ref.read(businessNoticeProvider.notifier).show(business.name, e.code);
+      await ref.read(selectedBusinessProvider.notifier).clear();
+      return null;
+    }
+    rethrow;
+  }
+});

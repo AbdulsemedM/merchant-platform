@@ -43,7 +43,7 @@ class SignInFlowController extends Notifier<SignInFlow?> {
           deviceId: ref.read(deviceIdProvider),
           language: ref.read(appSettingsProvider).locale.languageCode,
         );
-    await ref.read(sessionProvider.notifier).signedIn(result);
+    await ref.read(accountsProvider.notifier).signedIn(result);
     state = null;
   }
 }
@@ -268,7 +268,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       _phoneError = null;
     });
     try {
-      await ref.read(sessionProvider.notifier).updateProfile(name: _name.text.trim(), phone: _phone.text.trim());
+      await ref.read(accountsProvider.notifier).updateProfile(name: _name.text.trim(), phone: _phone.text.trim());
     } on Exception catch (e) {
       setState(() => _phoneError = errorText(e, l10n));
     } finally {

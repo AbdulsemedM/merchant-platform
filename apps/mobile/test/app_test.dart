@@ -17,14 +17,14 @@ void main() {
   });
 
   testWidgets('a set-up Oromo user lands on home with their business', (tester) async {
-    await pumpApp(tester, setUpPrefs('om'), session: signedIn);
+    await pumpApp(tester, setUpPrefs('om'), session: signedIn, pins: {'u1': '1234'}, unlocked: 'u1');
     expect(find.text('Gurgurtaa'), findsOneWidget);
     expect(find.text('0.00 Birrii'), findsOneWidget);
     expect(find.text('Almaz Trading'), findsOneWidget);
   });
 
   testWidgets('Amharic home uses Ethiopian calendar by default', (tester) async {
-    await pumpApp(tester, setUpPrefs('am'), session: signedIn);
+    await pumpApp(tester, setUpPrefs('am'), session: signedIn, pins: {'u1': '1234'}, unlocked: 'u1');
     expect(find.text('ሽያጭ'), findsOneWidget);
     final date = tester.widget<Text>(find.byKey(const ValueKey('today-date'))).data!;
     expect(date, startsWith('ዛሬ · '));
@@ -33,7 +33,7 @@ void main() {
   });
 
   testWidgets('English user can switch to the Ethiopian calendar in settings', (tester) async {
-    await pumpApp(tester, setUpPrefs('en'), session: signedIn);
+    await pumpApp(tester, setUpPrefs('en'), session: signedIn, pins: {'u1': '1234'}, unlocked: 'u1');
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('calendar-ethiopian')));

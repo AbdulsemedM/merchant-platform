@@ -1,0 +1,175 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+/// A person's PIN on this device: a salted slow hash and the failure count.
+/// The PIN never leaves the device and never signs anyone in on the server
+/// (ADR 0004, slice 1 spec §4.5).
+@immutable
+class PinRecord {
+  const PinRecord({required this.salt, required this.hash, required this.iterations, this.failures = 0, this.lockedUntil});
+
+  final String salt;
+  final String hash;
+  final int iterations;
+  final int failures;
+  final DateTime? lockedUntil;
+
+  PinRecord withFailures(int failures, DateTime? lockedUntil) =>
+      PinRecord(salt: salt, hash: hash, iterations: iterations, failures: failures, lockedUntil: lockedUntil);
+
+  Map<String, dynamic> toJson() => {
+    'salt': salt,
+    'hash': hash,
+    'iterations': iterations,
+    'failures': failures,
+    'lockedUntil': lockedUntil?.toIso8601String(),
+  };
+
+  factory PinRecord.fromJson(Map<String, dynamic> json) => PinRecord(
+    salt: json['salt'] as String,
+    hash: json['hash'] as String,
+    iterations: json['iterations'] as int,
+    failures: json['failures'] as int? ?? 0,
+    lockedUntil: json['lockedUntil'] == null ? null : DateTime.parse(json['lockedUntil'] as String),
+  );
+}
+
+sealed class PinCheck {
+  const PinCheck();
+}
+
+class PinOk extends PinCheck {
+  const PinOk();
+}
+
+class PinWrong extends PinCheck {
+  const PinWrong(this.lockedUntil);
+
+  /// Set when this failure started a pause.
+  final DateTime? lockedUntil;
+}
+
+class PinLocked extends PinCheck {
+  const PinLocked(this.until);
+
+  final DateTime until;
+}
+
+/// Too many failures: the PIN is gone and the person must sign in again.
+class PinDisabled extends PinCheck {
+  const PinDisabled();
+}
+
+/// Pause after the n-th wrong PIN in a row: none for the first four, 30 s at
+/// the fifth, doubling after that; the tenth disables the PIN.
+Duration? pauseAfter(int failures) => failures < 5 ? null : Duration(seconds: 30 * (1 << (failures - 5)));
+
+const maxPinFailures = 10;
+
+bool isValidPin(String pin) => RegExp(r'^\d{4,6}$').hasMatch(pin);
+
+/// Stores and checks PINs. Storage is abstract so tests can run in memory.
+class PinVault {
+  PinVault({PinStorage? storage, this.iterations = 120000, DateTime Function()? clock})
+    : _storage = storage ?? SecurePinStorage(),
+      _clock = clock ?? DateTime.now;
+
+  /// PBKDF2-HMAC-SHA256 rounds. Tuned to ~300 ms on a 2 GB Android 8 phone
+  /// (slice 1 spec §8; to confirm on the pilot devices).
+  final int iterations;
+  final PinStorage _storage;
+  final DateTime Function() _clock;
+
+  Future<bool> hasPin(String userId) async => (await _storage.read(userId)) != null;
+
+  Future<void> setPin(String userId, String pin) async {
+    if (!isValidPin(pin)) throw ArgumentError('A PIN is 4 to 6 digits');
+    final salt = List<int>.generate(16, (_) => Random.secure().nextInt(256));
+    final hash = await _derive(pin, salt, iterations);
+    await _storage.write(userId, PinRecord(salt: base64Encode(salt), hash: base64Encode(hash), iterations: iterations));
+  }
+
+  Future<PinCheck> check(String userId, String pin) async {
+    final record = await _storage.read(userId);
+    if (record == null) return const PinDisabled();
+    final now = _clock();
+    final until = record.lockedUntil;
+    if (until != null && now.isBefore(until)) return PinLocked(until);
+
+    final hash = await _derive(pin, base64Decode(record.salt), record.iterations);
+    if (_equal(hash, base64Decode(record.hash))) {
+      if (record.failures > 0) await _storage.write(userId, record.withFailures(0, null));
+      return const PinOk();
+    }
+
+    final failures = record.failures + 1;
+    if (failures >= maxPinFailures) {
+      await _storage.remove(userId);
+      return const PinDisabled();
+    }
+    final pause = pauseAfter(failures);
+    final lockedUntil = pause == null ? null : now.add(pause);
+    await _storage.write(userId, record.withFailures(failures, lockedUntil));
+    return PinWrong(lockedUntil);
+  }
+
+  Future<void> remove(String userId) => _storage.remove(userId);
+
+  static Future<List<int>> _derive(String pin, List<int> salt, int iterations) async {
+    final kdf = Pbkdf2(macAlgorithm: Hmac.sha256(), iterations: iterations, bits: 256);
+    final key = await kdf.deriveKeyFromPassword(password: pin, nonce: salt);
+    return key.extractBytes();
+  }
+
+  /// Constant-time comparison.
+  static bool _equal(List<int> a, List<int> b) {
+    if (a.length != b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) {
+      diff |= a[i] ^ b[i];
+    }
+    return diff == 0;
+  }
+}
+
+abstract class PinStorage {
+  Future<PinRecord?> read(String userId);
+  Future<void> write(String userId, PinRecord record);
+  Future<void> remove(String userId);
+}
+
+class SecurePinStorage implements PinStorage {
+  SecurePinStorage([FlutterSecureStorage? storage]) : _storage = storage ?? const FlutterSecureStorage();
+
+  final FlutterSecureStorage _storage;
+  String _key(String userId) => 'auth.pin.$userId';
+
+  @override
+  Future<PinRecord?> read(String userId) async {
+    final raw = await _storage.read(key: _key(userId));
+    return raw == null ? null : PinRecord.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> write(String userId, PinRecord record) => _storage.write(key: _key(userId), value: jsonEncode(record.toJson()));
+
+  @override
+  Future<void> remove(String userId) => _storage.delete(key: _key(userId));
+}
+
+class InMemoryPinStorage implements PinStorage {
+  final Map<String, PinRecord> records = {};
+
+  @override
+  Future<PinRecord?> read(String userId) async => records[userId];
+
+  @override
+  Future<void> write(String userId, PinRecord record) async => records[userId] = record;
+
+  @override
+  Future<void> remove(String userId) async => records.remove(userId);
+}

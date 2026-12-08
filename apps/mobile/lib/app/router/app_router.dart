@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/sign_in_screens.dart';
 import '../../features/business/business_screens.dart';
 import '../../features/home/home_screen.dart';
+import '../../features/lock/pin_screens.dart';
 import '../../features/onboarding/language_screen.dart';
 import '../../features/settings/settings_screen.dart';
 import '../localization/app_settings.dart';
@@ -13,29 +14,47 @@ import 'routes.dart';
 
 export 'routes.dart';
 
-/// Where a person belongs, in order: choose a language, sign in, say who they
-/// are, pick or create a business, then the app (slice 1 spec §3.1).
+/// Where a person belongs, in order: choose a language, sign in (or unlock
+/// with a PIN when people are already signed in on this phone), say who they
+/// are, pick or create a business, choose a PIN, then the app (slice 1 spec
+/// §3.1, §3.3).
 String? onboardingRedirect({
   required String location,
   required bool hasLanguage,
   required bool signedIn,
+  required bool canUnlock,
   required bool hasName,
   required bool hasBusiness,
+  required bool hasPin,
 }) {
   String? stage(String target, Set<String> allowed) => allowed.contains(location) ? null : target;
 
   if (!hasLanguage) return stage(Routes.language, {Routes.language});
-  if (!signedIn) return stage(Routes.signIn, {Routes.signIn, Routes.signInCode});
+  if (!signedIn) {
+    // From the lock screen, "use another account" goes through sign-in.
+    return canUnlock
+        ? stage(Routes.lock, {Routes.lock, Routes.signIn, Routes.signInCode})
+        : stage(Routes.signIn, {Routes.signIn, Routes.signInCode});
+  }
   if (!hasName) return stage(Routes.profile, {Routes.profile});
   if (!hasBusiness) return stage(Routes.businesses, {Routes.businesses, Routes.createBusiness});
-  const onboarding = {Routes.language, Routes.signIn, Routes.signInCode, Routes.profile, Routes.businesses, Routes.createBusiness};
+  if (!hasPin) return stage(Routes.setPin, {Routes.setPin});
+  const onboarding = {
+    Routes.language,
+    Routes.lock,
+    Routes.signIn,
+    Routes.signInCode,
+    Routes.profile,
+    Routes.businesses,
+    Routes.setPin,
+  };
   return onboarding.contains(location) ? Routes.home : null;
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
   ref.listen(appSettingsProvider, (_, _) => refresh.value++);
-  ref.listen(sessionProvider, (_, _) => refresh.value++);
+  ref.listen(accountsProvider, (_, _) => refresh.value++);
   ref.listen(selectedBusinessProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
@@ -43,13 +62,16 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: Routes.home,
     refreshListenable: refresh,
     redirect: (context, state) {
-      final session = ref.read(sessionProvider);
+      final accounts = ref.read(accountsProvider);
+      final session = accounts.active;
       return onboardingRedirect(
         location: state.matchedLocation,
         hasLanguage: ref.read(appSettingsProvider).hasChosenLanguage,
         signedIn: session != null,
+        canUnlock: accounts.lockable.isNotEmpty,
         hasName: session?.user.name?.isNotEmpty ?? false,
         hasBusiness: ref.read(selectedBusinessProvider) != null,
+        hasPin: accounts.withPin.contains(accounts.activeUserId),
       );
     },
     routes: [
@@ -61,6 +83,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
       GoRoute(path: Routes.businesses, builder: (_, _) => const BusinessesScreen()),
       GoRoute(path: Routes.createBusiness, builder: (_, _) => const CreateBusinessScreen()),
+      GoRoute(path: Routes.lock, builder: (_, _) => const LockScreen()),
+      GoRoute(path: Routes.setPin, builder: (_, _) => const SetPinScreen()),
     ],
   );
 });

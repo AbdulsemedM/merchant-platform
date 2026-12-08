@@ -211,4 +211,54 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get switchBusinessAction => 'Daldala jijjiiri';
+
+  @override
+  String get pinSetTitle => 'PIN filadhu';
+
+  @override
+  String get pinConfirmTitle => 'PIN irra deebi\'ii galchi';
+
+  @override
+  String get pinSetExplain =>
+      'Lakkoofsa 4 hanga 6. Bilbila kana irratti appii banuuf itti fayyadamta, interneetii malees.';
+
+  @override
+  String get pinMismatch => 'PIN-oonni wal hin simne. Irra deebi\'ii yaali.';
+
+  @override
+  String get pinEnterTitle => 'PIN kee galchi';
+
+  @override
+  String get pinWrong => 'PIN dogoggora.';
+
+  @override
+  String pinLocked(int seconds) {
+    return 'Yaaliin dogoggoraa baay\'ate. Sekondii $seconds eegi.';
+  }
+
+  @override
+  String get pinDisabled =>
+      'Yaaliin dogoggoraa baay\'ate. Imeelii ykn bilbilaan irra deebi\'ii seeni.';
+
+  @override
+  String get lockTitle => 'Appii kan fayyadamaa jiru eenyu?';
+
+  @override
+  String get useAnotherAccount => 'Herrega biraa fayyadami';
+
+  @override
+  String get forgotPin => 'PIN irraanfatte? Irra deebi\'ii seeni';
+
+  @override
+  String get lockAction => 'Cufi';
+
+  @override
+  String noticeAccessRemoved(String business) {
+    return 'Seensi kee gara $business haqameera.';
+  }
+
+  @override
+  String noticeDeviceRevoked(String business) {
+    return 'Bilbilli kun $business irraa haqameera.';
+  }
 }
