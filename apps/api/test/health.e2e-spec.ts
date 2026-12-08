@@ -52,6 +52,7 @@ describe('Health (e2e, database down)', () => {
 
   it('GET /ready is 503 with the database marked down', async () => {
     const res = await request(app.getHttpServer()).get('/ready').expect(503);
-    expect(res.body.error.database.status).toBe('down');
+    expect(res.body.code).toBe('service_unavailable');
+    expect(res.body.details.error.database.status).toBe('down');
   });
 });
