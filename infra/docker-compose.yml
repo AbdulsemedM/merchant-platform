@@ -5,7 +5,7 @@ services:
     image: postgres:17-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-stock}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-stock}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copy infra/.env.example to infra/.env}
       POSTGRES_DB: ${POSTGRES_DB:-stock}
     ports:
       - "${POSTGRES_PORT:-55432}:5432"
@@ -24,7 +24,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: postgres://${POSTGRES_USER:-stock}:${POSTGRES_PASSWORD:-stock}@postgres:5432/${POSTGRES_DB:-stock}
+      DATABASE_URL: postgres://${POSTGRES_USER:-stock}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-stock}
     ports:
       - "${API_PORT:-3000}:3000"
     depends_on:
