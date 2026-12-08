@@ -1,0 +1,31 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Node
+node_modules/
+dist/
+coverage/
+*.log
+.pnpm-store/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+*.g.dart.tmp
+apps/mobile/android/local.properties
+apps/mobile/android/key.properties
+*.jks
+*.keystore
