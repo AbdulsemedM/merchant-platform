@@ -20,6 +20,95 @@
   "moneyAmount": "{amount} Birr",
   "@moneyAmount": {
     "description": "An amount of money in Ethiopian Birr. amount is already formatted, e.g. 1,234.50",
-    "placeholders": { "amount": { "type": "String" } }
-  }
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "signInTitle": "Sign in",
+  "signInPrompt": "Enter your email or phone number",
+  "signInHint": "name@example.com or 09…",
+  "signInExplain": "We'll send a 6-digit code to your email.",
+  "codeTitle": "Enter the code",
+  "codeSentTo": "We sent a code to the email linked to {identifier}.",
+  "@codeSentTo": {
+    "placeholders": {
+      "identifier": {
+        "type": "String"
+      }
+    }
+  },
+  "codeResend": "Send a new code",
+  "codeResendIn": "Send a new code in {seconds} s",
+  "@codeResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "codeCheckSpam": "Can't find it? Check your spam folder.",
+  "errorCodeInvalid": "The code is not correct. {count} tries left.",
+  "@errorCodeInvalid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorCodeExpired": "This code has expired. Request a new one.",
+  "errorTooManyRequests": "Too many tries. Wait {seconds} seconds.",
+  "@errorTooManyRequests": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "errorInvalidIdentifier": "Enter an email address or an Ethiopian mobile number.",
+  "errorNoConnection": "No internet connection. Connect and try again. Your saved work is safe.",
+  "errorGeneric": "Something went wrong. Try again.",
+  "errorRequired": "Required",
+  "errorInvalidPhone": "Enter an Ethiopian mobile number (09… or 07…).",
+  "errorPhoneTaken": "This number is linked to another account. Sign in with email or contact support.",
+  "errorPhoneRequired": "Enter the business phone number.",
+  "retryAction": "Try again",
+  "saveAction": "Save",
+  "profileTitle": "About you",
+  "nameLabel": "Your name",
+  "phoneLabel": "Phone number",
+  "phoneHelper": "You can also sign in with this number.",
+  "businessesTitle": "Your businesses",
+  "invitationsTitle": "Invitations",
+  "invitationFrom": "{business} invited you",
+  "@invitationFrom": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptAction": "Accept",
+  "createBusinessAction": "Create a business",
+  "noBusinessYet": "You don't belong to a business yet. Create one, or ask your employer to invite {email}.",
+  "@noBusinessYet": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "createBusinessTitle": "New business",
+  "businessNameLabel": "Business name",
+  "businessPhoneLabel": "Business phone",
+  "businessTypeLabel": "Type of business (optional)",
+  "businessTypeWholesale": "Wholesale",
+  "businessTypeMiniMarket": "Mini-market",
+  "businessTypeShop": "Shop",
+  "businessTypeOther": "Other",
+  "firstLocationLabel": "Name of your first shop",
+  "mainShopDefault": "Main shop",
+  "signOutAction": "Sign out",
+  "switchBusinessAction": "Switch business"
 }

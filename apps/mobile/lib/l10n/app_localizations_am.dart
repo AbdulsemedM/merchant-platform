@@ -63,4 +63,147 @@ class AppLocalizationsAm extends AppLocalizations {
   String moneyAmount(String amount) {
     return '$amount ብር';
   }
+
+  @override
+  String get signInTitle => 'ይግቡ';
+
+  @override
+  String get signInPrompt => 'ኢሜይልዎን ወይም ስልክ ቁጥርዎን ያስገቡ';
+
+  @override
+  String get signInHint => 'name@example.com ወይም 09…';
+
+  @override
+  String get signInExplain => 'ባለ 6 አሃዝ ኮድ ወደ ኢሜይልዎ እንልካለን።';
+
+  @override
+  String get codeTitle => 'ኮዱን ያስገቡ';
+
+  @override
+  String codeSentTo(String identifier) {
+    return 'ከ$identifier ጋር ወደተገናኘው ኢሜይል ኮድ ልከናል።';
+  }
+
+  @override
+  String get codeResend => 'አዲስ ኮድ ላክ';
+
+  @override
+  String codeResendIn(int seconds) {
+    return 'በ$seconds ሰከንድ ውስጥ አዲስ ኮድ መላክ ይችላሉ';
+  }
+
+  @override
+  String get codeCheckSpam => 'ካላገኙት የስፓም (spam) ማህደርዎን ይመልከቱ።';
+
+  @override
+  String errorCodeInvalid(int count) {
+    return 'ኮዱ ትክክል አይደለም። $count ሙከራ ቀርቷል።';
+  }
+
+  @override
+  String get errorCodeExpired => 'ይህ ኮድ ጊዜው አልፏል። አዲስ ኮድ ይጠይቁ።';
+
+  @override
+  String errorTooManyRequests(int seconds) {
+    return 'ብዙ ሙከራዎች ተደርገዋል። $seconds ሰከንድ ይጠብቁ።';
+  }
+
+  @override
+  String get errorInvalidIdentifier => 'ኢሜይል ወይም የኢትዮጵያ ሞባይል ቁጥር ያስገቡ።';
+
+  @override
+  String get errorNoConnection =>
+      'የኢንተርኔት ግንኙነት የለም። ይገናኙና እንደገና ይሞክሩ። የተቀመጠ ስራዎ አይጠፋም።';
+
+  @override
+  String get errorGeneric => 'ችግር ተፈጥሯል። እንደገና ይሞክሩ።';
+
+  @override
+  String get errorRequired => 'ያስፈልጋል';
+
+  @override
+  String get errorInvalidPhone => 'የኢትዮጵያ ሞባይል ቁጥር ያስገቡ (09… ወይም 07…)።';
+
+  @override
+  String get errorPhoneTaken =>
+      'ይህ ቁጥር ከሌላ መለያ ጋር ተገናኝቷል። በኢሜይል ይግቡ ወይም ድጋፍ ሰጪን ያነጋግሩ።';
+
+  @override
+  String get errorPhoneRequired => 'የንግዱን ስልክ ቁጥር ያስገቡ።';
+
+  @override
+  String get retryAction => 'እንደገና ሞክር';
+
+  @override
+  String get saveAction => 'አስቀምጥ';
+
+  @override
+  String get profileTitle => 'ስለ እርስዎ';
+
+  @override
+  String get nameLabel => 'ስምዎ';
+
+  @override
+  String get phoneLabel => 'ስልክ ቁጥር';
+
+  @override
+  String get phoneHelper => 'በዚህ ቁጥርም መግባት ይችላሉ።';
+
+  @override
+  String get businessesTitle => 'የእርስዎ ንግዶች';
+
+  @override
+  String get invitationsTitle => 'ግብዣዎች';
+
+  @override
+  String invitationFrom(String business) {
+    return '$business ጋብዞዎታል';
+  }
+
+  @override
+  String get acceptAction => 'ተቀበል';
+
+  @override
+  String get createBusinessAction => 'ንግድ ይፍጠሩ';
+
+  @override
+  String noBusinessYet(String email) {
+    return 'እስካሁን የየትኛውም ንግድ አባል አይደሉም። ንግድ ይፍጠሩ፣ ወይም አሰሪዎ $emailን እንዲጋብዝ ይጠይቁ።';
+  }
+
+  @override
+  String get createBusinessTitle => 'አዲስ ንግድ';
+
+  @override
+  String get businessNameLabel => 'የንግድ ስም';
+
+  @override
+  String get businessPhoneLabel => 'የንግድ ስልክ';
+
+  @override
+  String get businessTypeLabel => 'የንግድ ዓይነት (አማራጭ)';
+
+  @override
+  String get businessTypeWholesale => 'ጅምላ';
+
+  @override
+  String get businessTypeMiniMarket => 'ሚኒ ማርኬት';
+
+  @override
+  String get businessTypeShop => 'ሱቅ';
+
+  @override
+  String get businessTypeOther => 'ሌላ';
+
+  @override
+  String get firstLocationLabel => 'የመጀመሪያ ሱቅዎ ስም';
+
+  @override
+  String get mainShopDefault => 'ዋና ሱቅ';
+
+  @override
+  String get signOutAction => 'ውጣ';
+
+  @override
+  String get switchBusinessAction => 'ንግድ ቀይር';
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/localization/app_settings.dart';
+import '../../app/session/session_providers.dart';
 import '../../core/utils/date_display.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -57,6 +58,22 @@ class SettingsScreen extends ConsumerWidget {
               style: theme.textTheme.titleMedium,
             ),
           ),
+          if (ref.watch(sessionProvider) != null) ...[
+            const Divider(),
+            ListTile(
+              key: const ValueKey('switch-business'),
+              leading: const Icon(Icons.swap_horiz),
+              title: Text(l10n.switchBusinessAction),
+              // Clearing the selection sends the router to the business list.
+              onTap: () => ref.read(selectedBusinessProvider.notifier).clear(),
+            ),
+            ListTile(
+              key: const ValueKey('sign-out'),
+              leading: const Icon(Icons.logout),
+              title: Text(l10n.signOutAction),
+              onTap: () => ref.read(sessionProvider.notifier).signOut(),
+            ),
+          ],
         ],
       ),
     );

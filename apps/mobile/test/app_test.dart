@@ -1,24 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:stock_mobile/app/app.dart';
-import 'package:stock_mobile/app/localization/app_settings.dart';
 
-Future<void> pumpApp(WidgetTester tester, Map<String, Object> prefs) async {
-  SharedPreferences.setMockInitialValues(prefs);
-  final instance = await SharedPreferences.getInstance();
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(instance)],
-      child: const StockApp(),
-    ),
-  );
-  await tester.pumpAndSettle();
-}
+import 'test_app.dart';
 
 void main() {
-  testWidgets('first launch asks for a language, then shows home in it', (tester) async {
+  testWidgets('first launch asks for a language, then sign-in in that language', (tester) async {
     await pumpApp(tester, {});
     expect(find.text('አማርኛ'), findsOneWidget);
     expect(find.text('Afaan Oromoo'), findsOneWidget);
@@ -26,12 +13,18 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('language-om')));
     await tester.pumpAndSettle();
 
+    expect(find.text('Imeelii ykn lakkoofsa bilbilaa kee galchi'), findsOneWidget);
+  });
+
+  testWidgets('a set-up Oromo user lands on home with their business', (tester) async {
+    await pumpApp(tester, setUpPrefs('om'), session: signedIn);
     expect(find.text('Gurgurtaa'), findsOneWidget);
     expect(find.text('0.00 Birrii'), findsOneWidget);
+    expect(find.text('Almaz Trading'), findsOneWidget);
   });
 
   testWidgets('Amharic home uses Ethiopian calendar by default', (tester) async {
-    await pumpApp(tester, {'settings.language': 'am'});
+    await pumpApp(tester, setUpPrefs('am'), session: signedIn);
     expect(find.text('ሽያጭ'), findsOneWidget);
     final date = tester.widget<Text>(find.byKey(const ValueKey('today-date'))).data!;
     expect(date, startsWith('ዛሬ · '));
@@ -40,7 +33,7 @@ void main() {
   });
 
   testWidgets('English user can switch to the Ethiopian calendar in settings', (tester) async {
-    await pumpApp(tester, {'settings.language': 'en'});
+    await pumpApp(tester, setUpPrefs('en'), session: signedIn);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('calendar-ethiopian')));
