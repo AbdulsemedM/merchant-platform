@@ -1,5 +1,5 @@
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import type * as schema from './schema.js';
+import type { relations } from './relations.js';
 
-/** The injected Drizzle database (`@InjectDrizzle()`). */
-export type Database = NodePgDatabase<typeof schema>;
+/** The injected Drizzle database (`@InjectDrizzle()`). Use it only through `TenantDb`. */
+export type Database = NodePgDatabase<typeof relations>;

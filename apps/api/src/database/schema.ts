@@ -1,11 +1,14 @@
 /**
- * Drizzle schema. Tables are added slice by slice (identity & tenancy first).
+ * Drizzle schema. Tables are added slice by slice.
  *
  * Rules for every table (ADR 0002, ADR 0003):
- * - Tenant tables carry `business_id` and get a row-level security policy in
- *   the same migration.
+ * - Tenant tables carry `business_id` and get a row-level security policy,
+ *   `FORCE ROW LEVEL SECURITY` and `app_user` grants in the same migration.
  * - Money columns are `bigint` santim; quantities are `bigint` thousandths of
  *   the base unit. No `real`/`double precision`/`numeric` for either.
- * - Primary keys are client-generated UUIDv7 (`uuid`), not serials.
+ * - Primary keys are UUIDv7 (`uuid`), not serials: client-generated for
+ *   records the app creates, server-generated otherwise.
+ * - Timestamps are `timestamptz`.
  */
-export {};
+export * from './schema/identity.js';
+export * from './schema/tenancy.js';

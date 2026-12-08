@@ -1,10 +1,12 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { Env } from '../config/env.js';
-import * as schema from './schema.js';
+import { relations } from './relations.js';
+import { TenantDb } from './tenant-db.js';
 
+@Global()
 @Module({
   imports: [
     DrizzleModule.forRootAsync({
@@ -15,9 +17,11 @@ import * as schema from './schema.js';
           connectionString: config.get('DATABASE_URL', { infer: true }),
           max: config.get('DATABASE_POOL_MAX', { infer: true }),
         },
-        schema,
+        relations,
       }),
     }),
   ],
+  providers: [TenantDb],
+  exports: [TenantDb],
 })
 export class DatabaseModule {}
