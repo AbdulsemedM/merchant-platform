@@ -1,26 +1,9 @@
 import type { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
-import type { Express } from 'express';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { v7 as uuid } from 'uuid';
-import { AppModule } from '../src/app.module.js';
-import { Mailer } from '../src/auth/mailer.js';
+import { createTestApp, FakeMailer, randomIp, randomPhone } from './helpers.js';
 
-/** Captures the codes the API would email. */
-class FakeMailer extends Mailer {
-  readonly sent: { to: string; code: string }[] = [];
-  sendSignInCode(to: string, code: string) {
-    this.sent.push({ to, code });
-    return Promise.resolve();
-  }
-  lastCodeFor(to: string) {
-    return this.sent.findLast((m) => m.to === to)?.code;
-  }
-}
-
-const randomPhone = () => `09${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`;
-const randomIp = () => `10.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`;
 const device = () => ({ id: uuid(), model: 'Tecno Spark 8', osVersion: '11', appVersion: '0.1.0' });
 
 describe('Sign-in (e2e, real database)', () => {
@@ -52,13 +35,7 @@ describe('Sign-in (e2e, real database)', () => {
   }
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(Mailer)
-      .useValue(mailer)
-      .compile();
-    app = moduleRef.createNestApplication<INestApplication<App>>();
-    (app.getHttpAdapter().getInstance() as Express).set('trust proxy', true);
-    await app.init();
+    app = await createTestApp(mailer);
   });
 
   afterAll(async () => {
@@ -105,11 +82,11 @@ describe('Sign-in (e2e, real database)', () => {
   });
 
   it('answers an unknown phone exactly like a known one, and sends nothing', async () => {
-    const before = mailer.sent.length;
+    const before = mailer.codes.length;
     const http = api();
     const start = await http.post('/auth/code/start', { identifier: randomPhone() }).expect(202);
     expect(Object.keys(start.body).sort()).toEqual(['challengeId', 'expiresIn', 'resendAfter']);
-    expect(mailer.sent.length).toBe(before);
+    expect(mailer.codes.length).toBe(before);
     const res = await http.post('/auth/code/verify', { challengeId: start.body.challengeId, code: '123456', device: device() }).expect(400);
     expect(res.body.code).toBe('code_invalid');
   });

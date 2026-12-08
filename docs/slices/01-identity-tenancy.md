@@ -175,6 +175,7 @@ All endpoints are in the OpenAPI contract. Errors use one body shape: `{ code, m
 | `POST /businesses` | user | Creates the business, first location, owner membership and device code in one transaction. |
 | `GET /me/businesses` | user | Active memberships and pending invitations. |
 | `POST /invitations/:id/accept` | invited user | The email must match. |
+| `GET /businesses/:bid/access` | member | The caller's roles, personal changes, effective permissions per location, and this device's code (`D03`). The app caches it for offline checks. |
 | `GET/POST/PATCH /businesses/:bid/locations` | `locations.manage` | |
 | `GET/POST/PATCH /businesses/:bid/members` | `employees.manage` | Invite, assign, set personal changes, deactivate. |
 | `GET /businesses/:bid/devices`, `POST …/:id/revoke` | `devices.manage` | |
