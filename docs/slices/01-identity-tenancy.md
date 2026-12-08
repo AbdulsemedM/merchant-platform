@@ -7,12 +7,13 @@
 
 ## 1. Goal
 
-An owner can sign up with a verified email, create a business with shops and warehouses, invite employees by email, give them roles per location, and hand a shared shop phone between staff with a PIN. Every action is attributed to a person and a device.
+An owner can sign up with a verified email, sign in later with that email or their phone number, create a business with shops and warehouses, invite employees by email, give them roles per location, and hand a shared shop phone between staff with a PIN. Every action is attributed to a person and a device.
 
 ## 2. Scope
 
 **In:**
-- email one-time-code sign-in and device registration
+- sign-in with email or phone number; the one-time code always goes by email (no SMS)
+- device registration
 - PIN set-up and quick-switch on a registered device
 - creating a business and switching between businesses
 - locations: shops and warehouses, each with a "can sell" switch
@@ -35,21 +36,21 @@ An owner can sign up with a verified email, create a business with shops and war
 
 ### 3.1 Owner sign-up
 1. Choose a language (already built).
-2. Enter an email address. The app sends a 6-digit code.
+2. Enter an email address or a phone number. The app sends a 6-digit code to the account's email. A new account must start with an email, because a phone number alone has nowhere to send the code.
 3. Enter the code. The device is registered.
-4. A new user enters their name. Their language is taken from step 1.
+4. A new user enters their name and phone number. Their language is taken from step 1.
 5. With no business and no pending invitation, the user taps **Create business** and enters:
-   - **required:** business name; owner phone (`+2519…` or `+2517…`)
+   - **required:** business name; business phone (prefilled from the owner's phone)
    - **optional:** business type (wholesale / mini-market / shop / other), city, address, TIN
    - **first location:** name (default "Main shop"); its code is suggested and can be edited
 6. The owner sets a PIN (4–6 digits) and lands on Home.
 
 ### 3.2 Inviting an employee
-1. Owner or manager opens **Employees → Add** and enters a name and email.
+1. Owner or manager opens **Employees → Add** and enters a name, email and, optionally, phone number.
 2. They pick one or more locations, with a role for each, or "all locations" for a business-wide role.
 3. Optionally, they switch individual permissions on or off.
 4. The server stores the invitation and emails the employee: "<Business> invited you. Install the app and sign in with this email."
-5. The employee signs in with that email (3.1, steps 1–4), sees the invitation, and taps **Accept**. They set a PIN.
+5. The employee signs in with that email (3.1, steps 1–4; afterwards they may use their phone number instead), sees the invitation, and taps **Accept**. They set a PIN.
 
 ### 3.3 Shared phone, quick-switch
 - The lock screen shows a tile for each person who has signed in on this device for the current business.
@@ -69,12 +70,17 @@ An owner can sign up with a verified email, create a business with shops and war
 
 ## 4. Business rules
 
-1. **Identity is a verified email** (D-026). Matching is case-insensitive after trimming. The owner's phone is stored for contact but not verified.
+1. **Identity is a verified email; the phone number is a second way to find the account** (D-026).
+   - Emails match case-insensitively after trimming. Phones are stored in E.164 (`+2519…` or `+2517…`); local forms such as `09…` are accepted and normalized.
+   - Each phone belongs to at most one user. The phone is not verified, because there's no SMS: typing it only sends a code to the email already on that account, so a wrong or claimed number can't be used to get in.
+   - If a phone is already taken by another account, the user is told to sign in with email and contact support. This is handled manually in the pilot.
+   - The sign-in response never reveals whether an email or phone exists. It always says "If this account exists, we sent a code to its email."
 2. **Codes:**
    - 6 digits, valid 10 minutes, single use, hashed at rest
    - 5 wrong attempts invalidate the code
    - a resend is allowed after 60 s; at most 5 codes per email per hour and 20 per IP per hour
-   - the response is the same whether or not the email exists
+   - the response is the same whether or not the email or phone exists
+   - limits count per account, whether it was reached by email or phone
 3. **Tokens:**
    - access token: 15 minutes
    - refresh token: rotates on every use; expires after 90 days unused; reuse of an old token revokes the whole token family
@@ -137,8 +143,8 @@ Slice 1 enforces only the identity and administration permissions. The others ar
 ## 6. Data model (PostgreSQL)
 
 **Global tables (no tenant):**
-- `users(id uuid pk, email citext unique, email_verified_at, name, language, created_at)`
-- `email_codes(id, email citext, code_hash, purpose, expires_at, attempts, consumed_at, ip, created_at)`
+- `users(id uuid pk, email citext unique, email_verified_at, phone text unique null /* E.164, unverified */, name, language, created_at)`
+- `email_codes(id, user_id null, email citext, code_hash, purpose, expires_at, attempts, consumed_at, ip, created_at)`
 - `devices(id uuid pk /* client-generated */, model, os_version, app_version, first_seen_at, last_seen_at)`
 - `refresh_tokens(id, family_id, user_id, device_id, token_hash, expires_at, used_at, revoked_at)`
 
@@ -159,11 +165,11 @@ All endpoints are in the OpenAPI contract. Errors use one body shape: `{ code, m
 
 | Method & path | Who | Notes |
 |---|---|---|
-| `POST /auth/email/start` | public | `{ email }` → `202` always. Rate-limited. |
-| `POST /auth/email/verify` | public | `{ email, code, device }` → tokens, user, memberships, pending invitations. |
+| `POST /auth/code/start` | public | `{ identifier }` (email or phone) → `202` always; returns a `challengeId`. Rate-limited. |
+| `POST /auth/code/verify` | public | `{ challengeId, code, device }` → tokens, user, memberships, pending invitations. |
 | `POST /auth/refresh` | refresh token | Rotates the refresh token; detects reuse. |
 | `POST /auth/logout` | user | Revokes this device's token family. |
-| `PATCH /me` | user | Name, language. |
+| `PATCH /me` | user | Name, phone, language. |
 | `POST /businesses` | user | Creates the business, first location, owner membership and device code in one transaction. |
 | `GET /me/businesses` | user | Active memberships and pending invitations. |
 | `POST /invitations/:id/accept` | invited user | The email must match. |
@@ -177,7 +183,7 @@ Every request under `/businesses/:bid` checks for an active membership and sets 
 ## 8. Mobile
 
 - **Screens:**
-  - email entry and code entry
+  - sign-in entry (email or phone) and code entry
   - profile name
   - create business and pending invitations
   - set PIN, and the lock screen with user tiles
@@ -197,6 +203,8 @@ Every request under `/businesses/:bid` checks for an active membership and sets 
 | Wrong code | "Code is not correct", with the tries left |
 | Expired code, or too many tries | "Request a new code" |
 | Resend too soon | Countdown on the resend button |
+| Phone not linked to any account | Same message as success (no enumeration); the hint says new accounts start with email |
+| Phone already used by another account | "This number is linked to another account. Sign in with email or contact support." |
 | No connection at sign-in | "Connect to the internet to sign in. Your saved work is safe." |
 | Email didn't arrive | After 60 s: resend, plus a hint to check spam |
 | Invitation for another email | Not shown. Invitations only appear for the signed-in email. |
@@ -208,8 +216,8 @@ Every request under `/businesses/:bid` checks for an active membership and sets 
 
 ## 10. Acceptance criteria
 
-1. A new user can sign up with email and code, create a business with one shop, set a PIN and reach Home, in each of am, om and en.
-2. Starting a sign-in reveals nothing about whether an email exists. Rate limits return `429` with `Retry-After`.
+1. A new user can sign up with email and code, then sign in on a second device by typing their phone number and the code from their email, create a business with one shop, set a PIN and reach Home, in each of am, om and en.
+2. Starting a sign-in reveals nothing about whether an email or phone exists. Rate limits return `429` with `Retry-After`.
 3. Reusing a rotated refresh token revokes that token family; the next refresh fails.
 4. An invited cashier assigned to shop A gets `403` on shop B's endpoints, and RLS returns no rows when a query runs with another business's `app.business_id`.
 5. Two people share a device. Each unlocks with their own PIN while in airplane mode, and audit entries made after reconnecting carry the right actor.

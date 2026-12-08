@@ -16,7 +16,7 @@
 | 0.4 | Initial discovery specification. |
 | 0.5 | Confirmed: real product heading to merchant pilot; NestJS + PostgreSQL backend (D-014); offline-first from day one (D-016); Ethiopian + Gregorian calendar (D-017); users may belong to multiple businesses (D-020); negative stock allowed and flagged (D-021); customer credit in MVP (D-022); Android-only pilot on low-end devices (D-023). Added §16 delivery roadmap and §17 architecture summary. Answered §10 questions 1, 8, 12, 33, 37, 38. |
 | 0.5.1 | Client sync engine is synclane 1.0 (D-028); ADR 0001 maps the sync model onto it. |
-| 0.5.2 | Identity is a verified email, not phone + SMS (D-026, ADR 0004 revised). Locations: shops and warehouses with a can-sell switch, added by the owner (D-029). Registration fields (D-030). Role templates with per-person changes (D-031). Answered §10 questions 2–5 and 23–25. Slice 1 spec drafted in `docs/slices/01-identity-tenancy.md`. |
+| 0.5.2 | Identity is a verified email; users sign in with email or phone number, and the code always goes by email, with no SMS (D-026, ADR 0004 revised). Locations: shops and warehouses with a can-sell switch, added by the owner (D-029). Registration fields (D-030). Role templates with per-person changes (D-031). Answered §10 questions 2–5 and 23–25. Slice 1 spec drafted in `docs/slices/01-identity-tenancy.md`. |
 
 ------------------------------------------------------------------------
 
@@ -542,7 +542,7 @@ Notifications should be actionable, localized, and configurable. Avoid excessive
 | ORM / query layer | Drizzle ORM | Confirmed (ADR 0003) |
 | Main database | PostgreSQL, with row-level security as defense in depth | Confirmed (D-015) |
 | API | REST + OpenAPI, Dart client generated from the contract | Confirmed |
-| Authentication | Email + one-time code, device registration, PIN quick-switch on registered devices | Confirmed (ADR 0004); email provider to choose in slice 1 |
+| Authentication | Email or phone + one-time code by email (no SMS), device registration, PIN quick-switch on registered devices | Confirmed (ADR 0004); email provider to choose in slice 1 |
 | Offline sync | synclane outbox on Drift, server idempotency, change feed | Confirmed (ADR 0001, D-028) |
 | File storage | S3-compatible object storage | Later decision |
 | Notifications | Platform notifications and/or SMS provider | Later decision |
@@ -816,7 +816,7 @@ Answered questions are marked with their decision. Do not assume answers to open
 ### Employees and permissions
 
 23. ~~Should the business owner be able to create custom roles?~~ **Not in the pilot: four templates, with per-person permission changes (D-031).**
-24. ~~Should an employee log in with their own phone number, username, PIN, or a combination?~~ **Own email + one-time code once per device, then PIN (D-026).**
+24. ~~Should an employee log in with their own phone number, username, PIN, or a combination?~~ **Email or phone number, with a one-time code sent by email, once per device; then PIN (D-026).**
 25. ~~Should shared devices support quick user switching?~~ **Yes, by PIN on registered devices (D-026).**
 26. Should managers be able to see cost prices and profit?
 27. Should sensitive actions require a manager PIN or approval?
@@ -964,7 +964,7 @@ Most importantly, a merchant should be able to complete common daily tasks witho
 | D-023 | Android only for pilot; Android 8+, ~2 GB RAM | Confirmed (v0.5) |
 | D-024 | Integer money (santim) and quantities (thousandths) | Confirmed (v0.5) — ADR 0002 |
 | D-025 | Drizzle ORM + PostgreSQL RLS | Confirmed (v0.5) — ADR 0003 |
-| D-026 | Email one-time code + device registration + PIN quick-switch | Confirmed (v0.5.2) — ADR 0004; email provider open |
+| D-026 | Sign in with email or phone; code by email only (no SMS); device registration; PIN quick-switch | Confirmed (v0.5.2) — ADR 0004; email provider open |
 | D-027 | Hosting provider and region | Open |
 | D-028 | Client sync engine: synclane 1.0 on the app's Drift DB, `accountId` = business | Confirmed (v0.5.1) — ADR 0001 |
 | D-029 | Locations are shops or warehouses, added by the owner; each has a "can sell" switch | Confirmed (v0.5.2) |
@@ -986,7 +986,7 @@ Each slice begins with a spec in `docs/slices/NN-*.md` that is reviewed before c
 | # | Slice | Outcome |
 |---|---|---|
 | 0 | Foundation | Monorepo, docs, ADRs, Flutter + NestJS scaffolds, docker-compose, CI, localization shell (3 languages + calendar) |
-| 1 | Identity & tenancy | Email sign-in, devices, business create/switch, branches/warehouses, memberships, role templates, branch-scoped permissions, audit log |
+| 1 | Identity & tenancy | Email/phone sign-in (code by email), devices, business create/switch, branches/warehouses, memberships, role templates, branch-scoped permissions, audit log |
 | 2 | Sync engine | Drift schema, outbox, push/pull endpoints, change feed, idempotency, sync status UI |
 | 3 | Catalog | Products, categories, units and versioned conversions, price lists |
 | 4 | Inventory ledger | Opening stock, adjustments, stock count, balance projection, negative-stock flags, low-stock |
@@ -1008,4 +1008,4 @@ See `docs/decisions/` for full ADRs.
 - **0001 Offline-first sync** — UUIDv7 client IDs, append-only command outbox, idempotent server apply, versioned master data, server state machines, change feed, quarantine. Built on synclane (D-028).
 - **0002 Integer money and quantity** — santim and thousandths; snapshot conversions and prices on every line.
 - **0003 NestJS + Drizzle + RLS** — modular monolith; `business_id` on every tenant table; `SET LOCAL app.business_id` per request transaction.
-- **0004 Authentication** — email one-time code, device registration with refresh tokens, PIN quick-switch on registered devices only.
+- **0004 Authentication** — email or phone, one-time code by email, device registration with refresh tokens, PIN quick-switch on registered devices only.
