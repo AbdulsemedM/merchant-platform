@@ -3,6 +3,7 @@ import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthModule } from './auth/auth.module.js';
+import { BusinessModule } from './business/business.module.js';
 import { HttpErrorFilter } from './common/http-error.filter.js';
 import { type Env, envSchema } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -23,6 +24,7 @@ import { HealthModule } from './health/health.module.js';
     DatabaseModule,
     HealthModule,
     AuthModule,
+    BusinessModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
