@@ -1,0 +1,21 @@
+{
+  "@@locale": "am",
+  "appTitle": "Stock",
+  "welcomeTitle": "እንኳን ደህና መጡ",
+  "welcomeSubtitle": "ያለዎትን ይወቁ፣ የሚሸጡትን ይወቁ፣ ገንዘብዎ የት እንደሚሄድ ይወቁ።",
+  "chooseLanguage": "ቋንቋ ይምረጡ",
+  "continueAction": "ቀጥል",
+  "settingsTitle": "ቅንብሮች",
+  "languageLabel": "ቋንቋ",
+  "calendarLabel": "የቀን አቆጣጠር",
+  "calendarEthiopian": "የኢትዮጵያ",
+  "calendarGregorian": "የፈረንጅ",
+  "todayLabel": "ዛሬ",
+  "homeSell": "ሽያጭ",
+  "homeStock": "ዕቃ",
+  "homeMoney": "ገንዘብ",
+  "homeCustomers": "ደንበኞች",
+  "comingSoon": "በቅርቡ ይመጣል",
+  "todaySales": "የዛሬ ሽያጭ",
+  "moneyAmount": "{amount} ብር"
+}

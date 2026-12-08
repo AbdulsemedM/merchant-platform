@@ -1,0 +1,25 @@
+{
+  "@@locale": "en",
+  "appTitle": "Stock",
+  "welcomeTitle": "Welcome",
+  "welcomeSubtitle": "Know what you have, know what you sell, and know where your money goes.",
+  "chooseLanguage": "Choose your language",
+  "continueAction": "Continue",
+  "settingsTitle": "Settings",
+  "languageLabel": "Language",
+  "calendarLabel": "Calendar",
+  "calendarEthiopian": "Ethiopian",
+  "calendarGregorian": "Gregorian",
+  "todayLabel": "Today",
+  "homeSell": "Sell",
+  "homeStock": "Stock",
+  "homeMoney": "Money",
+  "homeCustomers": "Customers",
+  "comingSoon": "Coming soon",
+  "todaySales": "Today's sales",
+  "moneyAmount": "{amount} Birr",
+  "@moneyAmount": {
+    "description": "An amount of money in Ethiopian Birr. amount is already formatted, e.g. 1,234.50",
+    "placeholders": { "amount": { "type": "String" } }
+  }
+}
