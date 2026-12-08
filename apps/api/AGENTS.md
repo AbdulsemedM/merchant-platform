@@ -36,6 +36,7 @@ When a task says how to test, follow it. When it says nothing, cover the behavio
 Read `docs/product-spec.md` and `docs/decisions/` at the repository root before changing behaviour. Non-negotiables:
 
 - Money is integer santim and quantities are integer thousandths of the base unit (ADR 0002). Never floats or `numeric`.
-- Every tenant table has `business_id` and a row-level security policy added in the same migration (ADR 0003).
+- Every tenant table has `business_id` and a row-level security policy added in the same migration (ADR 0003). Add the table to the RLS loop and the `app_user` grants at the end of that migration; drizzle-kit doesn't generate them.
+- Services reach the database only through `TenantDb` (`inBusiness`, `asUser`, `anonymous`), which runs each call in a transaction as `app_user`. Never inject the raw Drizzle client in a service: it connects as the owner and bypasses RLS.
 - Business operations are idempotent, append-only commands keyed by client-generated UUIDv7 (ADR 0001). Never rewrite completed sales, payments or stock movements; correct them with reversing entries.
 - Telemetry vendors are not set up; adding one is a product decision (merchant data leaves our infrastructure).
