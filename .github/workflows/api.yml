@@ -1,0 +1,52 @@
+name: api
+
+on:
+  pull_request:
+    paths: ['apps/api/**', 'packages/api-contract/**', 'infra/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/workflows/api.yml']
+  push:
+    branches: [main]
+    paths: ['apps/api/**', 'packages/api-contract/**', 'infra/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/workflows/api.yml']
+
+concurrency:
+  group: api-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: stock
+          POSTGRES_PASSWORD: stock
+          POSTGRES_DB: stock
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U stock -d stock"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DATABASE_URL: postgres://stock:stock@localhost:5432/stock
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter api lint
+      - run: pnpm --filter api typecheck
+      - run: pnpm --filter api test
+      - run: pnpm --filter api test:e2e
+      - name: OpenAPI contract is up to date
+        run: |
+          pnpm --filter api openapi
+          git diff --exit-code -- packages/api-contract/openapi.json
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build API image
+        run: docker build -f apps/api/Dockerfile -t merchant-platform-api:ci .
