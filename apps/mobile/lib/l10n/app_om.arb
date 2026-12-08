@@ -1,0 +1,21 @@
+{
+  "@@locale": "om",
+  "appTitle": "Stock",
+  "welcomeTitle": "Baga nagaan dhuftan",
+  "welcomeSubtitle": "Waan qabdu beeki, waan gurgurtu beeki, maallaqni kee eessa akka deemu beeki.",
+  "chooseLanguage": "Afaan kee filadhu",
+  "continueAction": "Itti fufi",
+  "settingsTitle": "Qindaa'ina",
+  "languageLabel": "Afaan",
+  "calendarLabel": "Lakkoofsa guyyaa",
+  "calendarEthiopian": "Itoophiyaa",
+  "calendarGregorian": "Faranjii",
+  "todayLabel": "Har'a",
+  "homeSell": "Gurgurtaa",
+  "homeStock": "Meeshaa",
+  "homeMoney": "Maallaqa",
+  "homeCustomers": "Maamiltoota",
+  "comingSoon": "Dhiheenyatti ni dhufa",
+  "todaySales": "Gurgurtaa har'aa",
+  "moneyAmount": "{amount} Birrii"
+}
