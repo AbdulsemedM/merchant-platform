@@ -4,12 +4,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/localization/app_settings.dart';
 import '../../app/router/app_router.dart';
+import '../../app/session/session_providers.dart';
 import '../../core/utils/money.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Slice-0 placeholder home: shows today's date in the chosen calendar, a
-/// sample money figure, and the main action tiles (icon + short label).
-/// The tiles are wired up in later slices.
+/// Placeholder home: the selected business, today's date in the chosen
+/// calendar, a sample money figure, and the main action tiles (icon + short
+/// label). The tiles are wired up in later slices.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -17,6 +18,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(appSettingsProvider);
+    final business = ref.watch(selectedBusinessProvider);
     final theme = Theme.of(context);
 
     final actions = [
@@ -28,7 +30,7 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.appTitle),
+        title: Text(business?.name ?? l10n.appTitle, key: const ValueKey('home-business-name')),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),

@@ -64,4 +64,149 @@ class AppLocalizationsEn extends AppLocalizations {
   String moneyAmount(String amount) {
     return '$amount Birr';
   }
+
+  @override
+  String get signInTitle => 'Sign in';
+
+  @override
+  String get signInPrompt => 'Enter your email or phone number';
+
+  @override
+  String get signInHint => 'name@example.com or 09…';
+
+  @override
+  String get signInExplain => 'We\'ll send a 6-digit code to your email.';
+
+  @override
+  String get codeTitle => 'Enter the code';
+
+  @override
+  String codeSentTo(String identifier) {
+    return 'We sent a code to the email linked to $identifier.';
+  }
+
+  @override
+  String get codeResend => 'Send a new code';
+
+  @override
+  String codeResendIn(int seconds) {
+    return 'Send a new code in $seconds s';
+  }
+
+  @override
+  String get codeCheckSpam => 'Can\'t find it? Check your spam folder.';
+
+  @override
+  String errorCodeInvalid(int count) {
+    return 'The code is not correct. $count tries left.';
+  }
+
+  @override
+  String get errorCodeExpired => 'This code has expired. Request a new one.';
+
+  @override
+  String errorTooManyRequests(int seconds) {
+    return 'Too many tries. Wait $seconds seconds.';
+  }
+
+  @override
+  String get errorInvalidIdentifier =>
+      'Enter an email address or an Ethiopian mobile number.';
+
+  @override
+  String get errorNoConnection =>
+      'No internet connection. Connect and try again. Your saved work is safe.';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Try again.';
+
+  @override
+  String get errorRequired => 'Required';
+
+  @override
+  String get errorInvalidPhone =>
+      'Enter an Ethiopian mobile number (09… or 07…).';
+
+  @override
+  String get errorPhoneTaken =>
+      'This number is linked to another account. Sign in with email or contact support.';
+
+  @override
+  String get errorPhoneRequired => 'Enter the business phone number.';
+
+  @override
+  String get retryAction => 'Try again';
+
+  @override
+  String get saveAction => 'Save';
+
+  @override
+  String get profileTitle => 'About you';
+
+  @override
+  String get nameLabel => 'Your name';
+
+  @override
+  String get phoneLabel => 'Phone number';
+
+  @override
+  String get phoneHelper => 'You can also sign in with this number.';
+
+  @override
+  String get businessesTitle => 'Your businesses';
+
+  @override
+  String get invitationsTitle => 'Invitations';
+
+  @override
+  String invitationFrom(String business) {
+    return '$business invited you';
+  }
+
+  @override
+  String get acceptAction => 'Accept';
+
+  @override
+  String get createBusinessAction => 'Create a business';
+
+  @override
+  String noBusinessYet(String email) {
+    return 'You don\'t belong to a business yet. Create one, or ask your employer to invite $email.';
+  }
+
+  @override
+  String get createBusinessTitle => 'New business';
+
+  @override
+  String get businessNameLabel => 'Business name';
+
+  @override
+  String get businessPhoneLabel => 'Business phone';
+
+  @override
+  String get businessTypeLabel => 'Type of business (optional)';
+
+  @override
+  String get businessTypeWholesale => 'Wholesale';
+
+  @override
+  String get businessTypeMiniMarket => 'Mini-market';
+
+  @override
+  String get businessTypeShop => 'Shop';
+
+  @override
+  String get businessTypeOther => 'Other';
+
+  @override
+  String get firstLocationLabel => 'Name of your first shop';
+
+  @override
+  String get mainShopDefault => 'Main shop';
+
+  @override
+  String get signOutAction => 'Sign out';
+
+  @override
+  String get switchBusinessAction => 'Switch business';
 }

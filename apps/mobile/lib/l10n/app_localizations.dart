@@ -207,6 +207,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} Birr'**
   String moneyAmount(String amount);
+
+  /// No description provided for @signInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInTitle;
+
+  /// No description provided for @signInPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email or phone number'**
+  String get signInPrompt;
+
+  /// No description provided for @signInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'name@example.com or 09…'**
+  String get signInHint;
+
+  /// No description provided for @signInExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send a 6-digit code to your email.'**
+  String get signInExplain;
+
+  /// No description provided for @codeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code'**
+  String get codeTitle;
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to the email linked to {identifier}.'**
+  String codeSentTo(String identifier);
+
+  /// No description provided for @codeResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get codeResend;
+
+  /// No description provided for @codeResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code in {seconds} s'**
+  String codeResendIn(int seconds);
+
+  /// No description provided for @codeCheckSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t find it? Check your spam folder.'**
+  String get codeCheckSpam;
+
+  /// No description provided for @errorCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is not correct. {count} tries left.'**
+  String errorCodeInvalid(int count);
+
+  /// No description provided for @errorCodeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired. Request a new one.'**
+  String get errorCodeExpired;
+
+  /// No description provided for @errorTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait {seconds} seconds.'**
+  String errorTooManyRequests(int seconds);
+
+  /// No description provided for @errorInvalidIdentifier.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an email address or an Ethiopian mobile number.'**
+  String get errorInvalidIdentifier;
+
+  /// No description provided for @errorNoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Connect and try again. Your saved work is safe.'**
+  String get errorNoConnection;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get errorGeneric;
+
+  /// No description provided for @errorRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get errorRequired;
+
+  /// No description provided for @errorInvalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an Ethiopian mobile number (09… or 07…).'**
+  String get errorInvalidPhone;
+
+  /// No description provided for @errorPhoneTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This number is linked to another account. Sign in with email or contact support.'**
+  String get errorPhoneTaken;
+
+  /// No description provided for @errorPhoneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the business phone number.'**
+  String get errorPhoneRequired;
+
+  /// No description provided for @retryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retryAction;
+
+  /// No description provided for @saveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveAction;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get profileTitle;
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get nameLabel;
+
+  /// No description provided for @phoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get phoneLabel;
+
+  /// No description provided for @phoneHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'You can also sign in with this number.'**
+  String get phoneHelper;
+
+  /// No description provided for @businessesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your businesses'**
+  String get businessesTitle;
+
+  /// No description provided for @invitationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitations'**
+  String get invitationsTitle;
+
+  /// No description provided for @invitationFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{business} invited you'**
+  String invitationFrom(String business);
+
+  /// No description provided for @acceptAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get acceptAction;
+
+  /// No description provided for @createBusinessAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a business'**
+  String get createBusinessAction;
+
+  /// No description provided for @noBusinessYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t belong to a business yet. Create one, or ask your employer to invite {email}.'**
+  String noBusinessYet(String email);
+
+  /// No description provided for @createBusinessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New business'**
+  String get createBusinessTitle;
+
+  /// No description provided for @businessNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name'**
+  String get businessNameLabel;
+
+  /// No description provided for @businessPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Business phone'**
+  String get businessPhoneLabel;
+
+  /// No description provided for @businessTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type of business (optional)'**
+  String get businessTypeLabel;
+
+  /// No description provided for @businessTypeWholesale.
+  ///
+  /// In en, this message translates to:
+  /// **'Wholesale'**
+  String get businessTypeWholesale;
+
+  /// No description provided for @businessTypeMiniMarket.
+  ///
+  /// In en, this message translates to:
+  /// **'Mini-market'**
+  String get businessTypeMiniMarket;
+
+  /// No description provided for @businessTypeShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get businessTypeShop;
+
+  /// No description provided for @businessTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get businessTypeOther;
+
+  /// No description provided for @firstLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of your first shop'**
+  String get firstLocationLabel;
+
+  /// No description provided for @mainShopDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Main shop'**
+  String get mainShopDefault;
+
+  /// No description provided for @signOutAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOutAction;
+
+  /// No description provided for @switchBusinessAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch business'**
+  String get switchBusinessAction;
 }
 
 class _AppLocalizationsDelegate
