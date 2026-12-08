@@ -33,8 +33,11 @@ export const emailCodes = pgTable(
   'email_codes',
   {
     id: uuid('id').primaryKey(),
-    /** Null when the identifier matched no account (the code is sent nowhere). */
+    /** Null for a new sign-up, or when the identifier matched no account. */
     userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
+    /** What the person typed, normalized (email or E.164 phone). Rate limits count by it. */
+    identifier: text('identifier').notNull(),
+    /** Where the code was sent; null when the identifier matched no account. */
     email: text('email'),
     codeHash: text('code_hash').notNull(),
     purpose: codePurposeEnum('purpose').notNull(),
@@ -45,7 +48,7 @@ export const emailCodes = pgTable(
     createdAt: createdAt(),
   },
   (t) => [
-    index('email_codes_user_created_idx').on(t.userId, t.createdAt),
+    index('email_codes_identifier_created_idx').on(t.identifier, t.createdAt),
     index('email_codes_ip_created_idx').on(t.ip, t.createdAt),
   ],
 );

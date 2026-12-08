@@ -13,6 +13,9 @@ export default defineConfig({
     root: './',
     include: ['**/*.e2e-spec.ts'],
     globalSetup: ['./test/global-setup.ts'],
-    env: { DATABASE_URL: process.env.DATABASE_URL ?? fileEnv.DATABASE_URL ?? '' },
+    env: {
+      DATABASE_URL: process.env.DATABASE_URL ?? fileEnv.DATABASE_URL ?? '',
+      JWT_SECRET: process.env.JWT_SECRET ?? fileEnv.JWT_SECRET ?? 'e2e-tests-only-not-a-real-secret-0000000',
+    },
   },
 });
