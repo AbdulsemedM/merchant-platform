@@ -160,5 +160,12 @@
   "removeDeviceConfirm": "Namni bilbila kana irra jiru hundi {business} keessaa ni ba'a. Hojiin ammallee hin ergamne ni bada.",
   "changePinAction": "PIN koo jijjiiri",
   "pinCurrentTitle": "PIN kee isa ammaa galchi",
-  "pinChanged": "PIN kee jijjiirameera."
+  "pinChanged": "PIN kee jijjiirameera.",
+  "biometricUnlockLabel": "Faana qubaatiin bani",
+  "biometricUnlockHelper": "Bilbila kana irratti PIN barreessuu irra. PIN kee ammas ni hojjeta.",
+  "biometricWarningTitle": "Faana qubaatiin banuu kaasuu?",
+  "biometricWarning": "Namni faanni quba isaa bilbila kana irratti olkaa'ame kamiyyuu herrega kee banuu danda'a. Kana kan kaaftu yoo faanni quba bilbila irra jiru hundi kan kee ta'e qofa.",
+  "turnOnAction": "Kaasi",
+  "useFingerprintAction": "Faana quba fayyadami",
+  "biometricReason": "{name} ta'uu kee mirkaneessi"
 }

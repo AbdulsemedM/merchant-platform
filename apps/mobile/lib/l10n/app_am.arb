@@ -160,5 +160,12 @@
   "removeDeviceConfirm": "በዚህ ስልክ ላይ ያለ ሁሉ ከ{business} ይወጣል። ገና ያልተላከ ስራ ይጠፋል።",
   "changePinAction": "ፒኔን ቀይር",
   "pinCurrentTitle": "የአሁኑን ፒንዎን ያስገቡ",
-  "pinChanged": "ፒንዎ ተቀይሯል።"
+  "pinChanged": "ፒንዎ ተቀይሯል።",
+  "biometricUnlockLabel": "በጣት አሻራ ክፈት",
+  "biometricUnlockHelper": "በዚህ ስልክ ፒን ከመተየብ ይልቅ። ፒንዎ አሁንም ይሰራል።",
+  "biometricWarningTitle": "በጣት አሻራ መክፈት ይብራ?",
+  "biometricWarning": "በዚህ ስልክ ላይ የጣት አሻራው የተቀመጠ ማንኛውም ሰው መለያዎን መክፈት ይችላል። ይህንን ያብሩ በስልኩ ላይ ያሉት አሻራዎች በሙሉ የእርስዎ ከሆኑ ብቻ ነው።",
+  "turnOnAction": "አብራ",
+  "useFingerprintAction": "የጣት አሻራ ተጠቀም",
+  "biometricReason": "{name} መሆንዎን ያረጋግጡ"
 }

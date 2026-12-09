@@ -12,6 +12,7 @@ import 'package:stock_mobile/app/session/session_providers.dart';
 import 'package:stock_mobile/core/api/api_client.dart';
 import 'package:stock_mobile/core/api/api_error.dart';
 import 'package:stock_mobile/core/api/models.dart';
+import 'package:stock_mobile/core/auth/biometrics.dart';
 import 'package:stock_mobile/core/auth/pin_vault.dart';
 import 'package:stock_mobile/core/auth/session_store.dart';
 import 'package:stock_mobile/core/db/app_database.dart';
@@ -255,6 +256,7 @@ Future<FakeApi> pumpApp(
   FakeApi? api,
   PinVault? vault,
   AppDatabase? db,
+  FakeBiometrics? biometrics,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final instance = await SharedPreferences.getInstance();
@@ -277,6 +279,7 @@ Future<FakeApi> pumpApp(
       startupAccountsProvider.overrideWithValue(StartupAccounts(sessions: all, withPin: pins.keys.toSet())),
       apiClientProvider.overrideWith((ref) => fake),
       appDatabaseProvider.overrideWithValue(db ?? memoryDatabase()),
+      biometricsProvider.overrideWithValue(biometrics ?? FakeBiometrics()),
     ],
   );
   addTearDown(container.dispose);
@@ -321,4 +324,22 @@ Future<void> openSettings(WidgetTester tester) async {
 Future<void> scrollTo(WidgetTester tester, String key) async {
   if (find.byKey(ValueKey(key)).evaluate().isNotEmpty) return;
   await tester.scrollUntilVisible(find.byKey(ValueKey(key)), 200, scrollable: find.byType(Scrollable).hitTestable().first);
+}
+
+/// The phone's biometric check. Unavailable unless a test says otherwise.
+class FakeBiometrics implements Biometrics {
+  bool isAvailable = false;
+
+  /// Whether the next prompts match.
+  bool passes = true;
+  final List<String> prompts = [];
+
+  @override
+  Future<bool> available() async => isAvailable;
+
+  @override
+  Future<bool> authenticate(String reason) async {
+    prompts.add(reason);
+    return passes;
+  }
 }

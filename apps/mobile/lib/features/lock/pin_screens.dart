@@ -168,12 +168,34 @@ class _LockScreenState extends ConsumerState<LockScreen> {
     super.dispose();
   }
 
-  void _choose(Session? session) => setState(() {
-    _chosen = session;
-    _pin = '';
-    _error = null;
-    _lockedUntil = null;
-  });
+  /// The chosen person turned on biometric unlock.
+  bool _canUseBiometric = false;
+
+  Future<void> _choose(Session? session) async {
+    setState(() {
+      _chosen = session;
+      _pin = '';
+      _error = null;
+      _lockedUntil = null;
+      _canUseBiometric = false;
+    });
+    if (session == null) return;
+    final on = await ref.read(pinVaultProvider).biometricEnabled(session.user.id);
+    if (!mounted || _chosen != session) return;
+    setState(() => _canUseBiometric = on);
+    // Ask for the fingerprint straight away; the PIN pad stays for when it fails.
+    if (on) await _useBiometric();
+  }
+
+  Future<void> _useBiometric() async {
+    final chosen = _chosen;
+    if (chosen == null) return;
+    final reason = AppLocalizations.of(context).biometricReason(chosen.user.name ?? chosen.user.email);
+    final ok = await ref.read(biometricsProvider).authenticate(reason);
+    if (!ok || !mounted || _chosen != chosen) return;
+    await ref.read(pinVaultProvider).biometricPassed(chosen.user.id);
+    ref.read(accountsProvider.notifier).unlock(chosen.user.id);
+  }
 
   void _pauseUntil(DateTime until) {
     _lockedUntil = until;
@@ -272,6 +294,14 @@ class _LockScreenState extends ConsumerState<LockScreen> {
                 onChanged: (v) => setState(() => _pin = v),
                 onSubmit: _submit,
               ),
+              if (_canUseBiometric)
+                OutlinedButton.icon(
+                  key: const ValueKey('lock-biometric'),
+                  icon: const Icon(Icons.fingerprint),
+                  label: Text(l10n.useFingerprintAction),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                  onPressed: _busy ? null : _useBiometric,
+                ),
               TextButton(key: const ValueKey('lock-forgot'), onPressed: _forgot, child: Text(l10n.forgotPin)),
             ],
           ],

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/api_error.dart';
 import '../../core/api/models.dart';
+import '../../core/auth/biometrics.dart';
 import '../../core/auth/device_id.dart';
 import '../../core/auth/pin_vault.dart';
 import '../../core/auth/session_store.dart';
@@ -15,6 +16,7 @@ import '../localization/app_settings.dart';
 
 final sessionStoreProvider = Provider<SessionStore>((ref) => SecureSessionStore());
 final pinVaultProvider = Provider<PinVault>((ref) => PinVault());
+final biometricsProvider = Provider<Biometrics>((ref) => DeviceBiometrics());
 
 /// The app's SQLite database. Tests override it with an in-memory one.
 final appDatabaseProvider = Provider<AppDatabase>((ref) {

@@ -297,5 +297,19 @@
   },
   "changePinAction": "Change my PIN",
   "pinCurrentTitle": "Enter your current PIN",
-  "pinChanged": "Your PIN was changed."
+  "pinChanged": "Your PIN was changed.",
+  "biometricUnlockLabel": "Unlock with fingerprint",
+  "biometricUnlockHelper": "Instead of typing your PIN on this phone. Your PIN still works.",
+  "biometricWarningTitle": "Turn on fingerprint unlock?",
+  "biometricWarning": "Anyone whose fingerprint is saved on this phone will be able to open your account. Turn this on only if the phone's fingerprints are all yours.",
+  "turnOnAction": "Turn on",
+  "useFingerprintAction": "Use fingerprint",
+  "biometricReason": "Confirm it's {name}",
+  "@biometricReason": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
