@@ -975,7 +975,7 @@ Most importantly, a merchant should be able to complete common daily tasks witho
 
 ## 15. Immediate next step
 
-Slice 0 (foundation) is in progress. Next: review `docs/slices/01-identity-tenancy.md`, which needs answers to open questions 2–5 and 23–25 before slice 1 is implemented.
+Slices 0 and 1 are built (slice 1's open items are listed in its spec, §11). Next: review `docs/slices/02-sync-engine.md` (sync engine), and answer its open items before it is built.
 
 ------------------------------------------------------------------------
 
