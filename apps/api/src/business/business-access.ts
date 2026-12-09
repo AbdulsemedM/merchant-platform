@@ -12,7 +12,7 @@ import { z } from 'zod';
 import { type MembershipAccess, type Permission, can } from '../access/permissions.js';
 import type { AuthUser } from '../auth/jwt-auth.provider.js';
 import { AppError } from '../common/app-error.js';
-import { businessDevices, membershipLocations, memberships, permissionOverrides } from '../database/schema.js';
+import { businessDevices, membershipLocations, memberships, permissionOverrides, refreshTokens } from '../database/schema.js';
 import { type BusinessContext, TenantDb, type Tx } from '../database/tenant-db.js';
 import type { Actor } from './audit.js';
 
@@ -20,10 +20,20 @@ import type { Actor } from './audit.js';
 export interface BusinessRequest {
   /** For `TenantDb.inBusiness`. */
   ctx: BusinessContext;
-  /** For `audit()`. */
+  /**
+   * Who made the change: the `X-Actor-Id` person when a shared phone sends
+   * someone else's queued work (slice 2 spec §4.1), else the caller. For
+   * `audit()` and the change feed.
+   */
   actor: Actor;
+  /** The signed-in person whose token carried the request. */
+  carrierUserId: string;
+  /** The actor's membership. */
   membershipId: string;
+  /** The actor's roles and permissions. Route permissions are checked against these. */
   access: MembershipAccess;
+  /** False when the actor was deactivated (commands from them are quarantined). */
+  actorActive: boolean;
   /** This device's per-business number (`D03` → 3). */
   deviceCode: number;
 }
@@ -32,6 +42,15 @@ const PERMISSION_KEY = 'business:permission';
 
 /** The caller needs this permission at some location (or business-wide) to call the route. */
 export const RequirePermission = (permission: Permission) => SetMetadata(PERMISSION_KEY, permission);
+
+const ACCEPTS_ACTOR_KEY = 'business:accepts-actor';
+
+/**
+ * Marks a write that phones send through sync, where `X-Actor-Id` may name
+ * someone other than the caller (slice 2 spec §4.1). Elsewhere the header is
+ * refused, so it can't be used to act as another person in administration.
+ */
+export const AcceptsActor = () => SetMetadata(ACCEPTS_ACTOR_KEY, true);
 
 /** The `BusinessRequest` resolved by `BusinessAccessGuard`. */
 export const CurrentBusiness = createParamDecorator(
@@ -100,7 +119,12 @@ export class BusinessAccessGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context
       .switchToHttp()
-      .getRequest<{ params: Record<string, string>; user?: AuthUser | null; business?: BusinessRequest }>();
+      .getRequest<{
+        params: Record<string, string>;
+        headers: Record<string, string | undefined>;
+        user?: AuthUser | null;
+        business?: BusinessRequest;
+      }>();
     // Set by the global authentication guard, which runs first. (AuthenticationContext is empty in guards.)
     const user = request.user;
     if (!user) throw new AppError(HttpStatus.UNAUTHORIZED, 'unauthorized', 'Sign in first.');
@@ -108,6 +132,11 @@ export class BusinessAccessGuard implements CanActivate {
     if (!parsed.success) throw notFound();
     const businessId = parsed.data;
     const ctx: BusinessContext = { businessId, userId: user.id, email: user.email };
+    const actorHeader = request.headers['x-actor-id'];
+    const actorId = actorHeader && actorHeader !== user.id ? actorHeader : null;
+    if (actorId && !this.reflector.getAllAndOverride<boolean>(ACCEPTS_ACTOR_KEY, [context.getHandler(), context.getClass()])) {
+      throw new AppError(HttpStatus.BAD_REQUEST, 'actor_not_accepted', 'X-Actor-Id is only accepted on sync writes.');
+    }
 
     const result = await this.db.inBusiness(ctx, async (tx) => {
       const [membership] = await tx
@@ -118,7 +147,12 @@ export class BusinessAccessGuard implements CanActivate {
       if (membership.status !== 'active') return { kind: 'inactive' as const };
       const deviceCode = await ensureDeviceCode(tx, businessId, user.deviceId);
       if (deviceCode === null) return { kind: 'device_revoked' as const };
-      return { kind: 'ok' as const, membership, deviceCode, access: await loadAccess(tx, businessId, membership) };
+      if (!actorId) {
+        return { kind: 'ok' as const, membership, deviceCode, access: await loadAccess(tx, businessId, membership) };
+      }
+      const actor = await findActor(tx, businessId, actorId, user.deviceId);
+      if (!actor) return { kind: 'actor_not_on_device' as const };
+      return { kind: 'ok' as const, membership: actor, deviceCode, access: await loadAccess(tx, businessId, actor) };
     });
 
     if (result.kind === 'not_member') throw notFound();
@@ -128,11 +162,18 @@ export class BusinessAccessGuard implements CanActivate {
     if (result.kind === 'device_revoked') {
       throw new AppError(HttpStatus.FORBIDDEN, 'device_revoked', 'This phone was removed from this business.');
     }
+    if (result.kind === 'actor_not_on_device') {
+      throw new AppError(HttpStatus.FORBIDDEN, 'actor_not_on_device', 'That person has never signed in on this phone.');
+    }
+    const actorActive = result.membership.status === 'active';
 
     const required = this.reflector.getAllAndOverride<Permission | undefined>(PERMISSION_KEY, [
       context.getHandler(),
       context.getClass(),
     ]);
+    if (required && !actorActive) {
+      throw new AppError(HttpStatus.FORBIDDEN, 'access_removed', "This person's access to this business was removed.");
+    }
     if (required && !can(result.access, required)) {
       throw new AppError(HttpStatus.FORBIDDEN, 'permission_denied', 'You do not have permission to do this.', {
         permission: required,
@@ -141,13 +182,34 @@ export class BusinessAccessGuard implements CanActivate {
 
     request.business = {
       ctx,
-      actor: { businessId, userId: user.id, deviceId: user.deviceId },
+      actor: { businessId, userId: actorId ?? user.id, deviceId: user.deviceId },
+      carrierUserId: user.id,
       membershipId: result.membership.id,
       access: result.access,
+      actorActive,
       deviceCode: result.deviceCode,
     };
     return true;
   }
+}
+
+/**
+ * The actor named by `X-Actor-Id`, if they belong to the business (in any
+ * status) and have signed in on this phone at least once (slice 2 spec §4.2).
+ */
+async function findActor(tx: Tx, businessId: string, userId: string, deviceId: string) {
+  if (!uuidParam.safeParse(userId).success) return null;
+  const [membership] = await tx
+    .select()
+    .from(memberships)
+    .where(and(eq(memberships.businessId, businessId), eq(memberships.userId, userId)));
+  if (!membership || membership.status === 'invited') return null;
+  const [session] = await tx
+    .select({ id: refreshTokens.id })
+    .from(refreshTokens)
+    .where(and(eq(refreshTokens.userId, userId), eq(refreshTokens.deviceId, deviceId)))
+    .limit(1);
+  return session ? membership : null;
 }
 
 function notFound() {

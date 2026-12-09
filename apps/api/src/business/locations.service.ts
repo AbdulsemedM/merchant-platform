@@ -8,6 +8,8 @@ import { audit } from './audit.js';
 import type { BusinessRequest } from './business-access.js';
 import type { CreateLocationBody, UpdateLocationBody } from './business.schemas.js';
 import { suggestLocationCode } from './location-code.js';
+import { appendFeed, etag, idempotent, type WriteRequest, type WriteResult } from '../sync/write.js';
+import type { Actor } from './audit.js';
 
 export const toLocationResponse = (l: Location) => ({
   id: l.id,
@@ -18,6 +20,28 @@ export const toLocationResponse = (l: Location) => ({
   active: l.active,
   version: l.version,
 });
+
+export type LocationResponse = ReturnType<typeof toLocationResponse>;
+
+/** A location's change-feed row. A location belongs to itself, so pulls filter it by its own id. */
+export const locationFeed = (l: Location) => ({
+  entity: 'locations',
+  entityId: l.id,
+  op: 'upsert' as const,
+  data: toLocationResponse(l),
+  version: l.version,
+  locationId: l.id,
+});
+
+const answer = (status: number, l: Location): WriteResult<LocationResponse> => ({
+  status,
+  body: toLocationResponse(l),
+  headers: { ETag: etag(l.version) },
+});
+
+export async function recordLocationWrite(tx: Tx, actor: Actor, l: Location) {
+  await appendFeed(tx, actor, [locationFeed(l)]);
+}
 
 @Injectable()
 export class LocationsService {
@@ -34,16 +58,16 @@ export class LocationsService {
     });
   }
 
-  /** Creates a location. Repeating the call with the same id returns it. */
-  async create(business: BusinessRequest, body: CreateLocationBody) {
+  /** Creates a location: 201, or 200 with the location when its id already exists (a retry). */
+  async create(business: BusinessRequest, body: CreateLocationBody, write: WriteRequest) {
     const { businessId } = business.ctx;
     try {
-      return await this.db.inBusiness(business.ctx, async (tx) => {
+      return await this.db.inBusiness(business.ctx, (tx) => idempotent(tx, business.actor, write, async () => {
         const [existing] = await tx
           .select()
           .from(locations)
           .where(and(eq(locations.id, body.id), eq(locations.businessId, businessId)));
-        if (existing) return { created: false, location: toLocationResponse(existing) };
+        if (existing) return answer(200, existing);
 
         const code = body.code ?? suggestLocationCode(body.name, body.kind, await this.takenCodes(tx, businessId));
         const [location] = await tx
@@ -51,21 +75,26 @@ export class LocationsService {
           .values({ id: body.id, businessId, kind: body.kind, name: body.name, code, canSell: body.canSell ?? body.kind === 'shop' })
           .returning();
         await audit(tx, business.actor, 'location.create', 'location', location.id, null, location);
-        return { created: true, location: toLocationResponse(location) };
-      });
+        await recordLocationWrite(tx, business.actor, location);
+        return answer(201, location);
+      }));
     } catch (error) {
       throw await this.mapConflict(error, business, body.name, body.kind);
     }
   }
 
-  async update(business: BusinessRequest, locationId: string, body: UpdateLocationBody) {
+  /** The base version comes from `If-Match` (sync) or the body (older clients). A stale one is a 412. */
+  async update(business: BusinessRequest, locationId: string, body: UpdateLocationBody, write: WriteRequest) {
     const { businessId } = business.ctx;
+    const baseVersion = write.baseVersion ?? body.version;
     try {
-      return await this.db.inBusiness(business.ctx, async (tx) => {
+      return await this.db.inBusiness(business.ctx, (tx) => idempotent(tx, business.actor, write, async () => {
         const where = and(eq(locations.id, locationId), eq(locations.businessId, businessId));
         const [before] = await tx.select().from(locations).where(where).for('update');
         if (!before) throw new AppError(HttpStatus.NOT_FOUND, 'location_not_found', 'Location not found.');
-        if (body.version !== undefined && body.version !== before.version) throw versionConflict(before.version);
+        if (baseVersion !== undefined && baseVersion !== before.version) {
+          throw versionConflict(before.version, toLocationResponse(before));
+        }
         // Codes appear in transaction numbers; once sales exist (slice 5) a used code becomes fixed.
 
         const [after] = await tx
@@ -80,8 +109,9 @@ export class LocationsService {
           .where(where)
           .returning();
         await audit(tx, business.actor, 'location.update', 'location', after.id, before, after);
-        return toLocationResponse(after);
-      });
+        await recordLocationWrite(tx, business.actor, after);
+        return answer(200, after);
+      }));
     } catch (error) {
       throw await this.mapConflict(error, business, body.name ?? 'location', 'shop');
     }
@@ -105,8 +135,10 @@ export class LocationsService {
   }
 }
 
-export function versionConflict(current: number) {
+/** 412 with the current version and, when given, the current state, so the phone can resolve it (slice 2 spec §4.9). */
+export function versionConflict(current: number, state?: unknown) {
   return new AppError(HttpStatus.PRECONDITION_FAILED, 'version_conflict', 'Someone else changed this. Reload and try again.', {
     currentVersion: current,
+    ...(state === undefined ? {} : { current: state }),
   });
 }

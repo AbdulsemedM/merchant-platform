@@ -1,4 +1,4 @@
-import type { INestApplication } from '@nestjs/common';
+import type { INestApplication, Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import type { Express } from 'express';
 import request from 'supertest';
@@ -24,8 +24,12 @@ export class FakeMailer extends Mailer {
   }
 }
 
-export async function createTestApp(mailer: FakeMailer) {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(Mailer).useValue(mailer).compile();
+/** The app with `mailer` capturing email. `extra` adds test-only modules. */
+export async function createTestApp(mailer: FakeMailer, extra: Type[] = []) {
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule, ...extra] })
+    .overrideProvider(Mailer)
+    .useValue(mailer)
+    .compile();
   const app = moduleRef.createNestApplication<INestApplication<App>>();
   (app.getHttpAdapter().getInstance() as Express).set('trust proxy', true);
   await app.init();

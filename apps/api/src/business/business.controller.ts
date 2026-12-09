@@ -6,6 +6,8 @@ import { z } from 'zod';
 import { errorBody } from '../auth/auth.schemas.js';
 import type { AuthUser } from '../auth/jwt-auth.provider.js';
 import { BusinessAccessGuard, type BusinessRequest, CurrentBusiness, RequirePermission } from './business-access.js';
+import { SyncWrite } from '../sync/sync-write.decorator.js';
+import { send, Write, type WriteRequest } from '../sync/write.js';
 import {
   accessResponse,
   type AuditQuery,
@@ -97,10 +99,16 @@ export class BusinessController {
   /** Business settings: for now the app's lock time (slice 1 spec §3.3). Owners only. */
   @Patch()
   @RequirePermission('business.owner')
+  @SyncWrite()
   @ApiResponse({ status: 200, standardSchema: businessResponse })
-  @ApiResponse({ status: 412, standardSchema: errorBody, description: 'version_conflict' })
-  updateBusiness(@CurrentBusiness() business: BusinessRequest, @Body({ schema: updateBusinessSchema }) body: UpdateBusinessBody) {
-    return this.businesses.update(business, body);
+  @ApiResponse({ status: 412, standardSchema: errorBody, description: 'version_conflict (details.current holds the current state)' })
+  async updateBusiness(
+    @CurrentBusiness() business: BusinessRequest,
+    @Body({ schema: updateBusinessSchema }) body: UpdateBusinessBody,
+    @Write() write: WriteRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return send(res, await this.businesses.update(business, body, write));
   }
 
   // ---- Locations ----
@@ -113,28 +121,32 @@ export class BusinessController {
 
   @Post('locations')
   @RequirePermission('locations.manage')
+  @SyncWrite()
   @ApiResponse({ status: 201, standardSchema: locationResponse })
+  @ApiResponse({ status: 200, standardSchema: locationResponse, description: 'The id already existed (a retry)' })
   @ApiResponse({ status: 409, standardSchema: errorBody, description: 'location_code_taken (details.suggestion) or id_conflict' })
   async createLocation(
     @CurrentBusiness() business: BusinessRequest,
     @Body({ schema: createLocationSchema }) body: CreateLocationBody,
+    @Write() write: WriteRequest,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const result = await this.locations.create(business, body);
-    createdOr200(res, result.created);
-    return result.location;
+    return send(res, await this.locations.create(business, body, write));
   }
 
   @Patch('locations/:locationId')
   @RequirePermission('locations.manage')
+  @SyncWrite()
   @ApiResponse({ status: 200, standardSchema: locationResponse })
-  @ApiResponse({ status: 412, standardSchema: errorBody, description: 'version_conflict' })
-  updateLocation(
+  @ApiResponse({ status: 412, standardSchema: errorBody, description: 'version_conflict (details.current holds the current state)' })
+  async updateLocation(
     @CurrentBusiness() business: BusinessRequest,
     @Param('locationId', { schema: id }) locationId: string,
     @Body({ schema: updateLocationSchema }) body: UpdateLocationBody,
+    @Write() write: WriteRequest,
+    @Res({ passthrough: true }) res: Response,
   ) {
-    return this.locations.update(business, locationId, body);
+    return send(res, await this.locations.update(business, locationId, body, write));
   }
 
   // ---- Members ----
