@@ -66,4 +66,27 @@ void main() {
     expect(storage.records['u1']!.failures, 0);
     expect(await vault.check('u1', '0000'), isA<PinWrong>().having((r) => r.lockedUntil, 'pause', isNull));
   });
+
+  group('calibration', () {
+    test('picks the rounds that take about 300 ms, from a 10k-round probe', () {
+      // Native speed on a slow phone: 10k rounds in 15 ms → 200k for 300 ms.
+      expect(PinVault.iterationsFor(const Duration(milliseconds: 15)), 200000);
+      expect(PinVault.iterationsFor(const Duration(microseconds: 16700)), 179000, reason: 'rounded down to thousands');
+    });
+
+    test('stays within the floor and the ceiling', () {
+      // Pure Dart: 10k rounds in 230 ms would mean 13k; a slower phone hits the floor.
+      expect(PinVault.iterationsFor(const Duration(seconds: 2)), PinVault.minIterations);
+      expect(PinVault.iterationsFor(Duration.zero), PinVault.maxIterations);
+    });
+
+    test('a PIN made without a fixed count records the calibrated count and still checks', () async {
+      final calibrated = PinVault(storage: storage, clock: () => now);
+      await calibrated.setPin('u2', '2468');
+      final rounds = storage.records['u2']!.iterations;
+      expect(rounds, inInclusiveRange(PinVault.minIterations, PinVault.maxIterations));
+      expect(await calibrated.check('u2', '2468'), isA<PinOk>());
+      expect(await vault.check('u2', '2468'), isA<PinOk>(), reason: 'any vault checks with the count in the record');
+    }, timeout: const Timeout(Duration(minutes: 2)));
+  });
 }

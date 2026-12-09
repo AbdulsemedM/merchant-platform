@@ -197,7 +197,9 @@ Every request under `/businesses/:bid` checks for an active membership and sets 
   - tokens in `flutter_secure_storage` (new dependency)
   - a read-only Drift cache of memberships, locations and permissions (`cached_*` tables). The server's answer replaces it whenever the app is online. A business stays on the phone while someone signed in here belongs to it. Removing a person's access drops their rows, and removing the phone drops the whole business for everyone. The user's profile isn't copied into it: it already lives with the session in secure storage (changed during build).
   - PIN hashes per user on this device
-- **Hashing:** before choosing between Argon2id and PBKDF2, benchmark both on a 2 GB Android 8 device. The target is about 300 ms per check.
+- **Hashing:** PBKDF2-HMAC-SHA256, run natively on Android through `cryptography_flutter` (new dependency). The target is about 300 ms per check. Each new PIN is timed on the phone and gets the number of rounds that takes about that long (10k–1M), which is stored with the PIN (decided during build).
+  - Measured on a desktop CPU (`benchmark/pin_hash_core.dart`, compiled): pure-Dart PBKDF2 needs 2.7 s for 120k rounds, so it can't reach a useful strength on a phone. Pure-Dart Argon2id at 19 MiB, t=1 takes 280 ms there, and a low-end phone is several times slower. No native Argon2id exists for Flutter.
+  - Still to do: run `flutter run --profile -t benchmark/pin_hash_benchmark.dart` on a 2 GB Android 8 phone to confirm native speed and the round count chosen there.
 - **Language:** every new string is in en, am and om, and the ARB parity test enforces it.
 
 ## 9. Error states
@@ -236,5 +238,5 @@ Every request under `/businesses/:bid` checks for an active membership and sets 
 1. **Email provider.** Candidates: Amazon SES (cheapest), Postmark or Resend (best deliverability, simplest). Only the email address and the code leave our infrastructure. This is a product decision (AGENTS.md).
 2. **Adoption risk.** Many Merkato cashiers and storekeepers may not have or use email. Check this in merchant interviews. The fallback would be owner-created PIN-only staff (Q24, option 2), which can be added later without a schema change.
 3. **Per-actor authentication in sync (slice 2).** With `accountId` = business, one device queue holds several users' operations. Slice 2 must decide how each request proves its actor: each user's access token per operation, or a device token plus an actor checked against the business's device users.
-4. **PIN hash algorithm.** Pick after the benchmark (section 8).
+4. **PIN hash algorithm.** Decided: native PBKDF2, calibrated per phone (section 8). Still to confirm on a 2 GB Android 8 phone.
 5. **Wiping unsent work when a phone is removed (§4.10).** The cache is wiped today. synclane 1.0 has no way to delete one account's queued operations, so it needs that call upstream before slice 2 queues anything.
