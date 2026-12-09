@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/localization/app_settings.dart';
 import '../../app/router/routes.dart';
 import '../../app/session/session_providers.dart';
+import '../../core/api/error_text.dart';
 import '../../core/utils/date_display.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -73,6 +74,7 @@ class SettingsScreen extends ConsumerWidget {
                 _Link(key: const ValueKey('settings-employees'), icon: Icons.people, label: l10n.employeesTitle, route: Routes.employees),
               if (access.can('devices.manage'))
                 _Link(key: const ValueKey('settings-devices'), icon: Icons.smartphone, label: l10n.devicesTitle, route: Routes.devices),
+              if (access.isOwner) _LockAfterTile(minutes: access.lockAfterMinutes),
             ],
             const Divider(),
             _Link(key: const ValueKey('settings-change-pin'), icon: Icons.pin, label: l10n.changePinAction, route: Routes.changePin),
@@ -175,6 +177,71 @@ class _BiometricSwitchState extends ConsumerState<_BiometricSwitch> {
       subtitle: Text(l10n.biometricUnlockHelper),
       value: _enabled,
       onChanged: _busy ? null : _toggle,
+    );
+  }
+}
+
+/// The business's lock time, for owners (slice 1 spec §3.3). Changing it
+/// needs a connection; every phone picks it up the next time it opens the
+/// business online.
+class _LockAfterTile extends ConsumerStatefulWidget {
+  const _LockAfterTile({required this.minutes});
+
+  final int minutes;
+
+  @override
+  ConsumerState<_LockAfterTile> createState() => _LockAfterTileState();
+}
+
+class _LockAfterTileState extends ConsumerState<_LockAfterTile> {
+  static const _choices = [1, 2, 5, 10, 15, 30];
+  bool _busy = false;
+
+  Future<void> _choose() async {
+    final l10n = AppLocalizations.of(context);
+    final choices = {..._choices, widget.minutes}.toList()..sort();
+    final picked = await showDialog<int>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l10n.lockAfterLabel),
+        children: [
+          RadioGroup<int>(
+            groupValue: widget.minutes,
+            onChanged: (m) => Navigator.of(context).pop(m),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final m in choices)
+                  RadioListTile<int>(key: ValueKey('lock-after-$m'), value: m, title: Text(l10n.lockAfterMinutes(m))),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    if (picked == null || picked == widget.minutes || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(apiClientProvider).setLockAfter(ref.read(selectedBusinessProvider)!.id, picked);
+      // Reloads access, which carries the new time to the auto-lock and the cache.
+      ref.invalidate(accessProvider);
+    } on Exception catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorText(e, l10n))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListTile(
+      key: const ValueKey('settings-lock-after'),
+      leading: const Icon(Icons.timer_outlined),
+      title: Text(l10n.lockAfterLabel),
+      subtitle: Text(l10n.lockAfterMinutes(widget.minutes)),
+      trailing: _busy ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)) : null,
+      onTap: _busy ? null : _choose,
     );
   }
 }

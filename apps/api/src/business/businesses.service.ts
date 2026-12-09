@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { v7 as uuid } from 'uuid';
 import { permissionsAt } from '../access/permissions.js';
 import type { AuthUser } from '../auth/jwt-auth.provider.js';
@@ -10,7 +10,8 @@ import { type Business, businesses, locations, memberships } from '../database/s
 import { TenantDb } from '../database/tenant-db.js';
 import { audit } from './audit.js';
 import { type BusinessRequest, ensureDeviceCode } from './business-access.js';
-import type { CreateBusinessBody } from './business.schemas.js';
+import type { CreateBusinessBody, UpdateBusinessBody } from './business.schemas.js';
+import { versionConflict } from './locations.service.js';
 import { formatDeviceCode, suggestLocationCode } from './location-code.js';
 
 export const toBusinessResponse = (b: Business) => ({
@@ -21,6 +22,7 @@ export const toBusinessResponse = (b: Business) => ({
   city: b.city,
   address: b.address,
   tin: b.tin,
+  lockAfterMinutes: b.lockAfterMinutes,
   version: b.version,
 });
 
@@ -175,12 +177,16 @@ export class BusinessesService {
   /** The caller's own roles and effective permissions, for the app's offline cache. */
   async access(business: BusinessRequest) {
     const { access } = business;
-    const locationIds = await this.db.inBusiness(business.ctx, async (tx) => {
+    const { locationIds, lockAfterMinutes } = await this.db.inBusiness(business.ctx, async (tx) => {
       const rows = await tx
         .select({ id: locations.id })
         .from(locations)
         .where(and(eq(locations.businessId, business.ctx.businessId), eq(locations.active, true)));
-      return rows.map((r) => r.id);
+      const [b] = await tx
+        .select({ lockAfterMinutes: businesses.lockAfterMinutes })
+        .from(businesses)
+        .where(eq(businesses.id, business.ctx.businessId));
+      return { locationIds: rows.map((r) => r.id), lockAfterMinutes: b.lockAfterMinutes };
     });
     const permissionsByLocation: Record<string, string[]> = {};
     for (const id of locationIds) {
@@ -194,7 +200,25 @@ export class BusinessesService {
       overrides: access.overrides,
       permissionsByLocation,
       deviceCode: formatDeviceCode(business.deviceCode),
+      lockAfterMinutes,
     };
+  }
+
+  /** Business settings only an owner changes (the route requires `business.owner`). */
+  async update(business: BusinessRequest, body: UpdateBusinessBody) {
+    const { businessId } = business.ctx;
+    return this.db.inBusiness(business.ctx, async (tx) => {
+      const where = eq(businesses.id, businessId);
+      const [before] = await tx.select().from(businesses).where(where).for('update');
+      if (body.version !== undefined && body.version !== before.version) throw versionConflict(before.version);
+      const [after] = await tx
+        .update(businesses)
+        .set({ lockAfterMinutes: body.lockAfterMinutes, version: sql`${businesses.version} + 1` })
+        .where(where)
+        .returning();
+      await audit(tx, business.actor, 'business.update', 'business', businessId, toBusinessResponse(before), toBusinessResponse(after));
+      return toBusinessResponse(after);
+    });
   }
 
 }

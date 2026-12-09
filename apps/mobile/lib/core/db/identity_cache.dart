@@ -65,6 +65,7 @@ class IdentityCache {
             businessWideRole: Value(access.businessWideRole),
             deviceCode: access.deviceCode,
             permissionsByLocation: jsonEncode(access.toJson()['permissionsByLocation']),
+            lockAfterMinutes: Value(access.lockAfterMinutes),
             fetchedAt: DateTime.now(),
           ),
         );
@@ -80,6 +81,7 @@ class IdentityCache {
       'businessWideRole': row.businessWideRole,
       'permissionsByLocation': jsonDecode(row.permissionsByLocation),
       'deviceCode': row.deviceCode,
+      'lockAfterMinutes': row.lockAfterMinutes,
     });
   }
 

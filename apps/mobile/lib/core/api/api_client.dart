@@ -112,6 +112,10 @@ class ApiClient {
   /// The caller's roles, permissions per location and device code in a business.
   Future<BusinessAccess> access(String businessId) async => BusinessAccess.fromJson(await _get('/businesses/$businessId/access'));
 
+  /// Owners only: the minutes without a touch before the app locks (1 to 60).
+  Future<void> setLockAfter(String businessId, int minutes) =>
+      _send('PATCH', '/businesses/$businessId', {'lockAfterMinutes': minutes});
+
   // ---- Locations ----
 
   Future<List<Location>> locations(String businessId) async =>

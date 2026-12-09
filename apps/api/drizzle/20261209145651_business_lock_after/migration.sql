@@ -1,0 +1,2 @@
+ALTER TABLE "businesses" ADD COLUMN "lock_after_minutes" integer DEFAULT 5 NOT NULL;--> statement-breakpoint
+ALTER TABLE "businesses" ADD CONSTRAINT "businesses_lock_after_range" CHECK ("lock_after_minutes" BETWEEN 1 AND 60);

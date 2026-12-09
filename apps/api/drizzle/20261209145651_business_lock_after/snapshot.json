@@ -1,0 +1,76 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "7d784c01-a2d5-4a30-b42f-fd0b6da760ef",
+  "prevIds": [
+    "d07cd497-46fd-483e-b443-e30cc99f8e7e"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "businesses",
+        "lock_after_minutes"
+      ],
+      "writes": [
+        "s|col|public.businesses.lock_after_minutes",
+        "n|col|public.businesses.lock_after_minutes",
+        "e|col|public.businesses.lock_after_minutes"
+      ],
+      "reads": [
+        "n|tbl|public.businesses",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "businesses"
+      ],
+      "writes": [
+        "s|ck|public.businesses.businesses_lock_after_range",
+        "n|ck|public.businesses.businesses_lock_after_range",
+        "e|ck|public.businesses.businesses_lock_after_range",
+        "n|con|public.businesses.businesses_lock_after_range"
+      ],
+      "reads": [
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.businesses.lock_after_minutes"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "businesses",
+        "name": "lock_after_minutes",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "5",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "businesses",
+        "name": "businesses_lock_after_range",
+        "value": "\"lock_after_minutes\" BETWEEN 1 AND 60",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

@@ -52,6 +52,9 @@ class CachedAccess extends Table {
 
   /// `{locationId: [permission, …]}` as JSON. Always replaced whole, never queried inside.
   TextColumn get permissionsByLocation => text()();
+
+  /// The business's lock time when this was fetched (added in schema 2).
+  IntColumn get lockAfterMinutes => integer().withDefault(const Constant(5))();
   DateTimeColumn get fetchedAt => dateTime()();
 
   @override
@@ -88,10 +91,13 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.onDevice() => AppDatabase(driftDatabase(name: 'stock'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.addColumn(cachedAccess, cachedAccess.lockAfterMinutes);
+    },
     // Deleting a business removes its rows in the other tables.
     beforeOpen: (details) async => customStatement('PRAGMA foreign_keys = ON'),
   );

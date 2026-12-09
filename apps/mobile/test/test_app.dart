@@ -97,6 +97,19 @@ class FakeApi extends ApiClient {
     return accessResult;
   }
 
+  @override
+  Future<void> setLockAfter(String businessId, int minutes) async {
+    await _write({'op': 'setLockAfter', 'minutes': minutes});
+    final a = accessResult;
+    accessResult = BusinessAccess(
+      membershipId: a.membershipId,
+      businessWideRole: a.businessWideRole,
+      permissionsByLocation: a.permissionsByLocation,
+      deviceCode: a.deviceCode,
+      lockAfterMinutes: minutes,
+    );
+  }
+
   // ---- Administration ----
 
   List<Location> locationList = [mainShop];

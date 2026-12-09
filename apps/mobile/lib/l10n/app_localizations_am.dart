@@ -557,4 +557,12 @@ class AppLocalizationsAm extends AppLocalizations {
   String biometricReason(String name) {
     return '$name መሆንዎን ያረጋግጡ';
   }
+
+  @override
+  String get lockAfterLabel => 'ከዚህ በኋላ ቆልፍ';
+
+  @override
+  String lockAfterMinutes(int count) {
+    return 'ሳይነካ $count ደቂቃ ሲቆይ';
+  }
 }

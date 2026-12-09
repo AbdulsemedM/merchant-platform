@@ -1107,6 +1107,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm it\'s {name}'**
   String biometricReason(String name);
+
+  /// No description provided for @lockAfterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after'**
+  String get lockAfterLabel;
+
+  /// No description provided for @lockAfterMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'After {count} min without a touch'**
+  String lockAfterMinutes(int count);
 }
 
 class _AppLocalizationsDelegate

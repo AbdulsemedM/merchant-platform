@@ -22,6 +22,8 @@ import {
   locationResponse,
   memberResponse,
   myBusinessesResponse,
+  type UpdateBusinessBody,
+  updateBusinessSchema,
   type UpdateLocationBody,
   updateLocationSchema,
   type UpdateMemberBody,
@@ -90,6 +92,15 @@ export class BusinessController {
   @ApiResponse({ status: 200, standardSchema: accessResponse })
   access(@CurrentBusiness() business: BusinessRequest) {
     return this.businesses.access(business);
+  }
+
+  /** Business settings: for now the app's lock time (slice 1 spec §3.3). Owners only. */
+  @Patch()
+  @RequirePermission('business.owner')
+  @ApiResponse({ status: 200, standardSchema: businessResponse })
+  @ApiResponse({ status: 412, standardSchema: errorBody, description: 'version_conflict' })
+  updateBusiness(@CurrentBusiness() business: BusinessRequest, @Body({ schema: updateBusinessSchema }) body: UpdateBusinessBody) {
+    return this.businesses.update(business, body);
   }
 
   // ---- Locations ----

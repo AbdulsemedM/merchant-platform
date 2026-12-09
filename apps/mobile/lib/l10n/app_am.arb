@@ -167,5 +167,7 @@
   "biometricWarning": "በዚህ ስልክ ላይ የጣት አሻራው የተቀመጠ ማንኛውም ሰው መለያዎን መክፈት ይችላል። ይህንን ያብሩ በስልኩ ላይ ያሉት አሻራዎች በሙሉ የእርስዎ ከሆኑ ብቻ ነው።",
   "turnOnAction": "አብራ",
   "useFingerprintAction": "የጣት አሻራ ተጠቀም",
-  "biometricReason": "{name} መሆንዎን ያረጋግጡ"
+  "biometricReason": "{name} መሆንዎን ያረጋግጡ",
+  "lockAfterLabel": "ከዚህ በኋላ ቆልፍ",
+  "lockAfterMinutes": "ሳይነካ {count} ደቂቃ ሲቆይ"
 }

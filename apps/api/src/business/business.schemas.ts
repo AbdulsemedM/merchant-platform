@@ -42,8 +42,19 @@ export const businessResponse = z.object({
   city: z.string().nullable(),
   address: z.string().nullable(),
   tin: z.string().nullable(),
+  lockAfterMinutes: z.number().int().describe('The app locks after this many minutes without a touch'),
   version: z.number().int(),
 });
+
+/** Lock time choices: 1 to 60 minutes (slice 1 spec §3.3). */
+export const lockAfterMinutes = z.number().int().min(1).max(60);
+
+export const updateBusinessSchema = z.strictObject({
+  lockAfterMinutes: lockAfterMinutes.optional(),
+  /** When given, the update is refused with 412 if the business changed since. */
+  version: z.number().int().positive().optional(),
+});
+export type UpdateBusinessBody = z.infer<typeof updateBusinessSchema>;
 
 export const myBusinessesResponse = z.object({
   businesses: z.array(z.object({ business: businessResponse, membershipId: z.uuid(), role: role.nullable() })),
@@ -94,6 +105,7 @@ export const accessResponse = z.object({
   /** Effective permissions per location the member can work at. */
   permissionsByLocation: z.record(z.string(), z.array(z.enum(PERMISSIONS))),
   deviceCode: z.string().describe('This device in transaction numbers, e.g. D03'),
+  lockAfterMinutes: z.number().int().describe("The business's lock time, cached by the app"),
 });
 
 // ---- Members --------------------------------------------------------------

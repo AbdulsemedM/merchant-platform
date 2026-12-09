@@ -71,6 +71,26 @@ describe('Business admin (e2e, real database)', () => {
     expect(stale.body).toMatchObject({ code: 'version_conflict', details: { currentVersion: 2 } });
   });
 
+  it('lets only an owner change the lock time; members see it in their access', async () => {
+    const { owner, base, shopId } = await ownerWithBusiness();
+    expect((await owner.get(`${base}/access`).expect(200)).body.lockAfterMinutes).toBe(5);
+
+    const changed = await owner.patch(base, { lockAfterMinutes: 2, version: 1 }).expect(200);
+    expect(changed.body).toMatchObject({ lockAfterMinutes: 2, version: 2 });
+    expect((await owner.patch(base, { lockAfterMinutes: 10, version: 1 }).expect(412)).body.code).toBe('version_conflict');
+    await owner.patch(base, { lockAfterMinutes: 0 }).expect(400);
+    await owner.patch(base, { lockAfterMinutes: 61 }).expect(400);
+    await owner.patch(base, { name: 'Renamed' }).expect(400); // only the lock time, for now
+
+    const { person: manager } = await join(owner, base, { locations: [{ locationId: shopId, role: 'manager' }] });
+    expect((await manager.get(`${base}/access`).expect(200)).body.lockAfterMinutes).toBe(2);
+    const denied = await manager.patch(base, { lockAfterMinutes: 30 }).expect(403);
+    expect(denied.body).toMatchObject({ code: 'permission_denied', details: { permission: 'business.owner' } });
+
+    const audit = await owner.get(`${base}/audit?entity=business`).expect(200);
+    expect(audit.body.items[0]).toMatchObject({ action: 'business.update', before: { lockAfterMinutes: 5 }, after: { lockAfterMinutes: 2 } });
+  });
+
   it('invites a cashier by email, who accepts and gets only their shop', async () => {
     const { owner, base, businessId, shopId } = await ownerWithBusiness();
     const email = `cashier-${uuid()}@example.com`;

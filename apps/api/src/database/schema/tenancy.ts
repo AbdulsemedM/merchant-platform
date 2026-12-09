@@ -37,6 +37,8 @@ export const businesses = pgTable(
     city: text('city'),
     address: text('address'),
     tin: text('tin'),
+    /** The app locks after this many minutes without a touch (slice 1 spec §3.3). The owner sets it. */
+    lockAfterMinutes: integer('lock_after_minutes').notNull().default(5),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id),
@@ -46,6 +48,7 @@ export const businesses = pgTable(
   (t) => [
     check('businesses_business_id_is_id', sql`${t.businessId} = ${t.id}`),
     check('businesses_name_present', sql`length(btrim(${t.name})) > 0`),
+    check('businesses_lock_after_range', sql`${t.lockAfterMinutes} BETWEEN 1 AND 60`),
   ],
 );
 
