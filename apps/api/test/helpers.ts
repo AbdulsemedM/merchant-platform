@@ -36,22 +36,30 @@ export const randomIp = () =>
   `10.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`;
 export const randomPhone = () => `09${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`;
 
-/** A signed-in person on their own device, with a small request helper. */
+/** A signed-in person on a device, with a small request helper. */
 export interface Session {
   email: string;
   userId: string;
   deviceId: string;
   token: string;
+  refreshToken: string;
+  /** Spends the refresh token; answers 200 with a new pair or 401. */
+  refresh: () => request.Test;
   get: (path: string) => request.Test;
   post: (path: string, body?: object) => request.Test;
   patch: (path: string, body: object) => request.Test;
 }
 
-export async function signUp(app: INestApplication<App>, mailer: FakeMailer, email = `user-${uuid()}@example.com`): Promise<Session> {
+/** Signs `email` in on `deviceId`: a new phone unless given, so two people can share one. */
+export async function signUp(
+  app: INestApplication<App>,
+  mailer: FakeMailer,
+  email = `user-${uuid()}@example.com`,
+  deviceId = uuid(),
+): Promise<Session> {
   const ip = randomIp();
   const http = () => request(app.getHttpServer());
   const start = await http().post('/auth/code/start').set('X-Forwarded-For', ip).send({ identifier: email }).expect(202);
-  const deviceId = uuid();
   const res = await http()
     .post('/auth/code/verify')
     .set('X-Forwarded-For', ip)
@@ -64,6 +72,8 @@ export async function signUp(app: INestApplication<App>, mailer: FakeMailer, ema
     userId: res.body.user.id,
     deviceId,
     token,
+    refreshToken: res.body.refreshToken,
+    refresh: () => http().post('/auth/refresh').set('X-Forwarded-For', ip).send({ refreshToken: res.body.refreshToken }),
     get: (path) => auth(http().get(path)),
     post: (path, body) => auth(http().post(path)).send(body),
     patch: (path, body) => auth(http().patch(path)).send(body),

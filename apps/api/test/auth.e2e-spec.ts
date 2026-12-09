@@ -116,6 +116,16 @@ describe('Sign-in (e2e, real database)', () => {
     expect(Number(res.headers['retry-after'])).toBeGreaterThan(0);
   });
 
+  it('limits sign-in codes per network address to 20 an hour', async () => {
+    const http = api();
+    for (let i = 0; i < 20; i++) await http.post('/auth/code/start', { identifier: `ip-${i}-${uuid()}@example.com` }).expect(202);
+    const res = await http.post('/auth/code/start', { identifier: `ip-${uuid()}@example.com` }).expect(429);
+    expect(res.body.code).toBe('too_many_requests');
+    expect(Number(res.headers['retry-after'])).toBeGreaterThan(0);
+    // Another address is unaffected.
+    await api().post('/auth/code/start', { identifier: `ip-${uuid()}@example.com` }).expect(202);
+  });
+
   it('rejects input that is neither an email nor an Ethiopian mobile number', async () => {
     const res = await api().post('/auth/code/start', { identifier: '0111234567' }).expect(400);
     expect(res.body.code).toBe('invalid_identifier');
