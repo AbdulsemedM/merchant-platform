@@ -10,10 +10,11 @@ const apiBaseUrl = String.fromEnvironment('API_URL', defaultValue: 'http://10.0.
 
 /// Typed calls for the slice 1 endpoints (packages/api-contract/openapi.json).
 ///
-/// Holds the current session's tokens. On a 401 it refreshes once and
-/// retries; refreshes are queued so two never run at the same time (reusing
-/// a rotated refresh token would sign the person out everywhere). If the
-/// refresh fails, [onSessionExpired] runs.
+/// Holds the live tokens of everyone signed in on the phone, and signs
+/// requests as the person using the app ([session]). On a 401 it refreshes
+/// once and retries. Refreshes run one at a time per person, whoever asks
+/// ([refreshSession]): reusing a rotated refresh token signs the person out
+/// everywhere (ADR 0004). If the refresh is refused, [onSessionExpired] runs.
 class ApiClient {
   ApiClient({required String baseUrl, required this.store, this.onSessionExpired, Dio? dio, Dio? refreshDio})
     : _dio = dio ?? Dio(_options(baseUrl)),
@@ -26,9 +27,40 @@ class ApiClient {
   final void Function(String userId)? onSessionExpired;
   final Dio _dio;
   final Dio _refreshDio;
-  /// The session the client signs requests with; set after sign-in and at
-  /// startup. It holds the live tokens: refreshes rotate them here.
-  Session? session;
+  /// Everyone's newest tokens. Refreshes rotate them here; nobody else keeps a copy to sign with.
+  final Map<String, Session> _sessions = {};
+  final Map<String, Future<Session?>> _refreshing = {};
+  String? _activeUserId;
+
+  /// The session requests are signed with: the person using the app, or null while locked.
+  Session? get session => _activeUserId == null ? null : _sessions[_activeUserId];
+
+  /// Makes [value] the person using the app, with these tokens (after sign-in). Null locks.
+  set session(Session? value) {
+    if (value != null) _sessions[value.user.id] = value;
+    _activeUserId = value?.user.id;
+  }
+
+  /// Adds someone signed in on this phone without making them the person using the app.
+  void remember(Session value) => _sessions[value.user.id] = value;
+
+  /// Makes [userId] the person using the app, keeping the newest tokens this client holds.
+  void activate(String userId, {Session? fallback}) {
+    if (!_sessions.containsKey(userId) && fallback != null) _sessions[userId] = fallback;
+    _activeUserId = _sessions.containsKey(userId) ? userId : null;
+  }
+
+  /// Drops [userId]'s tokens (signed out or forgotten).
+  void forgetSession(String userId) {
+    _sessions.remove(userId);
+    if (_activeUserId == userId) _activeUserId = null;
+  }
+
+  /// [userId]'s newest session, if they are signed in on this phone.
+  Session? sessionFor(String userId) => _sessions[userId];
+
+  /// Everyone signed in on this phone, with their newest tokens.
+  Iterable<Session> get sessions => _sessions.values;
 
   static BaseOptions _options(String baseUrl) => BaseOptions(
     baseUrl: baseUrl,
@@ -260,12 +292,39 @@ class ApiClient {
       return handler.next(error);
     }
 
-    // Another queued request may already have refreshed: retry with the newer token.
     final sentWith = (request.headers['Authorization'] as String?)?.replaceFirst('Bearer ', '');
-    if (sentWith != null && sentWith != current.tokens.accessToken) {
-      return _retry(request, current.tokens.accessToken, handler);
+    try {
+      final refreshed = await refreshSession(current.user.id, sentWith: sentWith);
+      if (refreshed == null) return handler.next(error);
+      return _retry(request, refreshed.tokens.accessToken, handler);
+    } on DioException catch (e) {
+      // Offline or server trouble: keep the session, report the failure.
+      return handler.next(e);
     }
+  }
 
+  /// Gets [userId] new tokens, or returns the newer ones another caller
+  /// already got: when [sentWith] (the access token a request was refused
+  /// with) is no longer the newest, nothing is refreshed. Concurrent callers
+  /// share one refresh. Returns null when the server refuses the refresh
+  /// token (the person is signed out); throws a [DioException] when offline.
+  Future<Session?> refreshSession(String userId, {String? sentWith}) async {
+    final inFlight = _refreshing[userId];
+    if (inFlight != null) return inFlight;
+    final current = _sessions[userId];
+    if (current == null) return null;
+    if (sentWith != null && sentWith != current.tokens.accessToken) return current;
+    final refresh = _refresh(current);
+    _refreshing[userId] = refresh;
+    try {
+      return await refresh;
+    } finally {
+      _refreshing.remove(userId);
+    }
+  }
+
+  Future<Session?> _refresh(Session current) async {
+    final userId = current.user.id;
     try {
       final response = await _refreshDio.post<Map<String, dynamic>>(
         '/auth/refresh',
@@ -275,18 +334,18 @@ class ApiClient {
       final refreshed = current.copyWith(
         tokens: Tokens(accessToken: data['accessToken'] as String, refreshToken: data['refreshToken'] as String),
       );
-      session = refreshed;
-      await store.write(refreshed);
-      return _retry(request, refreshed.tokens.accessToken, handler);
-    } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
-        session = null;
-        await store.remove(current.user.id);
-        onSessionExpired?.call(current.user.id);
-        return handler.next(error);
+      // Someone may have signed out meanwhile: don't bring them back.
+      if (_sessions.containsKey(userId)) {
+        _sessions[userId] = refreshed;
+        await store.write(refreshed);
       }
-      // Offline or server trouble: keep the session, report the original failure.
-      return handler.next(e);
+      return refreshed;
+    } on DioException catch (e) {
+      if (e.response?.statusCode != 401) rethrow;
+      forgetSession(userId);
+      await store.remove(userId);
+      onSessionExpired?.call(userId);
+      return null;
     }
   }
 
