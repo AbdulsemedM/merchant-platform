@@ -124,7 +124,7 @@ export class BusinessController {
   @SyncWrite()
   @ApiResponse({ status: 201, standardSchema: locationResponse })
   @ApiResponse({ status: 200, standardSchema: locationResponse, description: 'The id already existed (a retry)' })
-  @ApiResponse({ status: 409, standardSchema: errorBody, description: 'location_code_taken (details.suggestion) or id_conflict' })
+  @ApiResponse({ status: 422, standardSchema: errorBody, description: 'location_code_taken (details.suggestion) or id_conflict' })
   async createLocation(
     @CurrentBusiness() business: BusinessRequest,
     @Body({ schema: createLocationSchema }) body: CreateLocationBody,
@@ -139,6 +139,7 @@ export class BusinessController {
   @SyncWrite()
   @ApiResponse({ status: 200, standardSchema: locationResponse })
   @ApiResponse({ status: 412, standardSchema: errorBody, description: 'version_conflict (details.current holds the current state)' })
+  @ApiResponse({ status: 422, standardSchema: errorBody, description: 'location_code_taken (details.suggestion)' })
   async updateLocation(
     @CurrentBusiness() business: BusinessRequest,
     @Param('locationId', { schema: id }) locationId: string,

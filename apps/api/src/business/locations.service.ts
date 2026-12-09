@@ -122,16 +122,20 @@ export class LocationsService {
     return rows.map((r) => r.code);
   }
 
-  /** A taken code is a 409 with a free suggestion; an id clash with another business is a 409 too. */
+  /**
+   * A taken code is a 422 with a free suggestion; an id clash with another
+   * business is a 422 too. Not 409: sync treats 409 as an edit conflict, and
+   * these are rules the phone can't fix by retrying (slice 2 spec §5).
+   */
   private async mapConflict(error: unknown, business: BusinessRequest, name: string, kind: 'shop' | 'warehouse') {
     if (!isUniqueViolation(error)) return error;
     if (pgConstraint(error) === 'locations_business_code_key') {
       const taken = await this.db.inBusiness(business.ctx, (tx) => this.takenCodes(tx, business.ctx.businessId));
-      return new AppError(HttpStatus.CONFLICT, 'location_code_taken', 'Another location uses this code.', {
+      return new AppError(HttpStatus.UNPROCESSABLE_ENTITY, 'location_code_taken', 'Another location uses this code.', {
         suggestion: suggestLocationCode(name, kind, taken),
       });
     }
-    return new AppError(HttpStatus.CONFLICT, 'id_conflict', 'Use a new id.');
+    return new AppError(HttpStatus.UNPROCESSABLE_ENTITY, 'id_conflict', 'Use a new id.');
   }
 }
 
