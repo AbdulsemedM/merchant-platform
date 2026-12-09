@@ -55,7 +55,7 @@ An owner can sign up with a verified email, sign in later with that email or the
 ### 3.3 Shared phone, quick-switch
 - The lock screen shows a tile for each person who has signed in on this device and set a PIN. A PIN belongs to a person on a device, not to a business: after unlocking, the person goes to the business they last used.
 - A person taps their tile and enters their PIN. This works offline.
-- A person can also turn on **Unlock with fingerprint** in settings (added during build). Their tile then asks for a fingerprint first, and the PIN pad stays below as a fallback. Turning it on warns that anyone whose fingerprint is saved on the phone can open the account, because Android fingerprints belong to the phone, not to a person in the app.
+- An owner can also turn on **Unlock with fingerprint** in settings (added during build). Their tile then asks for a fingerprint first, and the PIN pad stays below as a fallback. Turning it on warns that anyone whose fingerprint is saved on the phone can open the account, because Android fingerprints belong to the phone, not to a person in the app.
 - **Use another account** runs email sign-in, which needs a connection.
 - The app locks after inactivity (default 5 min, owner can change it) and on demand from the top bar.
 
@@ -92,7 +92,7 @@ An owner can sign up with a verified email, sign in later with that email or the
    - 5 wrong tries lock it for 30 s, doubling on each further failure
    - 10 wrong tries in a row disable the PIN, and email sign-in is required
    - a PIN never signs anyone in on the server
-   - biometric unlock is off by default, per person on this phone. It's stored with the PIN and goes with it: forgetting the PIN, signing out or ten wrong tries all remove it, and changing the PIN keeps it. It accepts only biometrics, never the phone's own screen lock. A match counts as the right PIN, so it clears wrong tries.
+   - biometric unlock is for owners only: people who are an owner of at least one business saved on this phone. Someone who stops being an owner has it turned off at their next unlock and uses the PIN. It is off by default, per person on this phone. It's stored with the PIN and goes with it: forgetting the PIN, signing out or ten wrong tries all remove it, and changing the PIN keeps it. It accepts only biometrics, never the phone's own screen lock. A match counts as the right PIN, so it clears wrong tries.
    - one PIN per person per device, for all of that person's businesses (changed during build: a PIN per business added a step and no protection, because the server checks business access anyway)
 6. **Locations (D-029):**
    - kind is `shop` or `warehouse`; each has `can_sell` (default on for shops, off for warehouses)

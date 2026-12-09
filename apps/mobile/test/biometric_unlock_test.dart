@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stock_mobile/core/api/models.dart';
 import 'package:stock_mobile/core/auth/pin_vault.dart';
+import 'package:stock_mobile/core/db/app_database.dart';
+import 'package:stock_mobile/core/db/identity_cache.dart';
 
 import 'lock_flow_test.dart' show kebede;
 import 'test_app.dart';
@@ -43,9 +46,17 @@ void main() {
     });
   });
 
+  /// A database where Almaz (u1) is an owner of [shop], as after opening it online.
+  Future<AppDatabase> ownerOnPhone(WidgetTester tester) async {
+    final db = memoryDatabase();
+    await tester.runAsync(() => IdentityCache(db).saveAccess('u1', shop, ownerAccess));
+    return db;
+  }
+
   group('lock screen', () {
     testWidgets('a person with fingerprint unlock is asked for it at once and gets in', (tester) async {
       final vault = testVault();
+      final db = await ownerOnPhone(tester);
       final biometrics = FakeBiometrics()..isAvailable = true;
       await pumpApp(
         tester,
@@ -54,6 +65,7 @@ void main() {
         pins: {'u1': '1111', 'u2': '2222'},
         vault: vault,
         biometrics: biometrics,
+        db: db,
       );
       await tester.runAsync(() => vault.setBiometric('u1', enabled: true));
 
@@ -64,6 +76,7 @@ void main() {
 
     testWidgets('if the fingerprint fails, the PIN still works; others are never asked', (tester) async {
       final vault = testVault();
+      final db = await ownerOnPhone(tester);
       final biometrics = FakeBiometrics()
         ..isAvailable = true
         ..passes = false;
@@ -74,6 +87,7 @@ void main() {
         pins: {'u1': '1111', 'u2': '2222'},
         vault: vault,
         biometrics: biometrics,
+        db: db,
       );
       await tester.runAsync(() => vault.setBiometric('u1', enabled: true));
 
@@ -94,8 +108,37 @@ void main() {
     });
   });
 
+  testWidgets('someone who is no longer an owner is not asked, and the setting is cleared', (tester) async {
+    final vault = testVault();
+    final biometrics = FakeBiometrics()..isAvailable = true;
+    final db = memoryDatabase();
+    await tester.runAsync(
+      () => IdentityCache(db).saveAccess('u1', shop, const BusinessAccess(
+        membershipId: 'm1',
+        businessWideRole: 'manager',
+        permissionsByLocation: {},
+        deviceCode: 'D01',
+      )),
+    );
+    await pumpApp(
+      tester,
+      {...setUpPrefs('en'), ...setUpPrefs('en', userId: 'u2')},
+      sessions: [signedIn, kebede],
+      pins: {'u1': '1111', 'u2': '2222'},
+      vault: vault,
+      biometrics: biometrics,
+      db: db,
+    );
+    await tester.runAsync(() => vault.setBiometric('u1', enabled: true));
+
+    await tap(tester, 'lock-user-u1');
+    expect(biometrics.prompts, isEmpty);
+    expect(find.byKey(const ValueKey('lock-biometric')), findsNothing);
+    expect(await tester.runAsync(() => vault.biometricEnabled('u1')), isFalse);
+  });
+
   group('settings', () {
-    Future<(PinVault, FakeBiometrics)> pumpUnlocked(WidgetTester tester, {bool available = true}) async {
+    Future<(PinVault, FakeBiometrics)> pumpUnlocked(WidgetTester tester, {bool available = true, FakeApi? api}) async {
       final vault = testVault();
       final biometrics = FakeBiometrics()..isAvailable = available;
       await pumpApp(
@@ -106,6 +149,7 @@ void main() {
         unlocked: 'u1',
         vault: vault,
         biometrics: biometrics,
+        api: api,
       );
       await openSettings(tester);
       return (vault, biometrics);
@@ -113,6 +157,21 @@ void main() {
 
     testWidgets('hidden on a phone without a saved fingerprint', (tester) async {
       await pumpUnlocked(tester, available: false);
+      await scrollTo(tester, 'sign-out');
+      expect(find.byKey(const ValueKey('settings-biometric')), findsNothing);
+    });
+
+    testWidgets('only owners are offered it', (tester) async {
+      final cashier = FakeApi()
+        ..accessResult = const BusinessAccess(
+          membershipId: 'm3',
+          businessWideRole: null,
+          permissionsByLocation: {
+            'l1': {'sales.create'},
+          },
+          deviceCode: 'D03',
+        );
+      await pumpUnlocked(tester, api: cashier);
       await scrollTo(tester, 'sign-out');
       expect(find.byKey(const ValueKey('settings-biometric')), findsNothing);
     });

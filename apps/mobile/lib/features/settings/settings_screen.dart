@@ -97,8 +97,8 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// "Unlock with fingerprint" for the person using the app. Hidden when the
-/// phone has no biometric saved. Turning it on warns that every fingerprint
+/// "Unlock with fingerprint" for the person using the app. Only for owners
+/// of a business on this phone, and hidden when the phone has no biometric saved. Turning it on warns that every fingerprint
 /// saved on the phone will open this account, then needs a matching one.
 class _BiometricSwitch extends ConsumerStatefulWidget {
   const _BiometricSwitch();
@@ -121,7 +121,9 @@ class _BiometricSwitchState extends ConsumerState<_BiometricSwitch> {
   }
 
   Future<void> _load() async {
-    final available = await ref.read(biometricsProvider).available();
+    // Owners only (see LockScreen): fingerprints are the phone's, not the person's.
+    final owner = await ref.read(identityCacheProvider).isOwnerAnywhere(_userId);
+    final available = owner && await ref.read(biometricsProvider).available();
     final enabled = await ref.read(pinVaultProvider).biometricEnabled(_userId);
     if (!mounted) return;
     setState(() {

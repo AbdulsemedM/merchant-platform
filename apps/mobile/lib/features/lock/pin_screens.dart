@@ -180,7 +180,14 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       _canUseBiometric = false;
     });
     if (session == null) return;
-    final on = await ref.read(pinVaultProvider).biometricEnabled(session.user.id);
+    final vault = ref.read(pinVaultProvider);
+    final userId = session.user.id;
+    var on = await vault.biometricEnabled(userId);
+    // Owners only. Someone who stopped being an owner loses it, and would have to turn it on again.
+    if (on && !await ref.read(identityCacheProvider).isOwnerAnywhere(userId)) {
+      await vault.setBiometric(userId, enabled: false);
+      on = false;
+    }
     if (!mounted || _chosen != session) return;
     setState(() => _canUseBiometric = on);
     // Ask for the fingerprint straight away; the PIN pad stays for when it fails.
