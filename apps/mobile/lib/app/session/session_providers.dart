@@ -102,7 +102,9 @@ class AccountsController extends Notifier<DeviceAccounts> {
 
   Future<void> pinSet(String userId, String pin) async {
     await _pins.setPin(userId, pin);
-    state = state.copyWith(withPin: {...state.withPin, userId});
+    // Changing an existing PIN changes nothing here; a new state would make
+    // the router re-run its redirect and restore the page being closed.
+    if (!state.withPin.contains(userId)) state = state.copyWith(withPin: {...state.withPin, userId});
   }
 
   Future<void> updateProfile({String? name, String? phone}) async {

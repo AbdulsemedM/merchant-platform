@@ -261,4 +261,290 @@ class AppLocalizationsOm extends AppLocalizations {
   String noticeDeviceRevoked(String business) {
     return 'Bilbilli kun $business irraa haqameera.';
   }
+
+  @override
+  String get errorVersionConflict =>
+      'Namni biraa kana jijjiireera. Duubatti deebi\'ii irra deebi\'ii yaali.';
+
+  @override
+  String get errorPermissionDenied => 'Kana gochuuf hayyama hin qabdu.';
+
+  @override
+  String get errorLastOwner =>
+      'Daldalli tokko yoo xiqqaate abbaa qabeenyaa tokko barbaada.';
+
+  @override
+  String get errorMemberExists =>
+      'Imeeliin kun duraanuu miseensa ykn affeeramaa dha.';
+
+  @override
+  String get errorNotAccepted => 'Namni kun affeerraa ammallee hin fudhanne.';
+
+  @override
+  String get errorInvalidEmail => 'Imeelii sirrii galchi.';
+
+  @override
+  String get errorNeedsAccess =>
+      'Daldala guutuuf ykn yoo xiqqaate bakka tokkoof gahee filadhu.';
+
+  @override
+  String get cancelAction => 'Dhiisi';
+
+  @override
+  String get locationsTitle => 'Bakkeewwan';
+
+  @override
+  String get addLocationAction => 'Bakka dabali';
+
+  @override
+  String get newLocationTitle => 'Bakka haaraa';
+
+  @override
+  String get editLocationTitle => 'Bakka gulaali';
+
+  @override
+  String get locationNameLabel => 'Maqaa';
+
+  @override
+  String get locationKindShop => 'Suuqii';
+
+  @override
+  String get locationKindWarehouse => 'Kuusaa';
+
+  @override
+  String get locationCodeLabel => 'Koodii gabaabaa';
+
+  @override
+  String get locationCodeHelperNew =>
+      'Qubee ykn lakkoofsa 2 hanga 4, lakkoofsa nagahee keessatti fayyada. Yoo duwwaa dhiifte, nuti ni filanna.';
+
+  @override
+  String get locationCodeHelper =>
+      'Qubee ykn lakkoofsa 2 hanga 4, lakkoofsa nagahee keessatti fayyada.';
+
+  @override
+  String get locationCodeInvalid => 'Qubee ykn lakkoofsa 2 hanga 4 fayyadami.';
+
+  @override
+  String locationCodeTaken(String suggestion) {
+    return 'Bakki biraa koodii kana fayyadama. $suggestion yaali.';
+  }
+
+  @override
+  String get locationCanSell => 'Gurgurtaan asitti ni raawwatama';
+
+  @override
+  String get locationCanSellShort => 'Ni gurgura';
+
+  @override
+  String get locationActive => 'Hojii irra jira';
+
+  @override
+  String get locationActiveHelper =>
+      'Fayyadamuu dhaabuuf cufi. Seenaan isaa ni olkaa\'ama.';
+
+  @override
+  String get locationInactive => 'Hojii irra hin jiru';
+
+  @override
+  String get employeesTitle => 'Hojjettoota';
+
+  @override
+  String get inviteEmployeeAction => 'Nama affeeri';
+
+  @override
+  String get inviteEmployeeTitle => 'Nama affeeri';
+
+  @override
+  String get editEmployeeTitle => 'Hojjetaa';
+
+  @override
+  String get employeeEmailLabel => 'Imeelii isaanii';
+
+  @override
+  String get employeeEmailHelper => 'Fudhachuuf imeelii kanaan seenu.';
+
+  @override
+  String get employeeNameLabel => 'Maqaa isaanii';
+
+  @override
+  String get sendInvitationAction => 'Affeerraa ergi';
+
+  @override
+  String inviteSentTo(String email) {
+    return 'Affeerraan gara $email ergameera.';
+  }
+
+  @override
+  String get accessLabel => 'Maal gochuu danda\'u';
+
+  @override
+  String get accessChosenLocations => 'Bakkeewwan filataman';
+
+  @override
+  String get accessWholeBusiness => 'Daldala guutuu';
+
+  @override
+  String get roleOwner => 'Abbaa qabeenyaa';
+
+  @override
+  String get roleManager => 'Hogganaa';
+
+  @override
+  String get roleCashier => 'Kaasheerii';
+
+  @override
+  String get roleStorekeeper => 'Eegduu kuusaa';
+
+  @override
+  String get roleNone => 'Seensa hin qabu';
+
+  @override
+  String get permissionsLabel => 'Hayyama nama kanaa jijjiiri';
+
+  @override
+  String get permissionsExplain =>
+      'Jijjiiramni bakka inni hojjetu hunda irratti hojii irra oola.';
+
+  @override
+  String get permissionDefault => 'Akka gahee isaanii';
+
+  @override
+  String get permissionAllowed => 'Hayyamameera';
+
+  @override
+  String get permissionRemoved => 'Hin hayyamamne';
+
+  @override
+  String get permSalesCreate => 'Gurguruu';
+
+  @override
+  String get permSalesDiscount => 'Hir\'isa kennuu';
+
+  @override
+  String get permPricesChange => 'Gatii jijjiiruu';
+
+  @override
+  String get permCostsView => 'Gatii bittaa fi bu\'aa ilaaluu';
+
+  @override
+  String get permPaymentsCustomerCollect => 'Maamiltoota irraa sassaabuu';
+
+  @override
+  String get permPaymentsSupplierPay => 'Dhiyeessitootaaf kaffaluu';
+
+  @override
+  String get permExpensesRecord => 'Baasii galmeessuu';
+
+  @override
+  String get permStockView => 'Meeshaa ilaaluu';
+
+  @override
+  String get permStockReceive => 'Meeshaa fudhachuu';
+
+  @override
+  String get permStockAdjust => 'Baay\'ina meeshaa sirreessuu';
+
+  @override
+  String get permStockCount => 'Meeshaa lakkaa\'uu';
+
+  @override
+  String get permTransfersApprove => 'Dabarsa meeshaa mirkaneessuu';
+
+  @override
+  String get permReportsLocation => 'Gabaasa bakka isaanii';
+
+  @override
+  String get permReportsConsolidated => 'Gabaasa daldala guutuu';
+
+  @override
+  String get permEmployeesManage => 'Hojjettoota bulchuu';
+
+  @override
+  String get permLocationsManage => 'Bakkeewwan bulchuu';
+
+  @override
+  String get permDevicesManage => 'Bilbilota bulchuu';
+
+  @override
+  String get permDataExport => 'Odeeffannoo baasuu';
+
+  @override
+  String get statusInvited => 'Affeerameera, ammallee hin fudhanne';
+
+  @override
+  String get statusDeactivated => 'Dhaabbateera';
+
+  @override
+  String get deactivateAction => 'Dhaabi';
+
+  @override
+  String get reactivateAction => 'Deebisii kaasi';
+
+  @override
+  String get cancelInvitationAction => 'Affeerraa haqi';
+
+  @override
+  String deactivateConfirm(String name, String business) {
+    return '$name seensa $business battaluma kanatti ni dhabu. Seenaan isaanii ni olkaa\'ama.';
+  }
+
+  @override
+  String cancelInvitationConfirm(String name) {
+    return '$name affeerraa kanaan makamuu hin danda\'u.';
+  }
+
+  @override
+  String get employeeReadOnlySelf =>
+      'Seensa kee jijjiiruuf abbaa qabeenyaa gaafadhu.';
+
+  @override
+  String get employeeReadOnly =>
+      'Seensa nama kanaa kan jijjiiruu danda\'u abbaa qabeenyaa qofa.';
+
+  @override
+  String get devicesTitle => 'Bilbilota';
+
+  @override
+  String get deviceThisPhone => 'Bilbila kana';
+
+  @override
+  String get deviceUnknownModel => 'Bilbila';
+
+  @override
+  String deviceLastUsed(String date) {
+    return 'Yeroo dhumaaf $date';
+  }
+
+  @override
+  String deviceRemovedOn(String date) {
+    return '$date haqame';
+  }
+
+  @override
+  String deviceUsedBy(String names) {
+    return 'Kan fayyadaman: $names';
+  }
+
+  @override
+  String get removeDeviceAction => 'Haqi';
+
+  @override
+  String removeDeviceTitle(String code) {
+    return '$code haqamuu?';
+  }
+
+  @override
+  String removeDeviceConfirm(String business) {
+    return 'Namni bilbila kana irra jiru hundi $business keessaa ni ba\'a. Hojiin ammallee hin ergamne ni bada.';
+  }
+
+  @override
+  String get changePinAction => 'PIN koo jijjiiri';
+
+  @override
+  String get pinCurrentTitle => 'PIN kee isa ammaa galchi';
+
+  @override
+  String get pinChanged => 'PIN kee jijjiirameera.';
 }

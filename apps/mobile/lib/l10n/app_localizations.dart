@@ -549,6 +549,522 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This phone was removed from {business}.'**
   String noticeDeviceRevoked(String business);
+
+  /// No description provided for @errorVersionConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else changed this. Go back and try again.'**
+  String get errorVersionConflict;
+
+  /// No description provided for @errorPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to do this.'**
+  String get errorPermissionDenied;
+
+  /// No description provided for @errorLastOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'A business needs at least one owner.'**
+  String get errorLastOwner;
+
+  /// No description provided for @errorMemberExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already a member or has been invited.'**
+  String get errorMemberExists;
+
+  /// No description provided for @errorNotAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'This person hasn\'t accepted the invitation yet.'**
+  String get errorNotAccepted;
+
+  /// No description provided for @errorInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get errorInvalidEmail;
+
+  /// No description provided for @errorNeedsAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a role for the whole business or for at least one location.'**
+  String get errorNeedsAccess;
+
+  /// No description provided for @cancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelAction;
+
+  /// No description provided for @locationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Locations'**
+  String get locationsTitle;
+
+  /// No description provided for @addLocationAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add location'**
+  String get addLocationAction;
+
+  /// No description provided for @newLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New location'**
+  String get newLocationTitle;
+
+  /// No description provided for @editLocationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit location'**
+  String get editLocationTitle;
+
+  /// No description provided for @locationNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get locationNameLabel;
+
+  /// No description provided for @locationKindShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get locationKindShop;
+
+  /// No description provided for @locationKindWarehouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse'**
+  String get locationKindWarehouse;
+
+  /// No description provided for @locationCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Short code'**
+  String get locationCodeLabel;
+
+  /// No description provided for @locationCodeHelperNew.
+  ///
+  /// In en, this message translates to:
+  /// **'2 to 4 letters or digits, used in receipt numbers. Leave it empty and we\'ll choose one.'**
+  String get locationCodeHelperNew;
+
+  /// No description provided for @locationCodeHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'2 to 4 letters or digits, used in receipt numbers.'**
+  String get locationCodeHelper;
+
+  /// No description provided for @locationCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 2 to 4 letters or digits.'**
+  String get locationCodeInvalid;
+
+  /// No description provided for @locationCodeTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Another location uses this code. Try {suggestion}.'**
+  String locationCodeTaken(String suggestion);
+
+  /// No description provided for @locationCanSell.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales happen here'**
+  String get locationCanSell;
+
+  /// No description provided for @locationCanSellShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sells'**
+  String get locationCanSellShort;
+
+  /// No description provided for @locationActive.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get locationActive;
+
+  /// No description provided for @locationActiveHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off to stop using it. Its history is kept.'**
+  String get locationActiveHelper;
+
+  /// No description provided for @locationInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in use'**
+  String get locationInactive;
+
+  /// No description provided for @employeesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees'**
+  String get employeesTitle;
+
+  /// No description provided for @inviteEmployeeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite someone'**
+  String get inviteEmployeeAction;
+
+  /// No description provided for @inviteEmployeeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite someone'**
+  String get inviteEmployeeTitle;
+
+  /// No description provided for @editEmployeeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get editEmployeeTitle;
+
+  /// No description provided for @employeeEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Their email'**
+  String get employeeEmailLabel;
+
+  /// No description provided for @employeeEmailHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'They sign in with this email to accept.'**
+  String get employeeEmailHelper;
+
+  /// No description provided for @employeeNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Their name'**
+  String get employeeNameLabel;
+
+  /// No description provided for @sendInvitationAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send invitation'**
+  String get sendInvitationAction;
+
+  /// No description provided for @inviteSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent to {email}.'**
+  String inviteSentTo(String email);
+
+  /// No description provided for @accessLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What they can do'**
+  String get accessLabel;
+
+  /// No description provided for @accessChosenLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen locations'**
+  String get accessChosenLocations;
+
+  /// No description provided for @accessWholeBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole business'**
+  String get accessWholeBusiness;
+
+  /// No description provided for @roleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get roleOwner;
+
+  /// No description provided for @roleManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get roleManager;
+
+  /// No description provided for @roleCashier.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier'**
+  String get roleCashier;
+
+  /// No description provided for @roleStorekeeper.
+  ///
+  /// In en, this message translates to:
+  /// **'Storekeeper'**
+  String get roleStorekeeper;
+
+  /// No description provided for @roleNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No access'**
+  String get roleNone;
+
+  /// No description provided for @permissionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Change permissions for this person'**
+  String get permissionsLabel;
+
+  /// No description provided for @permissionsExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes apply at every location they work at.'**
+  String get permissionsExplain;
+
+  /// No description provided for @permissionDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'As their role'**
+  String get permissionDefault;
+
+  /// No description provided for @permissionAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get permissionAllowed;
+
+  /// No description provided for @permissionRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed'**
+  String get permissionRemoved;
+
+  /// No description provided for @permSalesCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell'**
+  String get permSalesCreate;
+
+  /// No description provided for @permSalesDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Give discounts'**
+  String get permSalesDiscount;
+
+  /// No description provided for @permPricesChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change prices'**
+  String get permPricesChange;
+
+  /// No description provided for @permCostsView.
+  ///
+  /// In en, this message translates to:
+  /// **'See cost price and profit'**
+  String get permCostsView;
+
+  /// No description provided for @permPaymentsCustomerCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect from customers'**
+  String get permPaymentsCustomerCollect;
+
+  /// No description provided for @permPaymentsSupplierPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay suppliers'**
+  String get permPaymentsSupplierPay;
+
+  /// No description provided for @permExpensesRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record expenses'**
+  String get permExpensesRecord;
+
+  /// No description provided for @permStockView.
+  ///
+  /// In en, this message translates to:
+  /// **'See stock'**
+  String get permStockView;
+
+  /// No description provided for @permStockReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive stock'**
+  String get permStockReceive;
+
+  /// No description provided for @permStockAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct stock'**
+  String get permStockAdjust;
+
+  /// No description provided for @permStockCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Count stock'**
+  String get permStockCount;
+
+  /// No description provided for @permTransfersApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve transfers'**
+  String get permTransfersApprove;
+
+  /// No description provided for @permReportsLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports for their locations'**
+  String get permReportsLocation;
+
+  /// No description provided for @permReportsConsolidated.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports for the whole business'**
+  String get permReportsConsolidated;
+
+  /// No description provided for @permEmployeesManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage employees'**
+  String get permEmployeesManage;
+
+  /// No description provided for @permLocationsManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage locations'**
+  String get permLocationsManage;
+
+  /// No description provided for @permDevicesManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage phones'**
+  String get permDevicesManage;
+
+  /// No description provided for @permDataExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get permDataExport;
+
+  /// No description provided for @statusInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Invited, not accepted yet'**
+  String get statusInvited;
+
+  /// No description provided for @statusDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivated'**
+  String get statusDeactivated;
+
+  /// No description provided for @deactivateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate'**
+  String get deactivateAction;
+
+  /// No description provided for @reactivateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate'**
+  String get reactivateAction;
+
+  /// No description provided for @cancelInvitationAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel invitation'**
+  String get cancelInvitationAction;
+
+  /// No description provided for @deactivateConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will lose access to {business} right away. Their history is kept.'**
+  String deactivateConfirm(String name, String business);
+
+  /// No description provided for @cancelInvitationConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} won\'t be able to join with this invitation.'**
+  String cancelInvitationConfirm(String name);
+
+  /// No description provided for @employeeReadOnlySelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask an owner to change your own access.'**
+  String get employeeReadOnlySelf;
+
+  /// No description provided for @employeeReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only an owner can change this person\'s access.'**
+  String get employeeReadOnly;
+
+  /// No description provided for @devicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phones'**
+  String get devicesTitle;
+
+  /// No description provided for @deviceThisPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get deviceThisPhone;
+
+  /// No description provided for @deviceUnknownModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get deviceUnknownModel;
+
+  /// No description provided for @deviceLastUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used {date}'**
+  String deviceLastUsed(String date);
+
+  /// No description provided for @deviceRemovedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {date}'**
+  String deviceRemovedOn(String date);
+
+  /// No description provided for @deviceUsedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Used by {names}'**
+  String deviceUsedBy(String names);
+
+  /// No description provided for @removeDeviceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeDeviceAction;
+
+  /// No description provided for @removeDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {code}?'**
+  String removeDeviceTitle(String code);
+
+  /// No description provided for @removeDeviceConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone on this phone is signed out of {business}. Work on it that hasn\'t been sent yet will be lost.'**
+  String removeDeviceConfirm(String business);
+
+  /// No description provided for @changePinAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change my PIN'**
+  String get changePinAction;
+
+  /// No description provided for @pinCurrentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current PIN'**
+  String get pinCurrentTitle;
+
+  /// No description provided for @pinChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN was changed.'**
+  String get pinChanged;
 }
 
 class _AppLocalizationsDelegate

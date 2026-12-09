@@ -2,7 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/admin/devices_screen.dart';
+import '../../features/admin/employees_screen.dart';
+import '../../features/admin/locations_screen.dart';
 import '../../features/auth/sign_in_screens.dart';
+import '../../features/lock/change_pin_screen.dart';
 import '../../features/business/business_screens.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/lock/pin_screens.dart';
@@ -85,6 +89,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.createBusiness, builder: (_, _) => const CreateBusinessScreen()),
       GoRoute(path: Routes.lock, builder: (_, _) => const LockScreen()),
       GoRoute(path: Routes.setPin, builder: (_, _) => const SetPinScreen()),
+      GoRoute(path: Routes.changePin, builder: (_, _) => const ChangePinScreen()),
+      GoRoute(path: Routes.locations, builder: (_, _) => const LocationsScreen()),
+      GoRoute(path: Routes.employees, builder: (_, _) => const EmployeesScreen()),
+      GoRoute(path: Routes.devices, builder: (_, _) => const DevicesScreen()),
     ],
   );
 });

@@ -145,5 +145,157 @@
         "type": "String"
       }
     }
-  }
+  },
+  "errorVersionConflict": "Someone else changed this. Go back and try again.",
+  "errorPermissionDenied": "You don't have permission to do this.",
+  "errorLastOwner": "A business needs at least one owner.",
+  "errorMemberExists": "This email is already a member or has been invited.",
+  "errorNotAccepted": "This person hasn't accepted the invitation yet.",
+  "errorInvalidEmail": "Enter a valid email address.",
+  "errorNeedsAccess": "Choose a role for the whole business or for at least one location.",
+  "cancelAction": "Cancel",
+  "locationsTitle": "Locations",
+  "addLocationAction": "Add location",
+  "newLocationTitle": "New location",
+  "editLocationTitle": "Edit location",
+  "locationNameLabel": "Name",
+  "locationKindShop": "Shop",
+  "locationKindWarehouse": "Warehouse",
+  "locationCodeLabel": "Short code",
+  "locationCodeHelperNew": "2 to 4 letters or digits, used in receipt numbers. Leave it empty and we'll choose one.",
+  "locationCodeHelper": "2 to 4 letters or digits, used in receipt numbers.",
+  "locationCodeInvalid": "Use 2 to 4 letters or digits.",
+  "locationCodeTaken": "Another location uses this code. Try {suggestion}.",
+  "@locationCodeTaken": {
+    "placeholders": {
+      "suggestion": {
+        "type": "String"
+      }
+    }
+  },
+  "locationCanSell": "Sales happen here",
+  "locationCanSellShort": "Sells",
+  "locationActive": "In use",
+  "locationActiveHelper": "Turn off to stop using it. Its history is kept.",
+  "locationInactive": "Not in use",
+  "employeesTitle": "Employees",
+  "inviteEmployeeAction": "Invite someone",
+  "inviteEmployeeTitle": "Invite someone",
+  "editEmployeeTitle": "Employee",
+  "employeeEmailLabel": "Their email",
+  "employeeEmailHelper": "They sign in with this email to accept.",
+  "employeeNameLabel": "Their name",
+  "sendInvitationAction": "Send invitation",
+  "inviteSentTo": "Invitation sent to {email}.",
+  "@inviteSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "accessLabel": "What they can do",
+  "accessChosenLocations": "Chosen locations",
+  "accessWholeBusiness": "Whole business",
+  "roleOwner": "Owner",
+  "roleManager": "Manager",
+  "roleCashier": "Cashier",
+  "roleStorekeeper": "Storekeeper",
+  "roleNone": "No access",
+  "permissionsLabel": "Change permissions for this person",
+  "permissionsExplain": "Changes apply at every location they work at.",
+  "permissionDefault": "As their role",
+  "permissionAllowed": "Allowed",
+  "permissionRemoved": "Not allowed",
+  "permSalesCreate": "Sell",
+  "permSalesDiscount": "Give discounts",
+  "permPricesChange": "Change prices",
+  "permCostsView": "See cost price and profit",
+  "permPaymentsCustomerCollect": "Collect from customers",
+  "permPaymentsSupplierPay": "Pay suppliers",
+  "permExpensesRecord": "Record expenses",
+  "permStockView": "See stock",
+  "permStockReceive": "Receive stock",
+  "permStockAdjust": "Correct stock",
+  "permStockCount": "Count stock",
+  "permTransfersApprove": "Approve transfers",
+  "permReportsLocation": "Reports for their locations",
+  "permReportsConsolidated": "Reports for the whole business",
+  "permEmployeesManage": "Manage employees",
+  "permLocationsManage": "Manage locations",
+  "permDevicesManage": "Manage phones",
+  "permDataExport": "Export data",
+  "statusInvited": "Invited, not accepted yet",
+  "statusDeactivated": "Deactivated",
+  "deactivateAction": "Deactivate",
+  "reactivateAction": "Reactivate",
+  "cancelInvitationAction": "Cancel invitation",
+  "deactivateConfirm": "{name} will lose access to {business} right away. Their history is kept.",
+  "@deactivateConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelInvitationConfirm": "{name} won't be able to join with this invitation.",
+  "@cancelInvitationConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "employeeReadOnlySelf": "Ask an owner to change your own access.",
+  "employeeReadOnly": "Only an owner can change this person's access.",
+  "devicesTitle": "Phones",
+  "deviceThisPhone": "This phone",
+  "deviceUnknownModel": "Phone",
+  "deviceLastUsed": "Last used {date}",
+  "@deviceLastUsed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceRemovedOn": "Removed {date}",
+  "@deviceRemovedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceUsedBy": "Used by {names}",
+  "@deviceUsedBy": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "removeDeviceAction": "Remove",
+  "removeDeviceTitle": "Remove {code}?",
+  "@removeDeviceTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "removeDeviceConfirm": "Everyone on this phone is signed out of {business}. Work on it that hasn't been sent yet will be lost.",
+  "@removeDeviceConfirm": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "changePinAction": "Change my PIN",
+  "pinCurrentTitle": "Enter your current PIN",
+  "pinChanged": "Your PIN was changed."
 }

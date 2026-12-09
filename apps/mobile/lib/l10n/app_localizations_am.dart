@@ -255,4 +255,282 @@ class AppLocalizationsAm extends AppLocalizations {
   String noticeDeviceRevoked(String business) {
     return 'ይህ ስልክ ከ$business ተወግዷል።';
   }
+
+  @override
+  String get errorVersionConflict =>
+      'ሌላ ሰው ይህንን ቀይሮታል። ወደ ኋላ ተመልሰው እንደገና ይሞክሩ።';
+
+  @override
+  String get errorPermissionDenied => 'ይህንን ለማድረግ ፈቃድ የለዎትም።';
+
+  @override
+  String get errorLastOwner => 'አንድ ንግድ ቢያንስ አንድ ባለቤት ያስፈልገዋል።';
+
+  @override
+  String get errorMemberExists => 'ይህ ኢሜይል አስቀድሞ አባል ነው ወይም ተጋብዟል።';
+
+  @override
+  String get errorNotAccepted => 'ይህ ሰው ግብዣውን ገና አልተቀበለም።';
+
+  @override
+  String get errorInvalidEmail => 'ትክክለኛ ኢሜይል ያስገቡ።';
+
+  @override
+  String get errorNeedsAccess => 'ለመላው ንግዱ ወይም ቢያንስ ለአንድ ቦታ ሚና ይምረጡ።';
+
+  @override
+  String get cancelAction => 'ተው';
+
+  @override
+  String get locationsTitle => 'ቦታዎች';
+
+  @override
+  String get addLocationAction => 'ቦታ ጨምር';
+
+  @override
+  String get newLocationTitle => 'አዲስ ቦታ';
+
+  @override
+  String get editLocationTitle => 'ቦታ አስተካክል';
+
+  @override
+  String get locationNameLabel => 'ስም';
+
+  @override
+  String get locationKindShop => 'ሱቅ';
+
+  @override
+  String get locationKindWarehouse => 'መጋዘን';
+
+  @override
+  String get locationCodeLabel => 'አጭር ኮድ';
+
+  @override
+  String get locationCodeHelperNew =>
+      'ከ2 እስከ 4 ፊደል ወይም አሃዝ፤ በደረሰኝ ቁጥሮች ውስጥ ይገባል። ባዶ ከተዉት እኛ እንመርጣለን።';
+
+  @override
+  String get locationCodeHelper => 'ከ2 እስከ 4 ፊደል ወይም አሃዝ፤ በደረሰኝ ቁጥሮች ውስጥ ይገባል።';
+
+  @override
+  String get locationCodeInvalid => 'ከ2 እስከ 4 ፊደል ወይም አሃዝ ይጠቀሙ።';
+
+  @override
+  String locationCodeTaken(String suggestion) {
+    return 'ሌላ ቦታ ይህንን ኮድ ይጠቀማል። $suggestion ይሞክሩ።';
+  }
+
+  @override
+  String get locationCanSell => 'እዚህ ሽያጭ ይካሄዳል';
+
+  @override
+  String get locationCanSellShort => 'ይሸጣል';
+
+  @override
+  String get locationActive => 'በስራ ላይ';
+
+  @override
+  String get locationActiveHelper => 'መጠቀም ለማቆም ያጥፉት። ታሪኩ ይቀመጣል።';
+
+  @override
+  String get locationInactive => 'በስራ ላይ አይደለም';
+
+  @override
+  String get employeesTitle => 'ሰራተኞች';
+
+  @override
+  String get inviteEmployeeAction => 'ሰው ጋብዝ';
+
+  @override
+  String get inviteEmployeeTitle => 'ሰው ይጋብዙ';
+
+  @override
+  String get editEmployeeTitle => 'ሰራተኛ';
+
+  @override
+  String get employeeEmailLabel => 'የሰውየው ኢሜይል';
+
+  @override
+  String get employeeEmailHelper => 'ለመቀበል በዚህ ኢሜይል ይገባሉ።';
+
+  @override
+  String get employeeNameLabel => 'የሰውየው ስም';
+
+  @override
+  String get sendInvitationAction => 'ግብዣ ላክ';
+
+  @override
+  String inviteSentTo(String email) {
+    return 'ግብዣ ወደ $email ተልኳል።';
+  }
+
+  @override
+  String get accessLabel => 'ምን ማድረግ ይችላሉ';
+
+  @override
+  String get accessChosenLocations => 'የተመረጡ ቦታዎች';
+
+  @override
+  String get accessWholeBusiness => 'መላው ንግድ';
+
+  @override
+  String get roleOwner => 'ባለቤት';
+
+  @override
+  String get roleManager => 'ስራ አስኪያጅ';
+
+  @override
+  String get roleCashier => 'ገንዘብ ተቀባይ';
+
+  @override
+  String get roleStorekeeper => 'ንብረት ጠባቂ';
+
+  @override
+  String get roleNone => 'መዳረሻ የለም';
+
+  @override
+  String get permissionsLabel => 'የዚህን ሰው ፈቃዶች ቀይር';
+
+  @override
+  String get permissionsExplain => 'ለውጦቹ በሚሰሩበት ቦታ ሁሉ ይሰራሉ።';
+
+  @override
+  String get permissionDefault => 'እንደ ሚናቸው';
+
+  @override
+  String get permissionAllowed => 'ተፈቅዷል';
+
+  @override
+  String get permissionRemoved => 'አልተፈቀደም';
+
+  @override
+  String get permSalesCreate => 'መሸጥ';
+
+  @override
+  String get permSalesDiscount => 'ቅናሽ መስጠት';
+
+  @override
+  String get permPricesChange => 'ዋጋ መቀየር';
+
+  @override
+  String get permCostsView => 'የግዢ ዋጋና ትርፍ ማየት';
+
+  @override
+  String get permPaymentsCustomerCollect => 'ከደንበኞች ገንዘብ መቀበል';
+
+  @override
+  String get permPaymentsSupplierPay => 'ለአቅራቢዎች መክፈል';
+
+  @override
+  String get permExpensesRecord => 'ወጪ መመዝገብ';
+
+  @override
+  String get permStockView => 'ዕቃ ማየት';
+
+  @override
+  String get permStockReceive => 'ዕቃ መረከብ';
+
+  @override
+  String get permStockAdjust => 'የዕቃ መጠን ማስተካከል';
+
+  @override
+  String get permStockCount => 'ዕቃ መቁጠር';
+
+  @override
+  String get permTransfersApprove => 'የዕቃ ዝውውር ማጽደቅ';
+
+  @override
+  String get permReportsLocation => 'የቦታቸው ሪፖርቶች';
+
+  @override
+  String get permReportsConsolidated => 'የመላው ንግድ ሪፖርቶች';
+
+  @override
+  String get permEmployeesManage => 'ሰራተኞችን ማስተዳደር';
+
+  @override
+  String get permLocationsManage => 'ቦታዎችን ማስተዳደር';
+
+  @override
+  String get permDevicesManage => 'ስልኮችን ማስተዳደር';
+
+  @override
+  String get permDataExport => 'መረጃ ማውጣት';
+
+  @override
+  String get statusInvited => 'ተጋብዟል፣ ገና አልተቀበለም';
+
+  @override
+  String get statusDeactivated => 'ታግዷል';
+
+  @override
+  String get deactivateAction => 'አግድ';
+
+  @override
+  String get reactivateAction => 'መልሰህ አንቃ';
+
+  @override
+  String get cancelInvitationAction => 'ግብዣውን ሰርዝ';
+
+  @override
+  String deactivateConfirm(String name, String business) {
+    return '$name ወደ $business ያላቸውን መዳረሻ ወዲያውኑ ያጣሉ። ታሪካቸው ይቀመጣል።';
+  }
+
+  @override
+  String cancelInvitationConfirm(String name) {
+    return '$name በዚህ ግብዣ መቀላቀል አይችሉም።';
+  }
+
+  @override
+  String get employeeReadOnlySelf => 'የራስዎን መዳረሻ ለመቀየር ባለቤቱን ይጠይቁ።';
+
+  @override
+  String get employeeReadOnly => 'የዚህን ሰው መዳረሻ መቀየር የሚችለው ባለቤቱ ብቻ ነው።';
+
+  @override
+  String get devicesTitle => 'ስልኮች';
+
+  @override
+  String get deviceThisPhone => 'ይህ ስልክ';
+
+  @override
+  String get deviceUnknownModel => 'ስልክ';
+
+  @override
+  String deviceLastUsed(String date) {
+    return 'ለመጨረሻ ጊዜ የተጠቀሙበት $date';
+  }
+
+  @override
+  String deviceRemovedOn(String date) {
+    return '$date ተወግዷል';
+  }
+
+  @override
+  String deviceUsedBy(String names) {
+    return 'ተጠቃሚዎች፦ $names';
+  }
+
+  @override
+  String get removeDeviceAction => 'አስወግድ';
+
+  @override
+  String removeDeviceTitle(String code) {
+    return '$code ይወገድ?';
+  }
+
+  @override
+  String removeDeviceConfirm(String business) {
+    return 'በዚህ ስልክ ላይ ያለ ሁሉ ከ$business ይወጣል። ገና ያልተላከ ስራ ይጠፋል።';
+  }
+
+  @override
+  String get changePinAction => 'ፒኔን ቀይር';
+
+  @override
+  String get pinCurrentTitle => 'የአሁኑን ፒንዎን ያስገቡ';
+
+  @override
+  String get pinChanged => 'ፒንዎ ተቀይሯል።';
 }

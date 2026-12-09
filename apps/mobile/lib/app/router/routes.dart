@@ -10,4 +10,8 @@ abstract final class Routes {
   static const createBusiness = '/businesses/new';
   static const lock = '/lock';
   static const setPin = '/pin';
+  static const changePin = '/settings/pin';
+  static const locations = '/settings/locations';
+  static const employees = '/settings/employees';
+  static const devices = '/settings/devices';
 }
