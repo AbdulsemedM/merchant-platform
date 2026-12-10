@@ -4,6 +4,7 @@
  */
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
   check,
   foreignKey,
@@ -39,6 +40,8 @@ export const businesses = pgTable(
     tin: text('tin'),
     /** The app locks after this many minutes without a touch (slice 1 spec §3.3). The owner sets it. */
     lockAfterMinutes: integer('lock_after_minutes').notNull().default(5),
+    /** The last change-feed number handed out (slice 2 spec §4.6). Bumped in each write's own transaction. */
+    feedSeq: bigint('feed_seq', { mode: 'number' }).notNull().default(0),
     createdBy: uuid('created_by')
       .notNull()
       .references(() => users.id),

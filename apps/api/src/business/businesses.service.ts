@@ -11,7 +11,8 @@ import { TenantDb } from '../database/tenant-db.js';
 import { audit } from './audit.js';
 import { type BusinessRequest, ensureDeviceCode } from './business-access.js';
 import type { CreateBusinessBody, UpdateBusinessBody } from './business.schemas.js';
-import { versionConflict } from './locations.service.js';
+import { locationFeed, versionConflict } from './locations.service.js';
+import { appendFeed, etag, idempotent, type WriteRequest } from '../sync/write.js';
 import { formatDeviceCode, suggestLocationCode } from './location-code.js';
 
 export const toBusinessResponse = (b: Business) => ({
@@ -24,6 +25,16 @@ export const toBusinessResponse = (b: Business) => ({
   tin: b.tin,
   lockAfterMinutes: b.lockAfterMinutes,
   version: b.version,
+});
+
+/** The business row's change-feed entry: business-wide, so every phone in the business pulls it. */
+export const businessFeed = (b: Business) => ({
+  entity: 'business',
+  entityId: b.id,
+  op: 'upsert' as const,
+  data: toBusinessResponse(b),
+  version: b.version,
+  locationId: null,
 });
 
 @Injectable()
@@ -109,6 +120,7 @@ export class BusinessesService {
 
       await audit(tx, actor, 'business.create', 'business', business.id, null, business);
       await audit(tx, actor, 'location.create', 'location', location.id, null, location);
+      await appendFeed(tx, actor, [businessFeed(business), locationFeed(location)]);
       await audit(tx, actor, 'member.create', 'membership', membership.id, null, membership);
       return { created: true, business: toBusinessResponse(business) };
     });
@@ -205,20 +217,24 @@ export class BusinessesService {
   }
 
   /** Business settings only an owner changes (the route requires `business.owner`). */
-  async update(business: BusinessRequest, body: UpdateBusinessBody) {
+  async update(business: BusinessRequest, body: UpdateBusinessBody, write: WriteRequest) {
     const { businessId } = business.ctx;
-    return this.db.inBusiness(business.ctx, async (tx) => {
+    const baseVersion = write.baseVersion ?? body.version;
+    return this.db.inBusiness(business.ctx, (tx) => idempotent(tx, business.actor, write, async () => {
       const where = eq(businesses.id, businessId);
       const [before] = await tx.select().from(businesses).where(where).for('update');
-      if (body.version !== undefined && body.version !== before.version) throw versionConflict(before.version);
+      if (baseVersion !== undefined && baseVersion !== before.version) {
+        throw versionConflict(before.version, toBusinessResponse(before));
+      }
       const [after] = await tx
         .update(businesses)
         .set({ lockAfterMinutes: body.lockAfterMinutes, version: sql`${businesses.version} + 1` })
         .where(where)
         .returning();
       await audit(tx, business.actor, 'business.update', 'business', businessId, toBusinessResponse(before), toBusinessResponse(after));
-      return toBusinessResponse(after);
-    });
+      await appendFeed(tx, business.actor, [businessFeed(after)]);
+      return { status: 200, body: toBusinessResponse(after), headers: { ETag: etag(after.version) } };
+    }));
   }
 
 }

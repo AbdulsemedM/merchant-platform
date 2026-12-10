@@ -62,7 +62,7 @@ describe('Business admin (e2e, real database)', () => {
     const warehouse = await owner.post(`${base}/locations`, { id: uuid(), kind: 'warehouse', name: 'Merkato store' }).expect(201);
     expect(warehouse.body).toMatchObject({ code: 'ME2', canSell: false });
 
-    const clash = await owner.post(`${base}/locations`, { id: uuid(), kind: 'shop', name: 'Bole', code: 'me1' }).expect(409);
+    const clash = await owner.post(`${base}/locations`, { id: uuid(), kind: 'shop', name: 'Bole', code: 'me1' }).expect(422);
     expect(clash.body).toMatchObject({ code: 'location_code_taken', details: { suggestion: 'BO1' } });
 
     const updated = await owner.patch(`${base}/locations/${warehouse.body.id}`, { canSell: true, version: 1 }).expect(200);

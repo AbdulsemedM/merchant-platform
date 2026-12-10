@@ -12,3 +12,4 @@
  */
 export * from './schema/identity.js';
 export * from './schema/tenancy.js';
+export * from './schema/sync.js';
