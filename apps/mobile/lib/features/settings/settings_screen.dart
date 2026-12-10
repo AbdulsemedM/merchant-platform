@@ -91,6 +91,12 @@ class SettingsScreen extends ConsumerWidget {
             const Divider(),
             _Link(key: const ValueKey('settings-sync'), icon: Icons.sync, label: l10n.settingsSync, route: Routes.sync),
             _Link(key: const ValueKey('settings-change-pin'), icon: Icons.pin, label: l10n.changePinAction, route: Routes.changePin),
+            _Link(
+              key: const ValueKey('settings-change-password'),
+              icon: Icons.password,
+              label: l10n.changePasswordAction,
+              route: Routes.changePassword,
+            ),
             const _BiometricSwitch(),
             ListTile(
               key: const ValueKey('switch-business'),

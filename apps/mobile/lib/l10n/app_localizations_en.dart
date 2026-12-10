@@ -75,9 +75,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInHint => 'name@example.com or 09…';
 
   @override
-  String get signInExplain => 'We\'ll send a 6-digit code to your email.';
-
-  @override
   String get codeTitle => 'Enter the code';
 
   @override
@@ -1005,4 +1002,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permProductsManage => 'Manage products';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get passwordShow => 'Show password';
+
+  @override
+  String get passwordHide => 'Hide password';
+
+  @override
+  String get signInAction => 'Sign in';
+
+  @override
+  String get forgotPasswordAction => 'Forgot password?';
+
+  @override
+  String get noAccountYet => 'New to Vexon?';
+
+  @override
+  String get createAccountAction => 'Create account';
+
+  @override
+  String get createAccountPrompt => 'Enter your email';
+
+  @override
+  String get createAccountHint => 'name@example.com';
+
+  @override
+  String get createAccountExplain =>
+      'We\'ll send a 6-digit code to it, to check that it\'s yours. If you were invited, use the email the invitation came to.';
+
+  @override
+  String get forgotPasswordTitle => 'Forgot password';
+
+  @override
+  String get forgotPasswordExplain =>
+      'We\'ll send a 6-digit code to the account\'s email. Then you choose a new password.';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get confirmPasswordLabel => 'Type the password again';
+
+  @override
+  String get passwordHelper => 'At least 6 characters.';
+
+  @override
+  String get currentPasswordLabel => 'Current password';
+
+  @override
+  String get setPasswordTitle => 'Choose a password';
+
+  @override
+  String get setPasswordExplain =>
+      'You\'ll sign in with your email or phone number and this password. No code needed.';
+
+  @override
+  String get changePasswordAction => 'Change password';
+
+  @override
+  String get passwordChanged => 'Password changed.';
+
+  @override
+  String get errorPasswordTooShort => 'Use at least 6 characters.';
+
+  @override
+  String get errorPasswordTooLong => 'Use at most 128 characters.';
+
+  @override
+  String get errorPasswordTooCommon => 'This password is too easy to guess.';
+
+  @override
+  String get errorPasswordsDiffer => 'The passwords don\'t match.';
+
+  @override
+  String get errorInvalidCredentials =>
+      'The email, phone or password is not correct.';
+
+  @override
+  String get errorCurrentPasswordWrong =>
+      'The current password is not correct.';
+
+  @override
+  String errorTooManyPasswordTries(int minutes) {
+    return 'Too many tries. Try again in $minutes min, or use Forgot password?';
+  }
+
+  @override
+  String get errorPasswordTokenInvalid =>
+      'This step has expired. Start again: request a new code.';
 }

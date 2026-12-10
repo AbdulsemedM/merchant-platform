@@ -74,9 +74,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get signInHint => 'name@example.com ወይም 09…';
 
   @override
-  String get signInExplain => 'ባለ 6 አሃዝ ኮድ ወደ ኢሜይልዎ እንልካለን።';
-
-  @override
   String get codeTitle => 'ኮዱን ያስገቡ';
 
   @override
@@ -953,4 +950,94 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get permProductsManage => 'ዕቃዎችን ማስተዳደር';
+
+  @override
+  String get passwordLabel => 'የይለፍ ቃል';
+
+  @override
+  String get passwordShow => 'የይለፍ ቃሉን አሳይ';
+
+  @override
+  String get passwordHide => 'የይለፍ ቃሉን ደብቅ';
+
+  @override
+  String get signInAction => 'ግባ';
+
+  @override
+  String get forgotPasswordAction => 'የይለፍ ቃል ረሱ?';
+
+  @override
+  String get noAccountYet => 'Vexonን አዲስ ነዎት?';
+
+  @override
+  String get createAccountAction => 'መለያ ይፍጠሩ';
+
+  @override
+  String get createAccountPrompt => 'ኢሜይልዎን ያስገቡ';
+
+  @override
+  String get createAccountHint => 'name@example.com';
+
+  @override
+  String get createAccountExplain =>
+      'የእርስዎ መሆኑን ለማረጋገጥ ባለ 6 አሃዝ ኮድ እንልካለን። ከተጋበዙ፣ ግብዣው የመጣበትን ኢሜይል ይጠቀሙ።';
+
+  @override
+  String get forgotPasswordTitle => 'የይለፍ ቃል መርሳት';
+
+  @override
+  String get forgotPasswordExplain =>
+      'ባለ 6 አሃዝ ኮድ ወደ መለያው ኢሜይል እንልካለን። ከዚያ አዲስ የይለፍ ቃል ይመርጣሉ።';
+
+  @override
+  String get newPasswordLabel => 'አዲስ የይለፍ ቃል';
+
+  @override
+  String get confirmPasswordLabel => 'የይለፍ ቃሉን እንደገና ይጻፉ';
+
+  @override
+  String get passwordHelper => 'ቢያንስ 6 ፊደላት።';
+
+  @override
+  String get currentPasswordLabel => 'የአሁኑ የይለፍ ቃል';
+
+  @override
+  String get setPasswordTitle => 'የይለፍ ቃል ይምረጡ';
+
+  @override
+  String get setPasswordExplain =>
+      'በኢሜይልዎ ወይም በስልክ ቁጥርዎ እና በዚህ የይለፍ ቃል ይገባሉ። ኮድ አያስፈልግም።';
+
+  @override
+  String get changePasswordAction => 'የይለፍ ቃል ቀይር';
+
+  @override
+  String get passwordChanged => 'የይለፍ ቃሉ ተቀይሯል።';
+
+  @override
+  String get errorPasswordTooShort => 'ቢያንስ 6 ፊደላት ይጠቀሙ።';
+
+  @override
+  String get errorPasswordTooLong => 'ከ128 ፊደላት አይብለጥ።';
+
+  @override
+  String get errorPasswordTooCommon => 'ይህ የይለፍ ቃል በቀላሉ ይገመታል።';
+
+  @override
+  String get errorPasswordsDiffer => 'የይለፍ ቃሎቹ አይመሳሰሉም።';
+
+  @override
+  String get errorInvalidCredentials => 'ኢሜይሉ፣ ስልኩ ወይም የይለፍ ቃሉ ትክክል አይደለም።';
+
+  @override
+  String get errorCurrentPasswordWrong => 'የአሁኑ የይለፍ ቃል ትክክል አይደለም።';
+
+  @override
+  String errorTooManyPasswordTries(int minutes) {
+    return 'ብዙ ሙከራዎች ተደርገዋል። ከ$minutes ደቂቃ በኋላ ይሞክሩ፣ ወይም «የይለፍ ቃል ረሱ?» ይጠቀሙ።';
+  }
+
+  @override
+  String get errorPasswordTokenInvalid =>
+      'ይህ ደረጃ ጊዜው አልፏል። እንደገና ይጀምሩ፤ አዲስ ኮድ ይጠይቁ።';
 }

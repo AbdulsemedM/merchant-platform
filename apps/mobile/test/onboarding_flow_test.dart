@@ -6,15 +6,17 @@ import 'package:stock_mobile/core/api/models.dart';
 import 'test_app.dart';
 
 void main() {
-  testWidgets('a new owner signs up, says who they are, creates a business and lands on home', (tester) async {
-    final api = await pumpApp(tester, {'settings.language': 'en'});
+  testWidgets('a new owner creates an account, says who they are, creates a business and lands on home', (tester) async {
+    final api = await pumpApp(tester, {'settings.language': 'en'})
+      ..password = null;
 
-    await enter(tester, 'sign-in-identifier', 'not an email');
-    await tap(tester, 'sign-in-continue');
-    expect(find.text('Enter an email address or an Ethiopian mobile number.'), findsOneWidget);
+    await tap(tester, 'sign-in-create');
+    await enter(tester, 'code-request-identifier', '0911000000');
+    await tap(tester, 'code-request-continue');
+    expect(find.text('Enter a valid email address.'), findsOneWidget, reason: 'an account starts with an email');
 
-    await enter(tester, 'sign-in-identifier', 'almaz@example.com');
-    await tap(tester, 'sign-in-continue');
+    await enter(tester, 'code-request-identifier', 'almaz@example.com');
+    await tap(tester, 'code-request-continue');
     expect(find.text('We sent a code to the email linked to almaz@example.com.'), findsOneWidget);
     expect(find.text('Send a new code in 60 s'), findsOneWidget);
 
@@ -25,11 +27,22 @@ void main() {
     expect(find.text('About you'), findsOneWidget);
 
     await tap(tester, 'profile-save');
-    expect(find.text('Required'), findsOneWidget);
+    expect(find.text('Required'), findsNWidgets(3), reason: 'name, phone and password');
     await enter(tester, 'profile-name', 'Almaz');
     await enter(tester, 'profile-phone', '0111');
+    await enter(tester, 'profile-password', 'x' * 5);
     await tap(tester, 'profile-save');
+    expect(find.text('Use at least 6 characters.'), findsOneWidget);
+    await enter(tester, 'profile-password', sample1);
+    await enter(tester, 'profile-password-confirm', sample3);
+    await tap(tester, 'profile-save');
+    expect(find.text("The passwords don't match."), findsOneWidget);
+    await enter(tester, 'profile-password-confirm', sample1);
+    await tap(tester, 'profile-save');
+    // The password is set; the phone number is refused.
     expect(find.text('Enter an Ethiopian mobile number (09… or 07…).'), findsOneWidget);
+    expect(api.password, sample1);
+    expect(find.byKey(const ValueKey('profile-password')), findsNothing);
     await enter(tester, 'profile-phone', '0911000000');
     await tap(tester, 'profile-save');
 
@@ -50,7 +63,7 @@ void main() {
     expect(find.byKey(const ValueKey('home-business-name')), findsOneWidget);
     expect(find.text('Almaz Trading'), findsOneWidget);
     expect(api.lastCreate, containsPair('firstLocationName', 'Main shop'));
-    expect(api.calls, containsAllInOrder(['start almaz@example.com', 'verify 000000', 'verify 123456']));
+    expect(api.calls, containsAllInOrder(['start almaz@example.com', 'verify 000000', 'verify 123456', 'setPassword']));
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('business.selected.u1'), contains('Almaz Trading'));
@@ -78,7 +91,7 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, 'sign-out');
 
-    expect(find.text('Enter your email or phone number'), findsOneWidget);
+    expect(find.byKey(const ValueKey('sign-in-password')), findsOneWidget);
     expect(api.calls, contains('logout'));
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('business.selected.u1'), isNull);

@@ -99,6 +99,8 @@ None new. Everything here is about the person's own account.
   - Settings → **Change password**
 - The code screen is shared by create account and forgot password. After it, the app asks for whatever is missing: name and phone for a new account, a password for any account without one.
 - The password is sent once and never stored on the phone. The lock screen still uses the PIN.
+- The password step after a code is kept in memory with its token. If the app is closed before it, the person carries on and sets a password later through **Forgot password?** (§3.4). If the token expires on the screen, **Send a new code** gets a fresh one without leaving the step.
+- A wrong current password is a `401 invalid_credentials`: the app doesn't treat it as an expired session (no token refresh, no retry), so each wrong try counts once.
 - Every new string is in en, am and om.
 
 ## 9. Error states

@@ -15,7 +15,7 @@ import 'test_app.dart';
 
 const abebe = Session(
   tokens: Tokens(accessToken: 'a2', refreshToken: 'r2'),
-  user: UserProfile(id: 'u2', email: 'abebe@example.com', name: 'Abebe', language: 'en'),
+  user: UserProfile(id: 'u2', email: 'abebe@example.com', name: 'Abebe', phone: '+251911000002', language: 'en'),
 );
 
 const kiosk = BusinessSummary(id: 'b2', name: 'Piassa Kiosk');
