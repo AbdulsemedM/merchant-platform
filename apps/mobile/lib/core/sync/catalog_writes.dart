@@ -31,6 +31,7 @@ class CatalogWrites {
     String? categoryId,
     String? code,
     bool taxExempt = false,
+    int? lowStockMilli,
     required List<ProductUnit> units,
   }) => _db.transaction(() async {
     await _db
@@ -44,6 +45,7 @@ class CatalogWrites {
             categoryId: Value(categoryId),
             code: Value(code),
             taxExempt: Value(taxExempt),
+            lowStockMilli: Value(lowStockMilli),
             version: 0,
           ),
         );
@@ -58,6 +60,7 @@ class CatalogWrites {
           'categoryId': ?categoryId,
           'code': ?code,
           'taxExempt': taxExempt,
+          'lowStockMilli': ?lowStockMilli,
           'units': [for (final u in units) u.toJson()],
           actorKey: actorId,
         },
@@ -77,6 +80,7 @@ class CatalogWrites {
     Change<String>? code,
     bool? taxExempt,
     bool? archived,
+    Change<int>? lowStock,
     List<ProductUnit>? units,
   }) => _db.transaction(() async {
     final row = await (_db.select(_db.cachedProducts)..where((p) => p.id.equals(productId))).getSingle();
@@ -88,6 +92,7 @@ class CatalogWrites {
       if (code != null && code.to != row.code) 'code': code.to,
       if (taxExempt != null && taxExempt != row.taxExempt) 'taxExempt': taxExempt,
       if (archived != null && archived != row.archived) 'archived': archived,
+      if (lowStock != null && lowStock.to != row.lowStockMilli) 'lowStockMilli': lowStock.to,
       if (unitsChanged) 'units': [for (final u in units) u.toJson()],
     };
     if (changes.isEmpty) return;
@@ -99,6 +104,7 @@ class CatalogWrites {
           'code' => row.code,
           'taxExempt' => row.taxExempt,
           'archived' => row.archived,
+          'lowStockMilli' => row.lowStockMilli,
           _ => [for (final u in current) u.toJson()],
         },
     };
@@ -110,6 +116,7 @@ class CatalogWrites {
         code: changes.containsKey('code') ? Value(code!.to) : const Value.absent(),
         taxExempt: Value.absentIfNull(changes['taxExempt'] as bool?),
         archived: Value.absentIfNull(changes['archived'] as bool?),
+        lowStockMilli: changes.containsKey('lowStockMilli') ? Value(lowStock!.to) : const Value.absent(),
       ),
     );
     if (unitsChanged) await _writeUnits(businessId, productId, units);
@@ -285,6 +292,7 @@ class CatalogWrites {
             code: before.containsKey('code') ? Value(before['code'] as String?) : const Value.absent(),
             taxExempt: Value.absentIfNull(before['taxExempt'] as bool?),
             archived: Value.absentIfNull(before['archived'] as bool?),
+            lowStockMilli: before.containsKey('lowStockMilli') ? Value(before['lowStockMilli'] as int?) : const Value.absent(),
           ),
         );
         if (before['units'] case final List<Object?> units) {

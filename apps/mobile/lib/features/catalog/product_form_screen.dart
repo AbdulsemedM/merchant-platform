@@ -64,6 +64,12 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   late final String _id = widget.product?.id ?? _uuid.v7();
   late final _name = TextEditingController(text: widget.product?.name);
   late final _code = TextEditingController(text: widget.product?.code);
+
+  /// Low stock at or below this, in the base unit (slice 4 spec §3.4).
+  late final _lowStock = TextEditingController(
+    text: widget.product?.lowStockMilli == null ? '' : Quantity.format(widget.product!.lowStockMilli!),
+  );
+  String? _lowStockError;
   late String? _categoryId = widget.product?.categoryId ?? widget.template?.categoryId;
   late bool _taxExempt = widget.product?.taxExempt ?? false;
   late final List<_UnitDraft> _units = _initialUnits();
@@ -131,6 +137,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   void dispose() {
     _name.dispose();
     _code.dispose();
+    _lowStock.dispose();
     for (final u in _units) {
       u.dispose();
     }
@@ -146,7 +153,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     final code = _code.text.trim().toUpperCase();
     _nameError = name.isEmpty ? l10n.errorRequired : null;
     _codeError = code.isEmpty || RegExp(r'^[A-Z0-9-]{1,20}$').hasMatch(code) ? null : l10n.productCodeInvalid;
-    ok &= _nameError == null && _codeError == null;
+    final low = _lowStock.text.trim();
+    _lowStockError = low.isEmpty || Quantity.parse(low) != null ? null : l10n.productLowStockInvalid;
+    ok &= _nameError == null && _codeError == null && _lowStockError == null;
 
     final seen = <String>{};
     for (final u in _units) {
@@ -223,6 +232,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
     final sync = ref.read(syncServiceProvider);
     final actorId = ref.read(accountsProvider).activeUserId!;
     final units = _unitsToSave();
+    final lowText = _lowStock.text.trim();
+    final lowStock = lowText.isEmpty ? null : Quantity.parse(lowText);
     try {
       await sync.ready;
       if (canManage) {
@@ -235,6 +246,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
             categoryId: _categoryId,
             code: code.isEmpty ? null : code,
             taxExempt: _taxExempt,
+            lowStockMilli: lowStock,
             units: units,
           );
         } else {
@@ -246,6 +258,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
             category: (to: _categoryId),
             code: (to: code.isEmpty ? null : code),
             taxExempt: _taxExempt,
+            lowStock: (to: lowStock),
             units: units,
           );
         }
@@ -393,6 +406,17 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                 value: _taxExempt,
                 onChanged: canManage ? (v) => setState(() => _taxExempt = v) : null,
               ),
+            TextField(
+              key: const ValueKey('product-low-stock'),
+              controller: _lowStock,
+              enabled: canManage,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: l10n.productLowStockLabel(baseLabel),
+                helperText: l10n.productLowStockHint,
+                errorText: _lowStockError,
+              ),
+            ),
             const Divider(height: 32),
             Text(l10n.unitsLabel, style: theme.textTheme.titleMedium),
             const SizedBox(height: 12),

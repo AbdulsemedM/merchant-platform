@@ -25,6 +25,9 @@ class ApiResponseClassifier extends HttpResponseClassifier {
       operationId: e.operationId,
     );
     return switch (outcome) {
+      // A refusal answered with 409, not a version to merge with: the
+      // person sees it failed, with its reason, and discards it.
+      DeliveryConflicted(:final error) when refusalCodes.contains(code) => DeliveryRejected(withCode(error)),
       DeliveryRejected(:final error) => DeliveryRejected(withCode(error)),
       DeliveryConflicted(:final error, :final response) => DeliveryConflicted(withCode(error), response),
       DeliveryRetryable(:final error, :final retryAfter) => DeliveryRetryable(withCode(error), retryAfter: retryAfter),
@@ -33,6 +36,10 @@ class ApiResponseClassifier extends HttpResponseClassifier {
     };
   }
 }
+
+/// `409` codes that refuse a command rather than report a newer version
+/// (slice 4 §4.6: one opening stock per product and location).
+const refusalCodes = {'opening_exists'};
 
 /// The API's error code in an error stored by [ApiResponseClassifier]
 /// (`HTTP 403: permission_denied`), or null.

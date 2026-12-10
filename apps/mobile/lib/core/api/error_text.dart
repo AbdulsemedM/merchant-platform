@@ -35,6 +35,9 @@ String errorText(Object error, AppLocalizations l10n) {
     'last_owner' => l10n.errorLastOwner,
     'member_exists' => l10n.errorMemberExists,
     'not_accepted' => l10n.errorNotAccepted,
+    'opening_exists' => l10n.stockOpeningExists,
+    'quantity_precision' => l10n.stockQuantityPrecision,
+    'product_archived' => l10n.stockProductArchived,
     _ => l10n.errorGeneric,
   };
 }

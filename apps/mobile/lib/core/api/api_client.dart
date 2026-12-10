@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../auth/session_store.dart';
+import '../stock/stock.dart';
 import 'api_error.dart';
 import 'models.dart';
 
@@ -176,6 +177,17 @@ class ApiClient {
   });
 
   // ---- Members ----
+
+  /// A product's stock movements at a location, newest first, a page at a
+  /// time (slice 4 spec §3.5). [before] is the `next` of the previous page.
+  Future<StockHistoryPage> stockHistory(String businessId, {required String locationId, required String productId, String? before, int limit = 50}) async {
+    final query = Uri(queryParameters: {'locationId': locationId, 'productId': productId, 'before': ?before, 'limit': '$limit'}).query;
+    final json = await _get('/businesses/$businessId/stock/movements?$query');
+    return (
+      movements: [for (final m in json['movements'] as List) StockMove.fromJson(m as Map<String, dynamic>)],
+      next: json['next'] as String?,
+    );
+  }
 
   Future<List<Member>> members(String businessId) async =>
       [for (final m in await _getList('/businesses/$businessId/members')) Member.fromJson(m)];
