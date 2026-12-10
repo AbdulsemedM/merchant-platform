@@ -38,6 +38,15 @@ describe('envSchema mail settings', () => {
     expect(envSchema.safeParse({ ...base, NODE_ENV: 'production' }).success).toBe(false);
   });
 
+  it('treats empty mail settings as unset', () => {
+    const env = envSchema.parse({ ...base, SMTP_HOST: '', SMTP_PASSWORD: '', MAIL_FROM: '' });
+    expect(env.SMTP_HOST).toBeUndefined();
+    expect(env.MAIL_FROM).toBeUndefined();
+    expect(envSchema.safeParse({ ...base, SMTP_HOST: 'smtp.gmail.com', SMTP_USER: 'mail@example.com', SMTP_PASSWORD: '' }).success).toBe(
+      false,
+    );
+  });
+
   it('needs a user and password with SMTP_HOST', () => {
     expect(envSchema.safeParse({ ...base, SMTP_HOST: 'smtp.gmail.com' }).success).toBe(false);
     const env = envSchema.parse({

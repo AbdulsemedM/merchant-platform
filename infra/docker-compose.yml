@@ -26,6 +26,12 @@ services:
       PORT: 3000
       DATABASE_URL: postgres://${POSTGRES_USER:-stock}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-stock}
       JWT_SECRET: ${JWT_SECRET:?copy infra/.env.example to infra/.env}
+      # Mail (D-037). Production won't start without it.
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:?copy infra/.env.example to infra/.env}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?copy infra/.env.example to infra/.env}
+      MAIL_FROM: ${MAIL_FROM:-}
     ports:
       - "${API_PORT:-3000}:3000"
     depends_on:

@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+/** An optional setting where an empty value (`MAIL_FROM=` in a .env file) means unset. */
+const optionalText = () => z.preprocess((v) => (v === '' ? undefined : v), z.string().min(1).optional());
+
 /** Environment variables the API needs. Validated once at startup. */
 export const envSchema = z
   .object({
@@ -14,12 +17,12 @@ export const envSchema = z
      * Outgoing mail (D-037): Gmail with an app password in the pilot,
      * `smtp.gmail.com` on 465. Without SMTP_HOST, codes go to the log; production refuses to start without it.
      */
-    SMTP_HOST: z.string().min(1).optional(),
+    SMTP_HOST: optionalText(),
     SMTP_PORT: z.coerce.number().int().positive().default(465),
-    SMTP_USER: z.string().min(1).optional(),
-    SMTP_PASSWORD: z.string().min(1).optional(),
+    SMTP_USER: optionalText(),
+    SMTP_PASSWORD: optionalText(),
     /** `Vexon <vexonmailservice@gmail.com>`; defaults to SMTP_USER. */
-    MAIL_FROM: z.string().min(1).optional(),
+    MAIL_FROM: optionalText(),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV === 'production' && !env.SMTP_HOST) {
