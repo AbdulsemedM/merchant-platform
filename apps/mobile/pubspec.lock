@@ -169,6 +169,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.19.1"
+  connectivity_plus:
+    dependency: "direct main"
+    description:
+      name: connectivity_plus
+      sha256: d7749fd36d8b404a4935612b94eca7c3ce3705377ab678e24ff2a4301436f741
+      url: "https://pub.dev"
+    source: hosted
+    version: "7.3.2"
+  connectivity_plus_platform_interface:
+    dependency: transitive
+    description:
+      name: connectivity_plus_platform_interface
+      sha256: "3c09627c536d22fd24691a905cdd8b14520de69da52c7a97499c8be5284a32ed"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.1.0"
   convert:
     dependency: transitive
     description:
@@ -217,6 +233,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.1"
+  dbus:
+    dependency: transitive
+    description:
+      name: dbus
+      sha256: fe6b46eae35441227e9e750656d06a4f40c230fe96e4390da7d7ebc69a60f0b3
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.8.1"
   dio:
     dependency: "direct main"
     description:
@@ -597,6 +621,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.0"
+  nm:
+    dependency: transitive
+    description:
+      name: nm
+      sha256: "2ae480aa3379716b8bb58dfebb168e2919394c92b629efaaa0baaa5d140786e6"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.6.0"
   node_preamble:
     dependency: transitive
     description:
@@ -669,6 +701,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.3.0"
+  petitparser:
+    dependency: transitive
+    description:
+      name: petitparser
+      sha256: "91bd59303e9f769f108f8df05e371341b15d59e995e6806aefab827b58336675"
+      url: "https://pub.dev"
+    source: hosted
+    version: "7.0.2"
   platform:
     dependency: transitive
     description:
@@ -918,10 +958,10 @@ packages:
     dependency: "direct main"
     description:
       name: synclane
-      sha256: dc1706182ef75b4019d90d70bd8c4a4a25865f00345c59127b43329c2ecac35a
+      sha256: "7155dfb30b334f4d6e3af15fec7cc2b0bd43ed2e3a239e77eceff2fbcbd83dfb"
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.0"
+    version: "1.3.0"
   synclane_dio:
     dependency: "direct main"
     description:
@@ -934,26 +974,26 @@ packages:
     dependency: "direct main"
     description:
       name: synclane_drift
-      sha256: "8561217a2d4eb2eadd04dcf18b1ee35dd7753bb7e8a151ce8fd67199150d403d"
+      sha256: "27fd75d7397c9400b297b972cd2f858a378ef7d7580dce2f6b05bf782a3188b3"
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.1"
+    version: "1.2.0"
   synclane_flutter:
     dependency: "direct main"
     description:
       name: synclane_flutter
-      sha256: a7de993a90bfb986138e8a36764bd866264fd5ff8dbb3718004378ec364a11e6
+      sha256: "7277b3bf9a110062ad49b4071856d6777cc0bfacc06e686c59af79c08b95cea5"
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.0"
+    version: "1.2.0"
   synclane_test:
     dependency: "direct dev"
     description:
       name: synclane_test
-      sha256: "31151b61ad63f12a5f77b96a8b7673e9bf7aae842353efbac38ddee8313f0c79"
+      sha256: "2ea308bd0cf429f7299fa0a8e683f0710130e991fe4c44464f1cd6986a415200"
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.0"
+    version: "1.2.0"
   term_glyph:
     dependency: transitive
     description:
@@ -1082,6 +1122,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.0"
+  xml:
+    dependency: transitive
+    description:
+      name: xml
+      sha256: "971043b3a0d3da28727e40ed3e0b5d18b742fa5a68665cca88e74b7876d5e025"
+      url: "https://pub.dev"
+    source: hosted
+    version: "6.6.1"
   yaml:
     dependency: transitive
     description:

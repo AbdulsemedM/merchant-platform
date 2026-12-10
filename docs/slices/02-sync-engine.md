@@ -175,12 +175,12 @@ The OpenAPI contract documents both headers and every status in §5.
 | 7 | Met | `sync.e2e-spec.ts` feed order: two open transactions, numbers in commit order. |
 | 8 | Met | `sync_flow_test.dart` (criterion 8): `device_revoked` wipes the business and its queued work, and another business's queued work stays. |
 | 9 | Met | `sync_flow_test.dart` (criterion 9) in am, om and en: the Home indicator, the sync screen offline and after syncing. The switcher's counts, the warning before signing out, and refused changes (reason, Try again, Discard) are in the same file, in English. |
-| 10 | Partly | API CI passes. The mobile job needs synclane 1.3.0 and synclane_flutter 1.2.0 on pub.dev first (synclane PR #14; 1.2.0 is waiting for pub.dev's automated publishing to be turned on). |
+| 10 | Met | API CI passes. The mobile job resolves synclane 1.3.0 and synclane_flutter 1.2.0 from pub.dev; analysis, unit and widget tests pass. |
 
 ## 11. Open items (need a decision before or during build)
 
 1. **Members and permissions stay online in this slice.** Syncing them would let an owner manage staff offline. But member rows hold email addresses, which a phone shared with a cashier would then store. Proposal: keep slice 1's online admin with its read-only cache, and revisit in slice 10.
-2. **synclane: delete one account's operations.** Decided: `SyncEngine.purgeAccount(accountId)`, merged as synclane 1.2.0 (PR #12). Its release waits for pub.dev's automated publishing to be turned on. A second gap, found while building: **Sync now** didn't send what was waiting for its retry delay. The fix is synclane PR #14 (`retryNow`, synclane 1.3.0, synclane_flutter 1.2.0).
+2. **synclane: delete one account's operations.** Decided: `SyncEngine.purgeAccount(accountId)`, merged as synclane 1.2.0 (PR #12). Released on pub.dev. A second gap, found while building: **Sync now** didn't send what was waiting for its retry delay. Fixed by synclane PR #14 (`retryNow`), released as synclane 1.3.0 and synclane_flutter 1.2.0.
 3. **New dependency:** `connectivity_plus`, used only as the "back online" trigger. synclane works without it, but then retries wait for the next app resume or the 5-minute interval.
 4. **Background sync** (WorkManager) is left out (§4.10). If interviews show shop phones stay closed for long stretches with work queued, it can be added without changing anything else here.
 5. **Slice 1 criterion 4** (`403` on another shop's routes) still waits for the first route limited to one shop, which is slice 3 or 4. §4.7's pull filter is the same rule applied to reads.
