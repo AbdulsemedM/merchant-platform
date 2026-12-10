@@ -975,7 +975,7 @@ Most importantly, a merchant should be able to complete common daily tasks witho
 
 ## 15. Immediate next step
 
-Slices 0 and 1 are built (slice 1's open items are listed in its spec, §11). Next: review `docs/slices/02-sync-engine.md` (sync engine), and answer its open items before it is built.
+Slices 0, 1 and 2 are built (open items are listed in each slice's spec, §11). Next: review `docs/slices/03-catalog.md` (catalog), and answer its open items before it is built.
 
 ------------------------------------------------------------------------
 
