@@ -3,6 +3,7 @@
 - **Status:** Draft for review
 - **Date:** 2026-12-08
 - **Decisions used:** D-011, D-020, D-026 (ADR 0004), D-029, D-030, D-031
+- **Changed by:** `01b-passwords.md` (2026-12-10): sign-in by password; email codes only for new accounts and forgotten passwords; phone required.
 - **Depends on:** slice 0 (foundation). **Followed by:** slice 2 (sync engine on synclane).
 
 ## 1. Goal

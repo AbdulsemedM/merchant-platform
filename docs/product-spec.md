@@ -18,6 +18,7 @@
 | 0.5.1 | Client sync engine is synclane 1.0 (D-028); ADR 0001 maps the sync model onto it. |
 | 0.5.2 | Identity is a verified email; users sign in with email or phone number, and the code always goes by email, with no SMS (D-026, ADR 0004 revised). Locations: shops and warehouses with a can-sell switch, added by the owner (D-029). Registration fields (D-030). Role templates with per-person changes (D-031). Answered §10 questions 2–5 and 23–25. Slice 1 spec drafted in `docs/slices/01-identity-tenancy.md`. |
 | 0.5.3 | Catalog (slice 3): `products.manage` permission (D-032), prices by location as a business option (D-033), optional sales tax (D-034), pilot catalog limits (D-035). Cost price comes with stock receiving; products are typed on the phone, no import. Spec in `docs/slices/03-catalog.md`. |
+| 0.5.4 | Passwords (D-036): sign in with email or phone and a password; email codes only to create an account (owners and invited employees) and for a forgotten password; phone required; PIN per phone unchanged. Gmail sends email in the pilot (D-037). D-026 and ADR 0004 revised. Spec in `docs/slices/01b-passwords.md`. Brand: the app is called Vexon. |
 
 ------------------------------------------------------------------------
 
@@ -965,7 +966,7 @@ Most importantly, a merchant should be able to complete common daily tasks witho
 | D-023 | Android only for pilot; Android 8+, ~2 GB RAM | Confirmed (v0.5) |
 | D-024 | Integer money (santim) and quantities (thousandths) | Confirmed (v0.5) — ADR 0002 |
 | D-025 | Drizzle ORM + PostgreSQL RLS | Confirmed (v0.5) — ADR 0003 |
-| D-026 | Sign in with email or phone; code by email only (no SMS); device registration; PIN quick-switch | Confirmed (v0.5.2) — ADR 0004; email provider open |
+| D-026 | Sign in with email or phone; code by email only (no SMS); device registration; PIN quick-switch | Revised by D-036 (v0.5.4) — ADR 0004 |
 | D-027 | Hosting provider and region | Open |
 | D-028 | Client sync engine: synclane 1.0 on the app's Drift DB, `accountId` = business | Confirmed (v0.5.1) — ADR 0001 |
 | D-029 | Locations are shops or warehouses, added by the owner; each has a "can sell" switch | Confirmed (v0.5.2) |
@@ -975,12 +976,14 @@ Most importantly, a merchant should be able to complete common daily tasks witho
 | D-033 | One business price list by default; a business may turn on prices that differ by location | Confirmed (v0.5.3) |
 | D-034 | Optional sales tax per business: name, rate, prices including it or not; products can be exempt | Confirmed (v0.5.3) |
 | D-035 | Pilot catalog: up to 5 price levels set by the owner; no product images; no barcode field before scanning; one units list for every business type | Proposed (v0.5.3), not yet confirmed |
+| D-036 | Each person has an email, phone (required) and password, and a PIN per phone. Sign in with email or phone and password; email codes only to create an account (owners and invited employees) and for a forgotten password; passwords of at least 6 characters | Confirmed (v0.5.4) — ADR 0004 |
+| D-037 | Pilot email through Gmail (`vexonmailservice@gmail.com`) with an app password; a transactional provider on Vexon's domain before launch | Confirmed for the pilot (v0.5.4) |
 
 ------------------------------------------------------------------------
 
 ## 15. Immediate next step
 
-Slices 0, 1 and 2 are built (open items are listed in each slice's spec, §11). Next: build slice 3, the catalog (`docs/slices/03-catalog.md`); its open items were answered on 2026-12-10.
+Slices 0 to 3 are built (open items are listed in each slice's spec, §11). Next: passwords (`docs/slices/01b-passwords.md`, decided on 2026-12-10), then slice 4.
 
 ------------------------------------------------------------------------
 
