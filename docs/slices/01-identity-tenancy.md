@@ -111,7 +111,7 @@ An owner can sign up with a verified email, sign in later with that email or the
    - keeps all history
    - stops the person's server access to that business at once, and removes their tile from every device on the next sync
    - their offline actions made after deactivation are quarantined (ADR 0001)
-10. **Revoking a device** ends every session on it. On its next contact the device wipes that business's local data, including unsynced work, which the owner is warned about.
+10. **Revoking a device** ends the sessions on it of everyone who belongs to that business; people on the phone who don't work there stay signed in, since one business can't sign out another's staff. On its next contact the device wipes that business's local data, including unsynced work, which the owner is warned about.
 11. **Device codes:** a device gets a per-business code (`D01`, `D02`, …) the first time it is used in that business. Transaction numbers use it (`MK1-D03-000123`).
 12. **Audit:** every write in this slice records the actor, the device, the action, and the before and after values, in the same transaction.
 
@@ -235,6 +235,21 @@ Every request under `/businesses/:bid` checks for an active membership and sets 
 8. Every write in this slice produces an audit row in the same transaction. A test proves the rollback removes both.
 9. A user in two businesses can switch between them without signing in again or setting a second PIN.
 10. The OpenAPI contract is regenerated; CI's drift check, unit tests and e2e tests pass.
+
+### Where each criterion is proven
+
+| # | Status | Evidence |
+|---|---|---|
+| 1 | Met | API: `auth.e2e-spec.ts` (sign-up by email; second device by phone, code to the email), `business.e2e-spec.ts` (business with its first shop). Phone: `second_device_flow_test.dart` runs sign-in → business → PIN → Home in am, om and en; `onboarding_flow_test.dart` covers the first sign-up. Not yet run on a real phone against a deployed API. |
+| 2 | Met | `auth.e2e-spec.ts`: an unknown phone answers like a known one and sends nothing; resend within 60 s and a 21st code from one network address in an hour are `429` with `Retry-After`. The cap of 5 codes an hour per identifier has no test (it needs a controllable clock). |
+| 3 | Met | `auth.e2e-spec.ts`: reuse revokes the family, and the successor fails too. |
+| 4 | Partly | RLS half: `rls.e2e-spec.ts`. Endpoint half: a cashier gets `403` on business-wide admin routes (`business.e2e-spec.ts`) and location scoping is unit-tested (`permissions.spec.ts`), but slice 1 has no route limited to one shop. Shop B's `403` is tested with slice 2's first shop routes (sales, stock). |
+| 5 | Partly | Phone: `lock_flow_test.dart` has both people unlock offline with their own PIN and get their own cached access. API: `business.e2e-spec.ts` has two people on one phone, and each audit row names its own actor and that device. Sending work made offline after reconnecting needs slice 2 sync (open item 3). |
+| 6 | Met | `business.e2e-spec.ts`: last owner kept; a deactivated cashier gets `access_removed` at once. |
+| 7 | Met | `business.e2e-spec.ts`: the revoked device gets `device_revoked` and its members' next refresh fails; someone else on that phone and other devices keep working. Phone: `offline_cache_test.dart` and `identity_cache_test.dart` wipe the business for everyone on `device_revoked`; a refused refresh signs that person out (`api_client_test.dart`), and signing out removes them from the cache (`offline_cache_test.dart`). |
+| 8 | Met | Audit row per write (`business.e2e-spec.ts`); rollback removes both (`rls.e2e-spec.ts`). |
+| 9 | Met | `lock_flow_test.dart`, `onboarding_flow_test.dart`: the switcher changes business with no new sign-in or PIN (PINs are per person, not per business). |
+| 10 | Met | CI on every PR: lint, typecheck, unit, e2e, OpenAPI drift, Docker build; mobile analyze and tests. |
 
 ## 11. Open items (need a decision before or during build)
 

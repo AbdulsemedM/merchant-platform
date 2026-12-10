@@ -149,7 +149,7 @@ describe('Business admin (e2e, real database)', () => {
     await owner.patch(`${base}/members/${secondOwnerId}`, { status: 'deactivated' }).expect(403);
   });
 
-  it('cuts access at once when a member is deactivated, and refuses a revoked device', async () => {
+  it('cuts access at once when a member is deactivated; a revoked device is refused and its members signed out', async () => {
     const { owner, base, shopId } = await ownerWithBusiness();
     const { person: cashier, memberId } = await join(owner, base, { locations: [{ locationId: shopId, role: 'cashier' }] });
     const { person: keeper } = await join(owner, base, { locations: [{ locationId: shopId, role: 'storekeeper' }] });
@@ -163,9 +163,36 @@ describe('Business admin (e2e, real database)', () => {
     expect(devices.map((d) => d.code)).toEqual(['D01', 'D02', 'D03']);
     expect(devices.find((d) => d.deviceId === keeper.deviceId)?.users).toHaveLength(1);
 
+    // Someone who doesn't work here, signed in on the keeper's phone.
+    const outsider = await signUp(app, mailer, undefined, keeper.deviceId);
+
     await owner.post(`${base}/devices/${keeper.deviceId}/revoke`).expect(204);
     expect((await keeper.get(`${base}/access`).expect(403)).body.code).toBe('device_revoked');
+    expect((await keeper.refresh().expect(401)).body.code).toBe('invalid_refresh_token');
+    await outsider.refresh().expect(200);
     await cashier.get(`${base}/access`).expect(200);
+    await cashier.refresh().expect(200);
+  });
+
+  it('names the right person in the audit log when two people share a phone', async () => {
+    const { owner, base, shopId } = await ownerWithBusiness();
+    const email = `partner-${uuid()}@example.com`;
+    const invite = await owner.post(`${base}/members`, { id: uuid(), email, name: 'Abebe', businessWideRole: 'owner' }).expect(201);
+    const partner = await signUp(app, mailer, email, owner.deviceId);
+    await partner.post(`/invitations/${invite.body.id}/accept`).expect(200);
+    expect((await partner.get(`${base}/access`).expect(200)).body.deviceCode).toBe('D01');
+
+    await owner.patch(`${base}/locations/${shopId}`, { name: 'Merkato main' }).expect(200);
+    await partner.patch(`${base}/locations/${shopId}`, { name: 'Merkato 1' }).expect(200);
+
+    const items = (await owner.get(`${base}/audit?limit=2`).expect(200)).body.items;
+    expect(items).toMatchObject([
+      { action: 'location.update', actorUserId: partner.userId, deviceId: owner.deviceId, after: { name: 'Merkato 1' } },
+      { action: 'location.update', actorUserId: owner.userId, deviceId: owner.deviceId, after: { name: 'Merkato main' } },
+    ]);
+    const devices = (await owner.get(`${base}/devices`).expect(200)).body as { deviceId: string; users: { userId: string }[] }[];
+    expect(devices).toHaveLength(1);
+    expect(devices[0].users.map((u) => u.userId).sort()).toEqual([owner.userId, partner.userId].sort());
   });
 
   it('records every write in the audit log, readable by owners only, newest first', async () => {

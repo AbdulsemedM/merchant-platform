@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stock_mobile/core/api/api_error.dart';
 import 'package:stock_mobile/core/api/models.dart';
 import 'package:stock_mobile/core/auth/session_store.dart';
+import 'package:stock_mobile/core/db/identity_cache.dart';
 
 import 'test_app.dart';
 
@@ -40,6 +41,50 @@ void main() {
     await tap(tester, 'lock-user-u1');
     await typePin(tester, '1111');
     expect(find.byKey(const ValueKey('home-business-name')), findsOneWidget);
+  });
+
+  testWidgets('offline, each person still unlocks with their own PIN and gets their own access', (tester) async {
+    // Both opened the business online before; Kebede is a cashier.
+    final db = memoryDatabase();
+    await tester.runAsync(() async {
+      final cache = IdentityCache(db);
+      await cache.saveAccess('u1', shop, ownerAccess);
+      await cache.saveAccess(
+        'u2',
+        shop,
+        const BusinessAccess(membershipId: 'm2', businessWideRole: null, permissionsByLocation: {'l1': {'sales.create'}}, deviceCode: 'D01'),
+      );
+    });
+    final api = FakeApi()..offline = true;
+    await pumpApp(
+      tester,
+      {...setUpPrefs('en'), ...setUpPrefs('en', userId: 'u2')},
+      sessions: [signedIn, kebede],
+      pins: {'u1': '1111', 'u2': '2222'},
+      api: api,
+      db: db,
+    );
+
+    await tap(tester, 'lock-user-u1');
+    await typePin(tester, '1111');
+    expect(find.byKey(const ValueKey('home-business-name')), findsOneWidget);
+    await openSettings(tester);
+    await scrollTo(tester, 'settings-locations');
+    expect(find.byKey(const ValueKey('settings-locations')), findsOneWidget, reason: 'the owner keeps administration offline');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tap(tester, 'home-lock');
+    await tap(tester, 'lock-user-u2');
+    await typePin(tester, '1111');
+    expect(find.byKey(const ValueKey('lock-error')), findsOneWidget, reason: "Almaz's PIN doesn't open Kebede's account offline either");
+    await typePin(tester, '2222');
+    expect(find.byKey(const ValueKey('home-business-name')), findsOneWidget);
+    await openSettings(tester);
+    await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, -3000));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('settings-locations')), findsNothing, reason: "the cashier gets their own access, not the owner's");
+    expect(api.calls.where((c) => c == 'access b1'), hasLength(2), reason: 'each unlock tried the server first');
   });
 
   testWidgets('the fifth wrong PIN pauses the pad', (tester) async {

@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { and, asc, desc, eq, inArray, isNull, lt } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt } from 'drizzle-orm';
 import { AppError } from '../common/app-error.js';
 import { auditLog, businessDevices, devices, memberships, refreshTokens } from '../database/schema.js';
 import { TenantDb } from '../database/tenant-db.js';
@@ -44,7 +44,10 @@ export class DevicesService {
   /**
    * Removes a device from this business (slice 1 spec §4.10). From then on
    * every request from it for this business is refused with `device_revoked`,
-   * which tells the app to wipe the business's local data.
+   * which tells the app to wipe the business's local data, and the sessions
+   * this business's members hold on it end, so their next refresh fails.
+   * Anyone else signed in on the phone keeps their session: one business
+   * can't sign out people who don't work there.
    */
   async revoke(business: BusinessRequest, deviceId: string) {
     const { businessId } = business.ctx;
@@ -53,11 +56,20 @@ export class DevicesService {
       const [before] = await tx.select().from(businessDevices).where(where).for('update');
       if (!before) throw new AppError(HttpStatus.NOT_FOUND, 'device_not_found', 'Device not found.');
       if (before.revokedAt) return;
+      const now = new Date();
       const [after] = await tx
         .update(businessDevices)
-        .set({ revokedAt: new Date(), revokedBy: business.ctx.userId })
+        .set({ revokedAt: now, revokedBy: business.ctx.userId })
         .where(and(where, isNull(businessDevices.revokedAt)))
         .returning();
+      const members = tx
+        .select({ userId: memberships.userId })
+        .from(memberships)
+        .where(and(eq(memberships.businessId, businessId), isNotNull(memberships.userId)));
+      await tx
+        .update(refreshTokens)
+        .set({ revokedAt: now })
+        .where(and(eq(refreshTokens.deviceId, deviceId), isNull(refreshTokens.revokedAt), inArray(refreshTokens.userId, members)));
       await audit(tx, business.actor, 'device.revoke', 'device', deviceId, before, after);
     });
   }
