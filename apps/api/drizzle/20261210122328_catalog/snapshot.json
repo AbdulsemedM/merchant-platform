@@ -1,0 +1,1838 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "e8a35afc-aa51-4f28-9ad9-3d11c985394e",
+  "prevIds": [
+    "f65fa74b-945b-4e01-89ed-bfb08f64e381"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "price_levels"
+      ],
+      "writes": [
+        "s|tbl|public.price_levels",
+        "n|tbl|public.price_levels",
+        "e|tbl|public.price_levels",
+        "n|rel|public.price_levels",
+        "n|type|public.price_levels",
+        "n|rel|public.price_levels_pkey",
+        "n|rel|public.price_levels_business_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "product_categories"
+      ],
+      "writes": [
+        "s|tbl|public.product_categories",
+        "n|tbl|public.product_categories",
+        "e|tbl|public.product_categories",
+        "n|rel|public.product_categories",
+        "n|type|public.product_categories",
+        "n|rel|public.product_categories_pkey",
+        "n|rel|public.product_categories_business_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "product_prices"
+      ],
+      "writes": [
+        "s|tbl|public.product_prices",
+        "n|tbl|public.product_prices",
+        "e|tbl|public.product_prices",
+        "n|rel|public.product_prices",
+        "n|type|public.product_prices",
+        "n|rel|public.product_prices_pkey",
+        "n|rel|public.product_prices_scope_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "product_units"
+      ],
+      "writes": [
+        "s|tbl|public.product_units",
+        "n|tbl|public.product_units",
+        "e|tbl|public.product_units",
+        "n|rel|public.product_units",
+        "n|type|public.product_units",
+        "n|rel|public.product_units_pkey",
+        "n|rel|public.product_units_business_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "products"
+      ],
+      "writes": [
+        "s|tbl|public.products",
+        "n|tbl|public.products",
+        "e|tbl|public.products",
+        "n|rel|public.products",
+        "n|type|public.products",
+        "n|rel|public.products_pkey",
+        "n|rel|public.products_business_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "businesses",
+        "prices_per_location"
+      ],
+      "writes": [
+        "s|col|public.businesses.prices_per_location",
+        "n|col|public.businesses.prices_per_location",
+        "e|col|public.businesses.prices_per_location"
+      ],
+      "reads": [
+        "n|tbl|public.businesses",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "businesses",
+        "tax_name"
+      ],
+      "writes": [
+        "s|col|public.businesses.tax_name",
+        "n|col|public.businesses.tax_name",
+        "e|col|public.businesses.tax_name"
+      ],
+      "reads": [
+        "n|tbl|public.businesses",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "businesses",
+        "tax_rate_bp"
+      ],
+      "writes": [
+        "s|col|public.businesses.tax_rate_bp",
+        "n|col|public.businesses.tax_rate_bp",
+        "e|col|public.businesses.tax_rate_bp"
+      ],
+      "reads": [
+        "n|tbl|public.businesses",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "businesses",
+        "tax_included"
+      ],
+      "writes": [
+        "s|col|public.businesses.tax_included",
+        "n|col|public.businesses.tax_included",
+        "e|col|public.businesses.tax_included"
+      ],
+      "reads": [
+        "n|tbl|public.businesses",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "product_units",
+        "product_units_one_base_key"
+      ],
+      "writes": [
+        "s|idx|public.product_units_one_base_key",
+        "n|idx|public.product_units_one_base_key",
+        "e|idx|public.product_units_one_base_key",
+        "n|rel|public.product_units_one_base_key"
+      ],
+      "reads": [
+        "n|tbl|public.product_units",
+        "n|sch|public",
+        "n|col|public.product_units.product_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "products",
+        "products_business_code_key"
+      ],
+      "writes": [
+        "s|idx|public.products_business_code_key",
+        "n|idx|public.products_business_code_key",
+        "e|idx|public.products_business_code_key",
+        "n|rel|public.products_business_code_key"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.products.business_id",
+        "n|col|public.products.code"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "price_levels"
+      ],
+      "writes": [
+        "s|fk|public.price_levels.price_levels_business_id_businesses_id_fkey",
+        "n|fk|public.price_levels.price_levels_business_id_businesses_id_fkey",
+        "e|fk|public.price_levels.price_levels_business_id_businesses_id_fkey",
+        "n|con|public.price_levels.price_levels_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.price_levels",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.price_levels.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "product_categories"
+      ],
+      "writes": [
+        "s|fk|public.product_categories.product_categories_business_id_businesses_id_fkey",
+        "n|fk|public.product_categories.product_categories_business_id_businesses_id_fkey",
+        "e|fk|public.product_categories.product_categories_business_id_businesses_id_fkey",
+        "n|con|public.product_categories.product_categories_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.product_categories",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.product_categories.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "product_prices"
+      ],
+      "writes": [
+        "s|fk|public.product_prices.product_prices_business_id_businesses_id_fkey",
+        "n|fk|public.product_prices.product_prices_business_id_businesses_id_fkey",
+        "e|fk|public.product_prices.product_prices_business_id_businesses_id_fkey",
+        "n|con|public.product_prices.product_prices_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.product_prices",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.product_prices.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "product_prices"
+      ],
+      "writes": [
+        "s|fk|public.product_prices.product_prices_unit_fkey",
+        "n|fk|public.product_prices.product_prices_unit_fkey",
+        "e|fk|public.product_prices.product_prices_unit_fkey",
+        "n|con|public.product_prices.product_prices_unit_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.product_prices",
+        "n|sch|public",
+        "n|tbl|public.product_units",
+        "n|sch|public",
+        "n|col|public.product_prices.business_id",
+        "n|col|public.product_prices.product_unit_id",
+        "n|col|public.product_units.business_id",
+        "n|col|public.product_units.id",
+        "e|uniqueness|public.product_units.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "product_prices"
+      ],
+      "writes": [
+        "s|fk|public.product_prices.product_prices_level_fkey",
+        "n|fk|public.product_prices.product_prices_level_fkey",
+        "e|fk|public.product_prices.product_prices_level_fkey",
+        "n|con|public.product_prices.product_prices_level_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.product_prices",
+        "n|sch|public",
+        "n|tbl|public.price_levels",
+        "n|sch|public",
+        "n|col|public.product_prices.business_id",
+        "n|col|public.product_prices.price_level_id",
+        "n|col|public.price_levels.business_id",
+        "n|col|public.price_levels.id",
+        "e|uniqueness|public.price_levels.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "product_prices"
+      ],
+      "writes": [
+        "s|fk|public.product_prices.product_prices_location_fkey",
+        "n|fk|public.product_prices.product_prices_location_fkey",
+        "e|fk|public.product_prices.product_prices_location_fkey",
+        "n|con|public.product_prices.product_prices_location_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.product_prices",
+        "n|sch|public",
+        "n|tbl|public.locations",
+        "n|sch|public",
+        "n|col|public.product_prices.business_id",
+        "n|col|public.product_prices.location_id",
+        "n|col|public.locations.business_id",
+        "n|col|public.locations.id",
+        "e|uniqueness|public.locations.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "product_units"
+      ],
+      "writes": [
+        "s|fk|public.product_units.product_units_business_id_businesses_id_fkey",
+        "n|fk|public.product_units.product_units_business_id_businesses_id_fkey",
+        "e|fk|public.product_units.product_units_business_id_businesses_id_fkey",
+        "n|con|public.product_units.product_units_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.product_units",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.product_units.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "product_units"
+      ],
+      "writes": [
+        "s|fk|public.product_units.product_units_product_fkey",
+        "n|fk|public.product_units.product_units_product_fkey",
+        "e|fk|public.product_units.product_units_product_fkey",
+        "n|con|public.product_units.product_units_product_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.product_units",
+        "n|sch|public",
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.product_units.business_id",
+        "n|col|public.product_units.product_id",
+        "n|col|public.products.business_id",
+        "n|col|public.products.id",
+        "e|uniqueness|public.products.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "products"
+      ],
+      "writes": [
+        "s|fk|public.products.products_business_id_businesses_id_fkey",
+        "n|fk|public.products.products_business_id_businesses_id_fkey",
+        "e|fk|public.products.products_business_id_businesses_id_fkey",
+        "n|con|public.products.products_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.products.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "products"
+      ],
+      "writes": [
+        "s|fk|public.products.products_category_fkey",
+        "n|fk|public.products.products_category_fkey",
+        "e|fk|public.products.products_category_fkey",
+        "n|con|public.products.products_category_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|tbl|public.product_categories",
+        "n|sch|public",
+        "n|col|public.products.business_id",
+        "n|col|public.products.category_id",
+        "n|col|public.product_categories.business_id",
+        "n|col|public.product_categories.id",
+        "e|uniqueness|public.product_categories.business_id.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "businesses"
+      ],
+      "writes": [
+        "s|ck|public.businesses.businesses_tax_complete",
+        "n|ck|public.businesses.businesses_tax_complete",
+        "e|ck|public.businesses.businesses_tax_complete",
+        "n|con|public.businesses.businesses_tax_complete"
+      ],
+      "reads": [
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.businesses.tax_name",
+        "n|col|public.businesses.tax_rate_bp"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "businesses"
+      ],
+      "writes": [
+        "s|ck|public.businesses.businesses_tax_rate_range",
+        "n|ck|public.businesses.businesses_tax_rate_range",
+        "e|ck|public.businesses.businesses_tax_rate_range",
+        "n|con|public.businesses.businesses_tax_rate_range"
+      ],
+      "reads": [
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.businesses.tax_rate_bp"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "price_levels",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "product_categories",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "product_prices",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "product_units",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "products",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "businesses",
+        "name": "prices_per_location",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "businesses",
+        "name": "tax_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "businesses",
+        "name": "tax_rate_bp",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "businesses",
+        "name": "tax_included",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_levels",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_levels",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_levels",
+        "name": "level_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_levels",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_levels",
+        "name": "sort",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_levels",
+        "name": "archived_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_levels",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_levels",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_levels",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_categories",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_categories",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_categories",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_categories",
+        "name": "sort",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_categories",
+        "name": "archived_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_categories",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_categories",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_categories",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_prices",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_prices",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_prices",
+        "name": "product_unit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_prices",
+        "name": "price_level_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_prices",
+        "name": "location_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_prices",
+        "name": "price_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_prices",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_prices",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_prices",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "product_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "unit_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "factor_milli",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "is_base",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "sort",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "archived_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "category_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "tax_exempt",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "archived_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "product_units_one_base_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "product_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"is_base\"",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "products_business_code_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "business_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "code",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"code\" is not null and \"archived_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_levels",
+        "name": "price_levels_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_categories",
+        "name": "product_categories_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_prices",
+        "name": "product_prices_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_prices",
+        "name": "product_prices_unit_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "product_unit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "product_units",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_prices",
+        "name": "product_prices_level_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "price_level_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "price_levels",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_prices",
+        "name": "product_prices_location_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "location_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "locations",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "product_units_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "product_units_product_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "product_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "products",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "products_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "products_category_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "category_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "product_categories",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_levels",
+        "name": "price_levels_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_categories",
+        "name": "product_categories_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_prices",
+        "name": "product_prices_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "product_units_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "products_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_levels",
+        "name": "price_levels_business_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_categories",
+        "name": "product_categories_business_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_prices",
+        "name": "product_prices_scope_key",
+        "nameExplicit": true,
+        "columns": [
+          "product_unit_id",
+          "price_level_id",
+          "location_id"
+        ],
+        "nullsNotDistinct": true,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "product_units_business_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "products_business_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "businesses",
+        "name": "businesses_tax_complete",
+        "value": "(\"tax_name\" is null) = (\"tax_rate_bp\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "businesses",
+        "name": "businesses_tax_rate_range",
+        "value": "\"tax_rate_bp\" BETWEEN 0 AND 10000",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "price_levels",
+        "name": "price_levels_key_or_name",
+        "value": "(\"level_key\" is null) <> (\"name\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_categories",
+        "name": "product_categories_name_present",
+        "value": "length(btrim(\"name\")) > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_prices",
+        "name": "product_prices_not_negative",
+        "value": "\"price_santim\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "product_units_key_or_name",
+        "value": "(\"unit_key\" is null) <> (\"name\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "product_units_factor_positive",
+        "value": "\"factor_milli\" >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "product_units",
+        "name": "product_units_base_factor",
+        "value": "not \"is_base\" or (\"factor_milli\" = 1000 and \"archived_at\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "products_name_present",
+        "value": "length(btrim(\"name\")) > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "products_code_format",
+        "value": "\"code\" ~ '^[A-Z0-9-]{1,20}$'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

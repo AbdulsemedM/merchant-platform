@@ -239,7 +239,7 @@ describe('Sync (e2e, real database)', () => {
       const page = await pullAll(owner, base, 'locations').expect(200);
       const [, print] = (page.body.nextCursor as string).split('.');
       await pullAll(owner, base, 'locations', `999999.${print}`).expect(410);
-      await owner.get(`${base}/sync/products/changes`).expect(400);
+      await owner.get(`${base}/sync/sales/changes`).expect(400);
     });
   });
 

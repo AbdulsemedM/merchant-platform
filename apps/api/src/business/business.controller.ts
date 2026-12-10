@@ -96,7 +96,7 @@ export class BusinessController {
     return this.businesses.access(business);
   }
 
-  /** Business settings: for now the app's lock time (slice 1 spec §3.3). Owners only. */
+  /** Business settings: the app's lock time (slice 1 spec §3.3), prices by location and tax (slice 3 spec §4.5, §4.11). Owners only. */
   @Patch()
   @RequirePermission('business.owner')
   @SyncWrite()
