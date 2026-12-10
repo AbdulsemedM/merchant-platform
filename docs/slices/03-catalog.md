@@ -67,7 +67,7 @@ Almaz changes the bottle's retail price offline. Meanwhile a manager changes it 
    - the form takes "12" or "0.5" and converts them; more than three decimals is refused
    - unit names are unique within a product, compared case- and spelling-insensitively (§4.8)
    - a unit's factor can be changed. The change is audited with the old and new factors, and the unit keeps its ID. Lines that already used it keep the factor they copied (ADR 0002). This is what "versioned conversions" means in the spec: the snapshot on each line is the history, and the audit log is the record of the change.
-   - the base unit can't be archived or given another factor. Changing which unit is the base is allowed only until the product's first stock movement (slice 4 enforces that part); in this slice it is always allowed.
+   - the base unit can't be archived or given another factor, and it stays the base unit. Making another unit the base would mean re-expressing every factor in integers, and later every stored quantity (changed during build). A product whose base unit is wrong is archived and added again; before slice 4 there is no stock to move.
 3. **Units list:** the app ships a list of common units with names in all three languages (piece, bottle, packet, carton, sack, kg, gram, litre, metre, dozen, bundle). A unit from the list is stored by its key (`carton`) and shown in each person's language. A unit typed with **Other** is stored as typed and shown as typed.
 4. **Price levels:**
    - a new business gets two: Retail and Wholesale, stored by key and shown in each person's language until renamed
@@ -88,10 +88,10 @@ Almaz changes the bottle's retail price offline. Meanwhile a manager changes it 
    - the code (SKU) is optional, up to 20 letters, digits or dashes, unique among the business's active products. A clash is `422 product_code_taken`, shown on the sync screen like any refused change.
 7. **Archiving** never deletes. An archived product keeps its units and prices, can be restored, and is still pulled by every phone, because sales and stock history show it.
 8. **Search:** names are matched on a normalized copy:
-   - Ethiopic letters that are written interchangeably for the same sound are folded together: ሀ/ሐ/ኀ, ሰ/ሠ, አ/ዐ, ጸ/ፀ, with all their vowel forms
+   - Ethiopic letters that are written interchangeably for the same sound are folded together: ሀ/ሐ/ኀ, ሰ/ሠ, አ/ዐ, ጸ/ፀ, with all their vowel forms. In the ሀ and አ families the first and fourth forms are one sound too (ሀ/ሃ, አ/ኣ), so they fold together.
    - Latin letters are case- and accent-insensitive
    - a match anywhere in a word counts; matches at the start of the name come first
-   - the same normalization is done on the phone (for search) and on the server (for the uniqueness checks above), from one shared table of letters that both sides test against
+   - the same normalization is done on the phone (for search and the name warning) and on the server (for unit names, §4.2). Both are tested against one list of cases, `packages/name-search/cases.json`.
 9. **Permissions** (§5): adding, editing and archiving products, units and categories need `products.manage`; business prices need `prices.change` business-wide; a location's own prices need `prices.change` at that location; price levels, prices by location and tax need `business.owner`. Everyone in the business can see the catalog, the business prices, and the prices of the locations they may see.
 10. **Audit:** every change records the actor, the device, and the before and after values (slice 1 §4.12), through `SyncWrite` (slice 2).
 11. **Tax (D-034):** off by default. The owner can turn on one tax for the business:
@@ -119,13 +119,13 @@ New tables are tenant tables with `business_id`, an RLS policy in the same migra
 
 - `businesses` gains `prices_per_location bool not null default false`, `tax_name text null`, `tax_rate_bp int null` and `tax_included bool not null default true`. A tax is on when `tax_name` and `tax_rate_bp` are set.
 
-- `product_categories(id, business_id, name text, name_norm text, sort int)`
-- `products(id, business_id, name text, name_norm text, category_id null, code text null, tax_exempt bool not null default false)`, with a unique index on `(business_id, code)` where the code is set and the product is active
+- `product_categories(id, business_id, name text, sort int)`
+- `products(id, business_id, name text, category_id null, code text null, tax_exempt bool not null default false)`, with a unique index on `(business_id, code)` where the code is set and the product is active
 - `product_units(id, business_id, product_id, unit_key text null, name text null, factor_milli bigint, is_base bool, sort int)`: exactly one of `unit_key` and `name` is set; one base unit per product with `factor_milli = 1000` (a partial unique index and a check)
 - `price_levels(id, business_id, level_key text null, name text null, sort int)`: `retail` and `wholesale` are inserted when a business is created, and by the migration for existing businesses
 - `product_prices(id, business_id, product_unit_id, price_level_id, location_id null, price_santim bigint)`, unique on `(product_unit_id, price_level_id, location_id)` with `nulls not distinct`. A null `location_id` is the business price.
 
-Units are written and pulled with their product, as one record with one version: changing a factor is an edit to the product. Prices, categories and price levels are separate records with their own versions.
+Units are written and pulled with their product, as one record with one version: changing a factor is an edit to the product. Prices, categories and price levels are separate records with their own versions. The server stores no normalized names: only the phone searches, and it keeps its own.
 
 ## 7. API
 
@@ -137,10 +137,10 @@ All under `/businesses/:bid`, with slice 1's access guard. Every write goes thro
 | `PUT /prices/:id` | Creates or changes one price (`productUnitId`, `priceLevelId`, `locationId` or null, `priceSantim`). Base version `0` means "there is no price yet". `priceSantim: null` clears it. A location price for a location where the actor lacks `prices.change` is `403`: the first write limited to one location, which closes slice 1 criterion 4. |
 | `POST /categories`, `PATCH /categories/:id` | |
 | `POST /price-levels`, `PATCH /price-levels/:id` | Owner only. Archiving the last active level is `422 last_price_level`. |
-| `PATCH /` (business settings) | Existing. Gains `pricesPerLocation`, `taxName`, `taxRateBp` and `taxIncluded`, owner only, pulled through the business feed. These stay online, like the lock time. |
+| `PATCH /` (business settings) | Existing. Gains `pricesPerLocation` and `tax: { name, rateBp, included }` (`null` turns it off), owner only, pulled through the business feed. These stay online, like the lock time. |
 | `GET /sync/products/changes`, `/sync/prices/changes`, `/sync/categories/changes`, `/sync/price-levels/changes` | Slice 2's pull format. Business-wide rows go to every phone in the business; a location price goes only to phones that may see its location (slice 2 §4.7). |
 
-New error codes: `product_code_taken`, `unit_rules` (no base unit, two base units, a factor below 1, a duplicate unit name), `last_price_level`, `price_level_limit`, `tax_rules` (a name without a rate, a rate outside 0–100%). All are `422`.
+New error codes, all `422`: `product_code_taken`; `unit_rules`, with `details.rule` one of `one_base_unit`, `base_factor`, `base_archived`, `base_changed`, `unit_missing`, `duplicate_unit`, `duplicate_id`; `category_not_found`; `price_id_mismatch`, `unit_not_found`, `price_level_not_found`, `location_not_found`; `last_price_level`; `price_level_limit`. A tax with a rate outside 0–100% is refused by validation (`400`); the settings are changed online.
 
 ## 8. Mobile
 
@@ -169,7 +169,7 @@ New error codes: `product_code_taken`, `unit_rules` (no base unit, two base unit
 ## 10. Acceptance criteria
 
 1. An owner adds a product with a base unit, a second unit and prices at two levels in airplane mode. It shows at once. After reconnecting, it is applied once, and another phone shows it after its next sync.
-2. A factor change is audited with the old and new values, and the unit keeps its ID. The base unit can't be archived or given another factor (`422 unit_rules`; the form doesn't offer it).
+2. A factor change is audited with the old and new values, and the unit keeps its ID. The base unit can't be archived, given another factor or replaced (`422 unit_rules`; the form doesn't offer it).
 3. A manager with `prices.change` but not `products.manage` can change prices and can't add a product: the app doesn't offer it, and the API answers `403 permission_denied`. A cashier can see products and prices and change neither.
 4. A stale price edit gets `412`. The phone keeps the server's price and tells the person.
 5. Two phones that set the same unit's price at the same level offline end with one price record. The one that arrives second is told its change wasn't saved.
