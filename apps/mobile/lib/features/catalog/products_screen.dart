@@ -77,7 +77,6 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> with ProductPag
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
                 hintText: l10n.productsSearchHint,
-                border: const OutlineInputBorder(),
                 suffixIcon: _search.text.isEmpty
                     ? null
                     : IconButton(

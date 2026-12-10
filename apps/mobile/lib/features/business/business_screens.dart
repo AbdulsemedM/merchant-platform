@@ -233,14 +233,14 @@ class _CreateBusinessScreenState extends ConsumerState<CreateBusinessScreen> {
               controller: _name,
               autofocus: true,
               textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: l10n.businessNameLabel, errorText: _nameError, border: const OutlineInputBorder()),
+              decoration: InputDecoration(labelText: l10n.businessNameLabel, errorText: _nameError),
             ),
             const SizedBox(height: 16),
             TextField(
               key: const ValueKey('business-phone'),
               controller: _phone,
               keyboardType: TextInputType.phone,
-              decoration: InputDecoration(labelText: l10n.businessPhoneLabel, hintText: '09…', border: const OutlineInputBorder()),
+              decoration: InputDecoration(labelText: l10n.businessPhoneLabel, hintText: '09…'),
             ),
             const SizedBox(height: 16),
             Text(l10n.businessTypeLabel, style: Theme.of(context).textTheme.titleSmall),
@@ -261,7 +261,7 @@ class _CreateBusinessScreenState extends ConsumerState<CreateBusinessScreen> {
             TextField(
               key: const ValueKey('business-first-location'),
               controller: _firstLocation,
-              decoration: InputDecoration(labelText: l10n.firstLocationLabel, border: const OutlineInputBorder()),
+              decoration: InputDecoration(labelText: l10n.firstLocationLabel),
             ),
             if (_error != null) ...[
               const SizedBox(height: 16),

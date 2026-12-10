@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "et.stock.stock_mobile"
+    namespace = "et.vexon.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -20,8 +20,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "et.stock.stock_mobile"
+        // Vexon's id (2026-12-10). Never change it after the pilot: a new id is a new app.
+        applicationId = "et.vexon.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // Android 8+ for the pilot (D-023); flutter_secure_storage needs 23+.

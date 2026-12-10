@@ -319,7 +319,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
       key: ValueKey('unit-key-${_units.indexOf(u)}'),
       initialValue: u.key ?? '',
       isExpanded: true,
-      decoration: InputDecoration(border: const OutlineInputBorder(), labelText: u.isBase ? l10n.baseUnitLabel : null),
+      decoration: InputDecoration(labelText: u.isBase ? l10n.baseUnitLabel : null),
       items: [
         for (final key in unitKeys)
           DropdownMenuItem(value: key, child: Text(unitLabel(ProductUnit(id: '', key: key, factorMilli: 1000, isBase: false), l10n))),
@@ -362,14 +362,14 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
               maxLength: 120,
               textCapitalization: TextCapitalization.sentences,
               onChanged: (_) => setState(() => _sameName = false),
-              decoration: InputDecoration(labelText: l10n.productNameLabel, errorText: _nameError, border: const OutlineInputBorder()),
+              decoration: InputDecoration(labelText: l10n.productNameLabel, errorText: _nameError),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               key: const ValueKey('product-category'),
               initialValue: _categoryId ?? '',
               isExpanded: true,
-              decoration: InputDecoration(labelText: l10n.productCategoryLabel, border: const OutlineInputBorder()),
+              decoration: InputDecoration(labelText: l10n.productCategoryLabel),
               items: [
                 DropdownMenuItem(value: '', child: Text(l10n.productNoCategory)),
                 for (final c in categories) DropdownMenuItem(value: c.id, child: Text(c.name)),
@@ -383,7 +383,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
               enabled: canManage,
               textCapitalization: TextCapitalization.characters,
               maxLength: 20,
-              decoration: InputDecoration(labelText: l10n.productCodeLabel, errorText: _codeError, border: const OutlineInputBorder()),
+              decoration: InputDecoration(labelText: l10n.productCodeLabel, errorText: _codeError),
             ),
             if (tax != null)
               SwitchListTile(
@@ -406,7 +406,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                 maxLength: 40,
                 enabled: _isNew && canManage,
                 onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(labelText: l10n.unitNameLabel, errorText: base.nameError, border: const OutlineInputBorder()),
+                decoration: InputDecoration(labelText: l10n.unitNameLabel, errorText: base.nameError),
               ),
             ],
             Padding(
@@ -447,7 +447,7 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                             maxLength: 40,
                             enabled: canManage,
                             onChanged: (_) => setState(() {}),
-                            decoration: InputDecoration(labelText: l10n.unitNameLabel, errorText: u.nameError, border: const OutlineInputBorder()),
+                            decoration: InputDecoration(labelText: l10n.unitNameLabel, errorText: u.nameError),
                           ),
                         ],
                         const SizedBox(height: 8),
@@ -464,7 +464,6 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                               final f? when f >= 1 => l10n.unitEquation(unitName(u), Quantity.format(f), baseLabel),
                               _ => null,
                             },
-                            border: const OutlineInputBorder(),
                           ),
                         ),
                       ],
@@ -502,7 +501,6 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
                           labelText: levelLabel(level, l10n),
                           hintText: l10n.priceNone,
                           errorText: _priceErrors['${u.id}/${level.id}'],
-                          border: const OutlineInputBorder(),
                         ),
                       ),
                     ),

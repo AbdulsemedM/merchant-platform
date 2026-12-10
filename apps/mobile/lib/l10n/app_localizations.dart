@@ -100,17 +100,17 @@ abstract class AppLocalizations {
     Locale('om'),
   ];
 
-  /// No description provided for @appTitle.
+  /// The product's name. Not translated.
   ///
   /// In en, this message translates to:
-  /// **'Stock'**
+  /// **'Vexon'**
   String get appTitle;
 
-  /// No description provided for @welcomeTitle.
+  /// The brand tagline, under the name on the first screens.
   ///
   /// In en, this message translates to:
-  /// **'Welcome'**
-  String get welcomeTitle;
+  /// **'Everything your business needs.'**
+  String get appTagline;
 
   /// No description provided for @welcomeSubtitle.
   ///

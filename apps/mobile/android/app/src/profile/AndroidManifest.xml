@@ -4,4 +4,8 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Development builds talk to a local API over plain HTTP (adb reverse
+         or the emulator's 10.0.2.2). Release builds keep Android's default:
+         HTTPS only. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>

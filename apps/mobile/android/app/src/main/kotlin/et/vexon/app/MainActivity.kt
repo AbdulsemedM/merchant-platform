@@ -1,4 +1,4 @@
-package et.stock.stock_mobile
+package et.vexon.app
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

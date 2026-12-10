@@ -1,7 +1,13 @@
 {
   "@@locale": "en",
-  "appTitle": "Stock",
-  "welcomeTitle": "Welcome",
+  "appTitle": "Vexon",
+  "@appTitle": {
+    "description": "The product's name. Not translated."
+  },
+  "appTagline": "Everything your business needs.",
+  "@appTagline": {
+    "description": "The brand tagline, under the name on the first screens."
+  },
   "welcomeSubtitle": "Know what you have, know what you sell, and know where your money goes.",
   "chooseLanguage": "Choose your language",
   "continueAction": "Continue",

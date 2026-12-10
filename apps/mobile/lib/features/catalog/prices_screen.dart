@@ -103,7 +103,7 @@ class _PricesScreenState extends ConsumerState<PricesScreen> with ProductPaging 
                 key: const ValueKey('prices-location'),
                 initialValue: locationId ?? '',
                 isExpanded: true,
-                decoration: InputDecoration(border: const OutlineInputBorder(), helperText: l10n.pricesLocationHelper, helperMaxLines: 3),
+                decoration: InputDecoration(helperText: l10n.pricesLocationHelper, helperMaxLines: 3),
                 items: [
                   if (canBusiness) DropdownMenuItem(value: '', child: Text(l10n.pricesAllLocations)),
                   for (final loc in locations) DropdownMenuItem(value: loc.id, child: Text(loc.name)),
@@ -122,7 +122,6 @@ class _PricesScreenState extends ConsumerState<PricesScreen> with ProductPaging 
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
                 hintText: l10n.productsSearchHint,
-                border: const OutlineInputBorder(),
               ),
               onChanged: (v) => setState(() => _query = v),
             ),
@@ -293,7 +292,6 @@ class _PriceDialogState extends State<_PriceDialog> {
         decoration: InputDecoration(
           errorText: _error,
           hintText: widget.fallback == null ? l10n.priceNone : Money.format(widget.fallback!),
-          border: const OutlineInputBorder(),
         ),
       ),
       actions: [
