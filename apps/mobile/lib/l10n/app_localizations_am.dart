@@ -533,4 +533,28 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get pinChanged => 'ፒንዎ ተቀይሯል።';
+
+  @override
+  String get biometricUnlockLabel => 'በጣት አሻራ ክፈት';
+
+  @override
+  String get biometricUnlockHelper => 'በዚህ ስልክ ፒን ከመተየብ ይልቅ። ፒንዎ አሁንም ይሰራል።';
+
+  @override
+  String get biometricWarningTitle => 'በጣት አሻራ መክፈት ይብራ?';
+
+  @override
+  String get biometricWarning =>
+      'በዚህ ስልክ ላይ የጣት አሻራው የተቀመጠ ማንኛውም ሰው መለያዎን መክፈት ይችላል። ይህንን ያብሩ በስልኩ ላይ ያሉት አሻራዎች በሙሉ የእርስዎ ከሆኑ ብቻ ነው።';
+
+  @override
+  String get turnOnAction => 'አብራ';
+
+  @override
+  String get useFingerprintAction => 'የጣት አሻራ ተጠቀም';
+
+  @override
+  String biometricReason(String name) {
+    return '$name መሆንዎን ያረጋግጡ';
+  }
 }

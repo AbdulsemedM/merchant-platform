@@ -547,4 +547,29 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get pinChanged => 'PIN kee jijjiirameera.';
+
+  @override
+  String get biometricUnlockLabel => 'Faana qubaatiin bani';
+
+  @override
+  String get biometricUnlockHelper =>
+      'Bilbila kana irratti PIN barreessuu irra. PIN kee ammas ni hojjeta.';
+
+  @override
+  String get biometricWarningTitle => 'Faana qubaatiin banuu kaasuu?';
+
+  @override
+  String get biometricWarning =>
+      'Namni faanni quba isaa bilbila kana irratti olkaa\'ame kamiyyuu herrega kee banuu danda\'a. Kana kan kaaftu yoo faanni quba bilbila irra jiru hundi kan kee ta\'e qofa.';
+
+  @override
+  String get turnOnAction => 'Kaasi';
+
+  @override
+  String get useFingerprintAction => 'Faana quba fayyadami';
+
+  @override
+  String biometricReason(String name) {
+    return '$name ta\'uu kee mirkaneessi';
+  }
 }

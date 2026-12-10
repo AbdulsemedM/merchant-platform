@@ -544,4 +544,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pinChanged => 'Your PIN was changed.';
+
+  @override
+  String get biometricUnlockLabel => 'Unlock with fingerprint';
+
+  @override
+  String get biometricUnlockHelper =>
+      'Instead of typing your PIN on this phone. Your PIN still works.';
+
+  @override
+  String get biometricWarningTitle => 'Turn on fingerprint unlock?';
+
+  @override
+  String get biometricWarning =>
+      'Anyone whose fingerprint is saved on this phone will be able to open your account. Turn this on only if the phone\'s fingerprints are all yours.';
+
+  @override
+  String get turnOnAction => 'Turn on';
+
+  @override
+  String get useFingerprintAction => 'Use fingerprint';
+
+  @override
+  String biometricReason(String name) {
+    return 'Confirm it\'s $name';
+  }
 }

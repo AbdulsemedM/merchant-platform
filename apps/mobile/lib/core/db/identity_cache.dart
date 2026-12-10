@@ -83,6 +83,15 @@ class IdentityCache {
     });
   }
 
+  /// Whether [userId] is an owner of at least one business saved on this phone.
+  Future<bool> isOwnerAnywhere(String userId) async {
+    final row = await (_db.select(_db.cachedAccess)
+          ..where((a) => a.userId.equals(userId) & a.businessWideRole.equals('owner'))
+          ..limit(1))
+        .getSingleOrNull();
+    return row != null;
+  }
+
   // ---- Locations ----
 
   /// Replaces [business]'s locations; [userId] is the person who fetched them.

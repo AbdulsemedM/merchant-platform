@@ -10,7 +10,14 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 /// (ADR 0004, slice 1 spec §4.5).
 @immutable
 class PinRecord {
-  const PinRecord({required this.salt, required this.hash, required this.iterations, this.failures = 0, this.lockedUntil});
+  const PinRecord({
+    required this.salt,
+    required this.hash,
+    required this.iterations,
+    this.failures = 0,
+    this.lockedUntil,
+    this.biometric = false,
+  });
 
   final String salt;
   final String hash;
@@ -18,8 +25,27 @@ class PinRecord {
   final int failures;
   final DateTime? lockedUntil;
 
-  PinRecord withFailures(int failures, DateTime? lockedUntil) =>
-      PinRecord(salt: salt, hash: hash, iterations: iterations, failures: failures, lockedUntil: lockedUntil);
+  /// The person chose to unlock with a biometric too. It lives with the PIN,
+  /// so it goes whenever the PIN does.
+  final bool biometric;
+
+  PinRecord withFailures(int failures, DateTime? lockedUntil) => PinRecord(
+    salt: salt,
+    hash: hash,
+    iterations: iterations,
+    failures: failures,
+    lockedUntil: lockedUntil,
+    biometric: biometric,
+  );
+
+  PinRecord withBiometric(bool on) => PinRecord(
+    salt: salt,
+    hash: hash,
+    iterations: iterations,
+    failures: failures,
+    lockedUntil: lockedUntil,
+    biometric: on,
+  );
 
   Map<String, dynamic> toJson() => {
     'salt': salt,
@@ -27,6 +53,7 @@ class PinRecord {
     'iterations': iterations,
     'failures': failures,
     'lockedUntil': lockedUntil?.toIso8601String(),
+    'biometric': biometric,
   };
 
   factory PinRecord.fromJson(Map<String, dynamic> json) => PinRecord(
@@ -35,6 +62,7 @@ class PinRecord {
     iterations: json['iterations'] as int,
     failures: json['failures'] as int? ?? 0,
     lockedUntil: json['lockedUntil'] == null ? null : DateTime.parse(json['lockedUntil'] as String),
+    biometric: json['biometric'] as bool? ?? false,
   );
 }
 
@@ -105,7 +133,12 @@ class PinVault {
     final salt = List<int>.generate(16, (_) => Random.secure().nextInt(256));
     final iterations = this.iterations ?? await calibrate();
     final hash = await _derive(pin, salt, iterations);
-    await _storage.write(userId, PinRecord(salt: base64Encode(salt), hash: base64Encode(hash), iterations: iterations));
+    // A changed PIN keeps the person's biometric choice.
+    final biometric = (await _storage.read(userId))?.biometric ?? false;
+    await _storage.write(
+      userId,
+      PinRecord(salt: base64Encode(salt), hash: base64Encode(hash), iterations: iterations, biometric: biometric),
+    );
   }
 
   Future<PinCheck> check(String userId, String pin) async {
@@ -133,6 +166,24 @@ class PinVault {
   }
 
   Future<void> remove(String userId) => _storage.remove(userId);
+
+  Future<bool> biometricEnabled(String userId) async => (await _storage.read(userId))?.biometric ?? false;
+
+  /// Turns biometric unlock on or off for [userId]; needs a PIN set first.
+  Future<void> setBiometric(String userId, {required bool enabled}) async {
+    final record = await _storage.read(userId);
+    if (record == null) throw StateError('Set a PIN first');
+    await _storage.write(userId, record.withBiometric(enabled));
+  }
+
+  /// After a matching biometric: it proved the person, like the right PIN,
+  /// so the wrong-PIN count and any pause are cleared.
+  Future<void> biometricPassed(String userId) async {
+    final record = await _storage.read(userId);
+    if (record != null && (record.failures > 0 || record.lockedUntil != null)) {
+      await _storage.write(userId, record.withFailures(0, null));
+    }
+  }
 
   /// The rounds that take about [targetCheckTime] on this phone, from the
   /// faster of two short timed runs (the first may include warm-up), rounded

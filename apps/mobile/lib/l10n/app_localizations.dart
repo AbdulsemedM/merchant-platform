@@ -1065,6 +1065,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your PIN was changed.'**
   String get pinChanged;
+
+  /// No description provided for @biometricUnlockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with fingerprint'**
+  String get biometricUnlockLabel;
+
+  /// No description provided for @biometricUnlockHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Instead of typing your PIN on this phone. Your PIN still works.'**
+  String get biometricUnlockHelper;
+
+  /// No description provided for @biometricWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on fingerprint unlock?'**
+  String get biometricWarningTitle;
+
+  /// No description provided for @biometricWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone whose fingerprint is saved on this phone will be able to open your account. Turn this on only if the phone\'s fingerprints are all yours.'**
+  String get biometricWarning;
+
+  /// No description provided for @turnOnAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get turnOnAction;
+
+  /// No description provided for @useFingerprintAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Use fingerprint'**
+  String get useFingerprintAction;
+
+  /// No description provided for @biometricReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm it\'s {name}'**
+  String biometricReason(String name);
 }
 
 class _AppLocalizationsDelegate

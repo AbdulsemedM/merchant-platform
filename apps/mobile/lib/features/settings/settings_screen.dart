@@ -76,6 +76,7 @@ class SettingsScreen extends ConsumerWidget {
             ],
             const Divider(),
             _Link(key: const ValueKey('settings-change-pin'), icon: Icons.pin, label: l10n.changePinAction, route: Routes.changePin),
+            const _BiometricSwitch(),
             ListTile(
               key: const ValueKey('switch-business'),
               leading: const Icon(Icons.swap_horiz),
@@ -92,6 +93,88 @@ class SettingsScreen extends ConsumerWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// "Unlock with fingerprint" for the person using the app. Only for owners
+/// of a business on this phone, and hidden when the phone has no biometric saved. Turning it on warns that every fingerprint
+/// saved on the phone will open this account, then needs a matching one.
+class _BiometricSwitch extends ConsumerStatefulWidget {
+  const _BiometricSwitch();
+
+  @override
+  ConsumerState<_BiometricSwitch> createState() => _BiometricSwitchState();
+}
+
+class _BiometricSwitchState extends ConsumerState<_BiometricSwitch> {
+  bool? _available;
+  bool _enabled = false;
+  bool _busy = false;
+
+  String get _userId => ref.read(accountsProvider).activeUserId!;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    // Owners only (see LockScreen): fingerprints are the phone's, not the person's.
+    final owner = await ref.read(identityCacheProvider).isOwnerAnywhere(_userId);
+    final available = owner && await ref.read(biometricsProvider).available();
+    final enabled = await ref.read(pinVaultProvider).biometricEnabled(_userId);
+    if (!mounted) return;
+    setState(() {
+      _available = available;
+      _enabled = enabled;
+    });
+  }
+
+  Future<void> _toggle(bool on) async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _busy = true);
+    try {
+      if (on) {
+        final agreed = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(l10n.biometricWarningTitle),
+            content: Text(l10n.biometricWarning),
+            actions: [
+              TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancelAction)),
+              FilledButton(
+                key: const ValueKey('biometric-confirm'),
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(l10n.turnOnAction),
+              ),
+            ],
+          ),
+        );
+        if (agreed != true || !mounted) return;
+        final user = ref.read(sessionProvider)!.user;
+        final name = user.name ?? user.email;
+        if (!await ref.read(biometricsProvider).authenticate(l10n.biometricReason(name))) return;
+      }
+      await ref.read(pinVaultProvider).setBiometric(_userId, enabled: on);
+      if (mounted) setState(() => _enabled = on);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_available != true) return const SizedBox.shrink();
+    final l10n = AppLocalizations.of(context);
+    return SwitchListTile(
+      key: const ValueKey('settings-biometric'),
+      secondary: const Icon(Icons.fingerprint),
+      title: Text(l10n.biometricUnlockLabel),
+      subtitle: Text(l10n.biometricUnlockHelper),
+      value: _enabled,
+      onChanged: _busy ? null : _toggle,
     );
   }
 }
