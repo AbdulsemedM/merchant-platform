@@ -8,6 +8,9 @@ import '../../features/admin/locations_screen.dart';
 import '../../features/auth/sign_in_screens.dart';
 import '../../features/lock/change_pin_screen.dart';
 import '../../features/business/business_screens.dart';
+import '../../features/catalog/catalog_settings_screens.dart';
+import '../../features/catalog/prices_screen.dart';
+import '../../features/catalog/products_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/lock/pin_screens.dart';
 import '../../features/onboarding/language_screen.dart';
@@ -95,6 +98,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.employees, builder: (_, _) => const EmployeesScreen()),
       GoRoute(path: Routes.devices, builder: (_, _) => const DevicesScreen()),
       GoRoute(path: Routes.sync, builder: (_, _) => const SyncScreen()),
+      GoRoute(path: Routes.products, builder: (_, _) => const ProductsScreen()),
+      GoRoute(path: Routes.prices, builder: (_, _) => const PricesScreen()),
+      GoRoute(path: Routes.categories, builder: (_, _) => const CategoriesScreen()),
+      GoRoute(path: Routes.priceLevels, builder: (_, _) => const PriceLevelsScreen()),
+      GoRoute(path: Routes.pricesTax, builder: (_, _) => const PricesTaxScreen()),
     ],
   );
 });

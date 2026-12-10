@@ -36,8 +36,68 @@ class $CachedBusinessesTable extends CachedBusinesses
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _pricesPerLocationMeta = const VerificationMeta(
+    'pricesPerLocation',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, name, phone];
+  late final GeneratedColumn<bool> pricesPerLocation = GeneratedColumn<bool>(
+    'prices_per_location',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("prices_per_location" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _taxNameMeta = const VerificationMeta(
+    'taxName',
+  );
+  @override
+  late final GeneratedColumn<String> taxName = GeneratedColumn<String>(
+    'tax_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _taxRateBpMeta = const VerificationMeta(
+    'taxRateBp',
+  );
+  @override
+  late final GeneratedColumn<int> taxRateBp = GeneratedColumn<int>(
+    'tax_rate_bp',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _taxIncludedMeta = const VerificationMeta(
+    'taxIncluded',
+  );
+  @override
+  late final GeneratedColumn<bool> taxIncluded = GeneratedColumn<bool>(
+    'tax_included',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("tax_included" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    phone,
+    pricesPerLocation,
+    taxName,
+    taxRateBp,
+    taxIncluded,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -69,6 +129,36 @@ class $CachedBusinessesTable extends CachedBusinesses
         phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
       );
     }
+    if (data.containsKey('prices_per_location')) {
+      context.handle(
+        _pricesPerLocationMeta,
+        pricesPerLocation.isAcceptableOrUnknown(
+          data['prices_per_location']!,
+          _pricesPerLocationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tax_name')) {
+      context.handle(
+        _taxNameMeta,
+        taxName.isAcceptableOrUnknown(data['tax_name']!, _taxNameMeta),
+      );
+    }
+    if (data.containsKey('tax_rate_bp')) {
+      context.handle(
+        _taxRateBpMeta,
+        taxRateBp.isAcceptableOrUnknown(data['tax_rate_bp']!, _taxRateBpMeta),
+      );
+    }
+    if (data.containsKey('tax_included')) {
+      context.handle(
+        _taxIncludedMeta,
+        taxIncluded.isAcceptableOrUnknown(
+          data['tax_included']!,
+          _taxIncludedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -90,6 +180,22 @@ class $CachedBusinessesTable extends CachedBusinesses
         DriftSqlType.string,
         data['${effectivePrefix}phone'],
       ),
+      pricesPerLocation: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}prices_per_location'],
+      )!,
+      taxName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tax_name'],
+      ),
+      taxRateBp: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}tax_rate_bp'],
+      ),
+      taxIncluded: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}tax_included'],
+      )!,
     );
   }
 
@@ -103,7 +209,24 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
   final String id;
   final String name;
   final String? phone;
-  const BusinessRow({required this.id, required this.name, this.phone});
+
+  /// Locations may have their own prices (schema 4, slice 3 spec §4.5).
+  final bool pricesPerLocation;
+
+  /// The business's sales tax, if any: its name, its rate in basis points
+  /// (15% = 1500), and whether prices include it (schema 4, §4.11).
+  final String? taxName;
+  final int? taxRateBp;
+  final bool taxIncluded;
+  const BusinessRow({
+    required this.id,
+    required this.name,
+    this.phone,
+    required this.pricesPerLocation,
+    this.taxName,
+    this.taxRateBp,
+    required this.taxIncluded,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -112,6 +235,14 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
     if (!nullToAbsent || phone != null) {
       map['phone'] = Variable<String>(phone);
     }
+    map['prices_per_location'] = Variable<bool>(pricesPerLocation);
+    if (!nullToAbsent || taxName != null) {
+      map['tax_name'] = Variable<String>(taxName);
+    }
+    if (!nullToAbsent || taxRateBp != null) {
+      map['tax_rate_bp'] = Variable<int>(taxRateBp);
+    }
+    map['tax_included'] = Variable<bool>(taxIncluded);
     return map;
   }
 
@@ -122,6 +253,14 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
       phone: phone == null && nullToAbsent
           ? const Value.absent()
           : Value(phone),
+      pricesPerLocation: Value(pricesPerLocation),
+      taxName: taxName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taxName),
+      taxRateBp: taxRateBp == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taxRateBp),
+      taxIncluded: Value(taxIncluded),
     );
   }
 
@@ -134,6 +273,10 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       phone: serializer.fromJson<String?>(json['phone']),
+      pricesPerLocation: serializer.fromJson<bool>(json['pricesPerLocation']),
+      taxName: serializer.fromJson<String?>(json['taxName']),
+      taxRateBp: serializer.fromJson<int?>(json['taxRateBp']),
+      taxIncluded: serializer.fromJson<bool>(json['taxIncluded']),
     );
   }
   @override
@@ -143,6 +286,10 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'phone': serializer.toJson<String?>(phone),
+      'pricesPerLocation': serializer.toJson<bool>(pricesPerLocation),
+      'taxName': serializer.toJson<String?>(taxName),
+      'taxRateBp': serializer.toJson<int?>(taxRateBp),
+      'taxIncluded': serializer.toJson<bool>(taxIncluded),
     };
   }
 
@@ -150,16 +297,32 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
     String? id,
     String? name,
     Value<String?> phone = const Value.absent(),
+    bool? pricesPerLocation,
+    Value<String?> taxName = const Value.absent(),
+    Value<int?> taxRateBp = const Value.absent(),
+    bool? taxIncluded,
   }) => BusinessRow(
     id: id ?? this.id,
     name: name ?? this.name,
     phone: phone.present ? phone.value : this.phone,
+    pricesPerLocation: pricesPerLocation ?? this.pricesPerLocation,
+    taxName: taxName.present ? taxName.value : this.taxName,
+    taxRateBp: taxRateBp.present ? taxRateBp.value : this.taxRateBp,
+    taxIncluded: taxIncluded ?? this.taxIncluded,
   );
   BusinessRow copyWithCompanion(CachedBusinessesCompanion data) {
     return BusinessRow(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       phone: data.phone.present ? data.phone.value : this.phone,
+      pricesPerLocation: data.pricesPerLocation.present
+          ? data.pricesPerLocation.value
+          : this.pricesPerLocation,
+      taxName: data.taxName.present ? data.taxName.value : this.taxName,
+      taxRateBp: data.taxRateBp.present ? data.taxRateBp.value : this.taxRateBp,
+      taxIncluded: data.taxIncluded.present
+          ? data.taxIncluded.value
+          : this.taxIncluded,
     );
   }
 
@@ -168,37 +331,65 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
     return (StringBuffer('BusinessRow(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('phone: $phone')
+          ..write('phone: $phone, ')
+          ..write('pricesPerLocation: $pricesPerLocation, ')
+          ..write('taxName: $taxName, ')
+          ..write('taxRateBp: $taxRateBp, ')
+          ..write('taxIncluded: $taxIncluded')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, phone);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    phone,
+    pricesPerLocation,
+    taxName,
+    taxRateBp,
+    taxIncluded,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is BusinessRow &&
           other.id == this.id &&
           other.name == this.name &&
-          other.phone == this.phone);
+          other.phone == this.phone &&
+          other.pricesPerLocation == this.pricesPerLocation &&
+          other.taxName == this.taxName &&
+          other.taxRateBp == this.taxRateBp &&
+          other.taxIncluded == this.taxIncluded);
 }
 
 class CachedBusinessesCompanion extends UpdateCompanion<BusinessRow> {
   final Value<String> id;
   final Value<String> name;
   final Value<String?> phone;
+  final Value<bool> pricesPerLocation;
+  final Value<String?> taxName;
+  final Value<int?> taxRateBp;
+  final Value<bool> taxIncluded;
   final Value<int> rowid;
   const CachedBusinessesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.phone = const Value.absent(),
+    this.pricesPerLocation = const Value.absent(),
+    this.taxName = const Value.absent(),
+    this.taxRateBp = const Value.absent(),
+    this.taxIncluded = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CachedBusinessesCompanion.insert({
     required String id,
     required String name,
     this.phone = const Value.absent(),
+    this.pricesPerLocation = const Value.absent(),
+    this.taxName = const Value.absent(),
+    this.taxRateBp = const Value.absent(),
+    this.taxIncluded = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name);
@@ -206,12 +397,20 @@ class CachedBusinessesCompanion extends UpdateCompanion<BusinessRow> {
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? phone,
+    Expression<bool>? pricesPerLocation,
+    Expression<String>? taxName,
+    Expression<int>? taxRateBp,
+    Expression<bool>? taxIncluded,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (phone != null) 'phone': phone,
+      if (pricesPerLocation != null) 'prices_per_location': pricesPerLocation,
+      if (taxName != null) 'tax_name': taxName,
+      if (taxRateBp != null) 'tax_rate_bp': taxRateBp,
+      if (taxIncluded != null) 'tax_included': taxIncluded,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -220,12 +419,20 @@ class CachedBusinessesCompanion extends UpdateCompanion<BusinessRow> {
     Value<String>? id,
     Value<String>? name,
     Value<String?>? phone,
+    Value<bool>? pricesPerLocation,
+    Value<String?>? taxName,
+    Value<int?>? taxRateBp,
+    Value<bool>? taxIncluded,
     Value<int>? rowid,
   }) {
     return CachedBusinessesCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
       phone: phone ?? this.phone,
+      pricesPerLocation: pricesPerLocation ?? this.pricesPerLocation,
+      taxName: taxName ?? this.taxName,
+      taxRateBp: taxRateBp ?? this.taxRateBp,
+      taxIncluded: taxIncluded ?? this.taxIncluded,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -242,6 +449,18 @@ class CachedBusinessesCompanion extends UpdateCompanion<BusinessRow> {
     if (phone.present) {
       map['phone'] = Variable<String>(phone.value);
     }
+    if (pricesPerLocation.present) {
+      map['prices_per_location'] = Variable<bool>(pricesPerLocation.value);
+    }
+    if (taxName.present) {
+      map['tax_name'] = Variable<String>(taxName.value);
+    }
+    if (taxRateBp.present) {
+      map['tax_rate_bp'] = Variable<int>(taxRateBp.value);
+    }
+    if (taxIncluded.present) {
+      map['tax_included'] = Variable<bool>(taxIncluded.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -254,6 +473,10 @@ class CachedBusinessesCompanion extends UpdateCompanion<BusinessRow> {
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('phone: $phone, ')
+          ..write('pricesPerLocation: $pricesPerLocation, ')
+          ..write('taxName: $taxName, ')
+          ..write('taxRateBp: $taxRateBp, ')
+          ..write('taxIncluded: $taxIncluded, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1699,6 +1922,2699 @@ class CachedLocationsCompanion extends UpdateCompanion<LocationRow> {
   }
 }
 
+class $CachedCategoriesTable extends CachedCategories
+    with TableInfo<$CachedCategoriesTable, CategoryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedCategoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _businessIdMeta = const VerificationMeta(
+    'businessId',
+  );
+  @override
+  late final GeneratedColumn<String> businessId = GeneratedColumn<String>(
+    'business_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES cached_businesses (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortMeta = const VerificationMeta('sort');
+  @override
+  late final GeneratedColumn<int> sort = GeneratedColumn<int>(
+    'sort',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _archivedMeta = const VerificationMeta(
+    'archived',
+  );
+  @override
+  late final GeneratedColumn<bool> archived = GeneratedColumn<bool>(
+    'archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("archived" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _staleMeta = const VerificationMeta('stale');
+  @override
+  late final GeneratedColumn<bool> stale = GeneratedColumn<bool>(
+    'stale',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("stale" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    businessId,
+    name,
+    sort,
+    archived,
+    version,
+    stale,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_categories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CategoryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('business_id')) {
+      context.handle(
+        _businessIdMeta,
+        businessId.isAcceptableOrUnknown(data['business_id']!, _businessIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_businessIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('sort')) {
+      context.handle(
+        _sortMeta,
+        sort.isAcceptableOrUnknown(data['sort']!, _sortMeta),
+      );
+    }
+    if (data.containsKey('archived')) {
+      context.handle(
+        _archivedMeta,
+        archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('stale')) {
+      context.handle(
+        _staleMeta,
+        stale.isAcceptableOrUnknown(data['stale']!, _staleMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CategoryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CategoryRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      businessId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      sort: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort'],
+      )!,
+      archived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}archived'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      stale: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}stale'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedCategoriesTable createAlias(String alias) {
+    return $CachedCategoriesTable(attachedDatabase, alias);
+  }
+}
+
+class CategoryRow extends DataClass implements Insertable<CategoryRow> {
+  final String id;
+  final String businessId;
+  final String name;
+  final int sort;
+  final bool archived;
+  final int version;
+  final bool stale;
+  const CategoryRow({
+    required this.id,
+    required this.businessId,
+    required this.name,
+    required this.sort,
+    required this.archived,
+    required this.version,
+    required this.stale,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['business_id'] = Variable<String>(businessId);
+    map['name'] = Variable<String>(name);
+    map['sort'] = Variable<int>(sort);
+    map['archived'] = Variable<bool>(archived);
+    map['version'] = Variable<int>(version);
+    map['stale'] = Variable<bool>(stale);
+    return map;
+  }
+
+  CachedCategoriesCompanion toCompanion(bool nullToAbsent) {
+    return CachedCategoriesCompanion(
+      id: Value(id),
+      businessId: Value(businessId),
+      name: Value(name),
+      sort: Value(sort),
+      archived: Value(archived),
+      version: Value(version),
+      stale: Value(stale),
+    );
+  }
+
+  factory CategoryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CategoryRow(
+      id: serializer.fromJson<String>(json['id']),
+      businessId: serializer.fromJson<String>(json['businessId']),
+      name: serializer.fromJson<String>(json['name']),
+      sort: serializer.fromJson<int>(json['sort']),
+      archived: serializer.fromJson<bool>(json['archived']),
+      version: serializer.fromJson<int>(json['version']),
+      stale: serializer.fromJson<bool>(json['stale']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'businessId': serializer.toJson<String>(businessId),
+      'name': serializer.toJson<String>(name),
+      'sort': serializer.toJson<int>(sort),
+      'archived': serializer.toJson<bool>(archived),
+      'version': serializer.toJson<int>(version),
+      'stale': serializer.toJson<bool>(stale),
+    };
+  }
+
+  CategoryRow copyWith({
+    String? id,
+    String? businessId,
+    String? name,
+    int? sort,
+    bool? archived,
+    int? version,
+    bool? stale,
+  }) => CategoryRow(
+    id: id ?? this.id,
+    businessId: businessId ?? this.businessId,
+    name: name ?? this.name,
+    sort: sort ?? this.sort,
+    archived: archived ?? this.archived,
+    version: version ?? this.version,
+    stale: stale ?? this.stale,
+  );
+  CategoryRow copyWithCompanion(CachedCategoriesCompanion data) {
+    return CategoryRow(
+      id: data.id.present ? data.id.value : this.id,
+      businessId: data.businessId.present
+          ? data.businessId.value
+          : this.businessId,
+      name: data.name.present ? data.name.value : this.name,
+      sort: data.sort.present ? data.sort.value : this.sort,
+      archived: data.archived.present ? data.archived.value : this.archived,
+      version: data.version.present ? data.version.value : this.version,
+      stale: data.stale.present ? data.stale.value : this.stale,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoryRow(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('name: $name, ')
+          ..write('sort: $sort, ')
+          ..write('archived: $archived, ')
+          ..write('version: $version, ')
+          ..write('stale: $stale')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, businessId, name, sort, archived, version, stale);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CategoryRow &&
+          other.id == this.id &&
+          other.businessId == this.businessId &&
+          other.name == this.name &&
+          other.sort == this.sort &&
+          other.archived == this.archived &&
+          other.version == this.version &&
+          other.stale == this.stale);
+}
+
+class CachedCategoriesCompanion extends UpdateCompanion<CategoryRow> {
+  final Value<String> id;
+  final Value<String> businessId;
+  final Value<String> name;
+  final Value<int> sort;
+  final Value<bool> archived;
+  final Value<int> version;
+  final Value<bool> stale;
+  final Value<int> rowid;
+  const CachedCategoriesCompanion({
+    this.id = const Value.absent(),
+    this.businessId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.sort = const Value.absent(),
+    this.archived = const Value.absent(),
+    this.version = const Value.absent(),
+    this.stale = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedCategoriesCompanion.insert({
+    required String id,
+    required String businessId,
+    required String name,
+    this.sort = const Value.absent(),
+    this.archived = const Value.absent(),
+    required int version,
+    this.stale = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       businessId = Value(businessId),
+       name = Value(name),
+       version = Value(version);
+  static Insertable<CategoryRow> custom({
+    Expression<String>? id,
+    Expression<String>? businessId,
+    Expression<String>? name,
+    Expression<int>? sort,
+    Expression<bool>? archived,
+    Expression<int>? version,
+    Expression<bool>? stale,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (businessId != null) 'business_id': businessId,
+      if (name != null) 'name': name,
+      if (sort != null) 'sort': sort,
+      if (archived != null) 'archived': archived,
+      if (version != null) 'version': version,
+      if (stale != null) 'stale': stale,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedCategoriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? businessId,
+    Value<String>? name,
+    Value<int>? sort,
+    Value<bool>? archived,
+    Value<int>? version,
+    Value<bool>? stale,
+    Value<int>? rowid,
+  }) {
+    return CachedCategoriesCompanion(
+      id: id ?? this.id,
+      businessId: businessId ?? this.businessId,
+      name: name ?? this.name,
+      sort: sort ?? this.sort,
+      archived: archived ?? this.archived,
+      version: version ?? this.version,
+      stale: stale ?? this.stale,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (businessId.present) {
+      map['business_id'] = Variable<String>(businessId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (sort.present) {
+      map['sort'] = Variable<int>(sort.value);
+    }
+    if (archived.present) {
+      map['archived'] = Variable<bool>(archived.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (stale.present) {
+      map['stale'] = Variable<bool>(stale.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedCategoriesCompanion(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('name: $name, ')
+          ..write('sort: $sort, ')
+          ..write('archived: $archived, ')
+          ..write('version: $version, ')
+          ..write('stale: $stale, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedProductsTable extends CachedProducts
+    with TableInfo<$CachedProductsTable, ProductRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedProductsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _businessIdMeta = const VerificationMeta(
+    'businessId',
+  );
+  @override
+  late final GeneratedColumn<String> businessId = GeneratedColumn<String>(
+    'business_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES cached_businesses (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameNormMeta = const VerificationMeta(
+    'nameNorm',
+  );
+  @override
+  late final GeneratedColumn<String> nameNorm = GeneratedColumn<String>(
+    'name_norm',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _taxExemptMeta = const VerificationMeta(
+    'taxExempt',
+  );
+  @override
+  late final GeneratedColumn<bool> taxExempt = GeneratedColumn<bool>(
+    'tax_exempt',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("tax_exempt" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _archivedMeta = const VerificationMeta(
+    'archived',
+  );
+  @override
+  late final GeneratedColumn<bool> archived = GeneratedColumn<bool>(
+    'archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("archived" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _staleMeta = const VerificationMeta('stale');
+  @override
+  late final GeneratedColumn<bool> stale = GeneratedColumn<bool>(
+    'stale',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("stale" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    businessId,
+    name,
+    nameNorm,
+    categoryId,
+    code,
+    taxExempt,
+    archived,
+    version,
+    stale,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_products';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProductRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('business_id')) {
+      context.handle(
+        _businessIdMeta,
+        businessId.isAcceptableOrUnknown(data['business_id']!, _businessIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_businessIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('name_norm')) {
+      context.handle(
+        _nameNormMeta,
+        nameNorm.isAcceptableOrUnknown(data['name_norm']!, _nameNormMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameNormMeta);
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    }
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    }
+    if (data.containsKey('tax_exempt')) {
+      context.handle(
+        _taxExemptMeta,
+        taxExempt.isAcceptableOrUnknown(data['tax_exempt']!, _taxExemptMeta),
+      );
+    }
+    if (data.containsKey('archived')) {
+      context.handle(
+        _archivedMeta,
+        archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('stale')) {
+      context.handle(
+        _staleMeta,
+        stale.isAcceptableOrUnknown(data['stale']!, _staleMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProductRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProductRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      businessId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      nameNorm: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_norm'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      ),
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      ),
+      taxExempt: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}tax_exempt'],
+      )!,
+      archived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}archived'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      stale: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}stale'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedProductsTable createAlias(String alias) {
+    return $CachedProductsTable(attachedDatabase, alias);
+  }
+}
+
+class ProductRow extends DataClass implements Insertable<ProductRow> {
+  final String id;
+  final String businessId;
+  final String name;
+
+  /// [name] normalized for search (`normalizeName`, §4.8).
+  final String nameNorm;
+  final String? categoryId;
+  final String? code;
+  final bool taxExempt;
+  final bool archived;
+  final int version;
+  final bool stale;
+  const ProductRow({
+    required this.id,
+    required this.businessId,
+    required this.name,
+    required this.nameNorm,
+    this.categoryId,
+    this.code,
+    required this.taxExempt,
+    required this.archived,
+    required this.version,
+    required this.stale,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['business_id'] = Variable<String>(businessId);
+    map['name'] = Variable<String>(name);
+    map['name_norm'] = Variable<String>(nameNorm);
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<String>(categoryId);
+    }
+    if (!nullToAbsent || code != null) {
+      map['code'] = Variable<String>(code);
+    }
+    map['tax_exempt'] = Variable<bool>(taxExempt);
+    map['archived'] = Variable<bool>(archived);
+    map['version'] = Variable<int>(version);
+    map['stale'] = Variable<bool>(stale);
+    return map;
+  }
+
+  CachedProductsCompanion toCompanion(bool nullToAbsent) {
+    return CachedProductsCompanion(
+      id: Value(id),
+      businessId: Value(businessId),
+      name: Value(name),
+      nameNorm: Value(nameNorm),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
+      code: code == null && nullToAbsent ? const Value.absent() : Value(code),
+      taxExempt: Value(taxExempt),
+      archived: Value(archived),
+      version: Value(version),
+      stale: Value(stale),
+    );
+  }
+
+  factory ProductRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProductRow(
+      id: serializer.fromJson<String>(json['id']),
+      businessId: serializer.fromJson<String>(json['businessId']),
+      name: serializer.fromJson<String>(json['name']),
+      nameNorm: serializer.fromJson<String>(json['nameNorm']),
+      categoryId: serializer.fromJson<String?>(json['categoryId']),
+      code: serializer.fromJson<String?>(json['code']),
+      taxExempt: serializer.fromJson<bool>(json['taxExempt']),
+      archived: serializer.fromJson<bool>(json['archived']),
+      version: serializer.fromJson<int>(json['version']),
+      stale: serializer.fromJson<bool>(json['stale']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'businessId': serializer.toJson<String>(businessId),
+      'name': serializer.toJson<String>(name),
+      'nameNorm': serializer.toJson<String>(nameNorm),
+      'categoryId': serializer.toJson<String?>(categoryId),
+      'code': serializer.toJson<String?>(code),
+      'taxExempt': serializer.toJson<bool>(taxExempt),
+      'archived': serializer.toJson<bool>(archived),
+      'version': serializer.toJson<int>(version),
+      'stale': serializer.toJson<bool>(stale),
+    };
+  }
+
+  ProductRow copyWith({
+    String? id,
+    String? businessId,
+    String? name,
+    String? nameNorm,
+    Value<String?> categoryId = const Value.absent(),
+    Value<String?> code = const Value.absent(),
+    bool? taxExempt,
+    bool? archived,
+    int? version,
+    bool? stale,
+  }) => ProductRow(
+    id: id ?? this.id,
+    businessId: businessId ?? this.businessId,
+    name: name ?? this.name,
+    nameNorm: nameNorm ?? this.nameNorm,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
+    code: code.present ? code.value : this.code,
+    taxExempt: taxExempt ?? this.taxExempt,
+    archived: archived ?? this.archived,
+    version: version ?? this.version,
+    stale: stale ?? this.stale,
+  );
+  ProductRow copyWithCompanion(CachedProductsCompanion data) {
+    return ProductRow(
+      id: data.id.present ? data.id.value : this.id,
+      businessId: data.businessId.present
+          ? data.businessId.value
+          : this.businessId,
+      name: data.name.present ? data.name.value : this.name,
+      nameNorm: data.nameNorm.present ? data.nameNorm.value : this.nameNorm,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      code: data.code.present ? data.code.value : this.code,
+      taxExempt: data.taxExempt.present ? data.taxExempt.value : this.taxExempt,
+      archived: data.archived.present ? data.archived.value : this.archived,
+      version: data.version.present ? data.version.value : this.version,
+      stale: data.stale.present ? data.stale.value : this.stale,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductRow(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('name: $name, ')
+          ..write('nameNorm: $nameNorm, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('code: $code, ')
+          ..write('taxExempt: $taxExempt, ')
+          ..write('archived: $archived, ')
+          ..write('version: $version, ')
+          ..write('stale: $stale')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    businessId,
+    name,
+    nameNorm,
+    categoryId,
+    code,
+    taxExempt,
+    archived,
+    version,
+    stale,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProductRow &&
+          other.id == this.id &&
+          other.businessId == this.businessId &&
+          other.name == this.name &&
+          other.nameNorm == this.nameNorm &&
+          other.categoryId == this.categoryId &&
+          other.code == this.code &&
+          other.taxExempt == this.taxExempt &&
+          other.archived == this.archived &&
+          other.version == this.version &&
+          other.stale == this.stale);
+}
+
+class CachedProductsCompanion extends UpdateCompanion<ProductRow> {
+  final Value<String> id;
+  final Value<String> businessId;
+  final Value<String> name;
+  final Value<String> nameNorm;
+  final Value<String?> categoryId;
+  final Value<String?> code;
+  final Value<bool> taxExempt;
+  final Value<bool> archived;
+  final Value<int> version;
+  final Value<bool> stale;
+  final Value<int> rowid;
+  const CachedProductsCompanion({
+    this.id = const Value.absent(),
+    this.businessId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.nameNorm = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.code = const Value.absent(),
+    this.taxExempt = const Value.absent(),
+    this.archived = const Value.absent(),
+    this.version = const Value.absent(),
+    this.stale = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedProductsCompanion.insert({
+    required String id,
+    required String businessId,
+    required String name,
+    required String nameNorm,
+    this.categoryId = const Value.absent(),
+    this.code = const Value.absent(),
+    this.taxExempt = const Value.absent(),
+    this.archived = const Value.absent(),
+    required int version,
+    this.stale = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       businessId = Value(businessId),
+       name = Value(name),
+       nameNorm = Value(nameNorm),
+       version = Value(version);
+  static Insertable<ProductRow> custom({
+    Expression<String>? id,
+    Expression<String>? businessId,
+    Expression<String>? name,
+    Expression<String>? nameNorm,
+    Expression<String>? categoryId,
+    Expression<String>? code,
+    Expression<bool>? taxExempt,
+    Expression<bool>? archived,
+    Expression<int>? version,
+    Expression<bool>? stale,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (businessId != null) 'business_id': businessId,
+      if (name != null) 'name': name,
+      if (nameNorm != null) 'name_norm': nameNorm,
+      if (categoryId != null) 'category_id': categoryId,
+      if (code != null) 'code': code,
+      if (taxExempt != null) 'tax_exempt': taxExempt,
+      if (archived != null) 'archived': archived,
+      if (version != null) 'version': version,
+      if (stale != null) 'stale': stale,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedProductsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? businessId,
+    Value<String>? name,
+    Value<String>? nameNorm,
+    Value<String?>? categoryId,
+    Value<String?>? code,
+    Value<bool>? taxExempt,
+    Value<bool>? archived,
+    Value<int>? version,
+    Value<bool>? stale,
+    Value<int>? rowid,
+  }) {
+    return CachedProductsCompanion(
+      id: id ?? this.id,
+      businessId: businessId ?? this.businessId,
+      name: name ?? this.name,
+      nameNorm: nameNorm ?? this.nameNorm,
+      categoryId: categoryId ?? this.categoryId,
+      code: code ?? this.code,
+      taxExempt: taxExempt ?? this.taxExempt,
+      archived: archived ?? this.archived,
+      version: version ?? this.version,
+      stale: stale ?? this.stale,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (businessId.present) {
+      map['business_id'] = Variable<String>(businessId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (nameNorm.present) {
+      map['name_norm'] = Variable<String>(nameNorm.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (taxExempt.present) {
+      map['tax_exempt'] = Variable<bool>(taxExempt.value);
+    }
+    if (archived.present) {
+      map['archived'] = Variable<bool>(archived.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (stale.present) {
+      map['stale'] = Variable<bool>(stale.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedProductsCompanion(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('name: $name, ')
+          ..write('nameNorm: $nameNorm, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('code: $code, ')
+          ..write('taxExempt: $taxExempt, ')
+          ..write('archived: $archived, ')
+          ..write('version: $version, ')
+          ..write('stale: $stale, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedProductUnitsTable extends CachedProductUnits
+    with TableInfo<$CachedProductUnitsTable, ProductUnitRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedProductUnitsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _businessIdMeta = const VerificationMeta(
+    'businessId',
+  );
+  @override
+  late final GeneratedColumn<String> businessId = GeneratedColumn<String>(
+    'business_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES cached_businesses (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES cached_products (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _unitKeyMeta = const VerificationMeta(
+    'unitKey',
+  );
+  @override
+  late final GeneratedColumn<String> unitKey = GeneratedColumn<String>(
+    'unit_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _factorMilliMeta = const VerificationMeta(
+    'factorMilli',
+  );
+  @override
+  late final GeneratedColumn<int> factorMilli = GeneratedColumn<int>(
+    'factor_milli',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isBaseMeta = const VerificationMeta('isBase');
+  @override
+  late final GeneratedColumn<bool> isBase = GeneratedColumn<bool>(
+    'is_base',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_base" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _sortMeta = const VerificationMeta('sort');
+  @override
+  late final GeneratedColumn<int> sort = GeneratedColumn<int>(
+    'sort',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _archivedMeta = const VerificationMeta(
+    'archived',
+  );
+  @override
+  late final GeneratedColumn<bool> archived = GeneratedColumn<bool>(
+    'archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("archived" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    businessId,
+    productId,
+    unitKey,
+    name,
+    factorMilli,
+    isBase,
+    sort,
+    archived,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_product_units';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProductUnitRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('business_id')) {
+      context.handle(
+        _businessIdMeta,
+        businessId.isAcceptableOrUnknown(data['business_id']!, _businessIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_businessIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('unit_key')) {
+      context.handle(
+        _unitKeyMeta,
+        unitKey.isAcceptableOrUnknown(data['unit_key']!, _unitKeyMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    }
+    if (data.containsKey('factor_milli')) {
+      context.handle(
+        _factorMilliMeta,
+        factorMilli.isAcceptableOrUnknown(
+          data['factor_milli']!,
+          _factorMilliMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_factorMilliMeta);
+    }
+    if (data.containsKey('is_base')) {
+      context.handle(
+        _isBaseMeta,
+        isBase.isAcceptableOrUnknown(data['is_base']!, _isBaseMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_isBaseMeta);
+    }
+    if (data.containsKey('sort')) {
+      context.handle(
+        _sortMeta,
+        sort.isAcceptableOrUnknown(data['sort']!, _sortMeta),
+      );
+    }
+    if (data.containsKey('archived')) {
+      context.handle(
+        _archivedMeta,
+        archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProductUnitRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProductUnitRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      businessId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      unitKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_key'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      ),
+      factorMilli: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}factor_milli'],
+      )!,
+      isBase: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_base'],
+      )!,
+      sort: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort'],
+      )!,
+      archived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}archived'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedProductUnitsTable createAlias(String alias) {
+    return $CachedProductUnitsTable(attachedDatabase, alias);
+  }
+}
+
+class ProductUnitRow extends DataClass implements Insertable<ProductUnitRow> {
+  final String id;
+  final String businessId;
+  final String productId;
+
+  /// A unit from the app's list (`carton`), or null with [name] set.
+  final String? unitKey;
+  final String? name;
+
+  /// Thousandths of the base unit per unit (ADR 0002): 1000 for the base unit.
+  final int factorMilli;
+  final bool isBase;
+  final int sort;
+  final bool archived;
+  const ProductUnitRow({
+    required this.id,
+    required this.businessId,
+    required this.productId,
+    this.unitKey,
+    this.name,
+    required this.factorMilli,
+    required this.isBase,
+    required this.sort,
+    required this.archived,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['business_id'] = Variable<String>(businessId);
+    map['product_id'] = Variable<String>(productId);
+    if (!nullToAbsent || unitKey != null) {
+      map['unit_key'] = Variable<String>(unitKey);
+    }
+    if (!nullToAbsent || name != null) {
+      map['name'] = Variable<String>(name);
+    }
+    map['factor_milli'] = Variable<int>(factorMilli);
+    map['is_base'] = Variable<bool>(isBase);
+    map['sort'] = Variable<int>(sort);
+    map['archived'] = Variable<bool>(archived);
+    return map;
+  }
+
+  CachedProductUnitsCompanion toCompanion(bool nullToAbsent) {
+    return CachedProductUnitsCompanion(
+      id: Value(id),
+      businessId: Value(businessId),
+      productId: Value(productId),
+      unitKey: unitKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unitKey),
+      name: name == null && nullToAbsent ? const Value.absent() : Value(name),
+      factorMilli: Value(factorMilli),
+      isBase: Value(isBase),
+      sort: Value(sort),
+      archived: Value(archived),
+    );
+  }
+
+  factory ProductUnitRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProductUnitRow(
+      id: serializer.fromJson<String>(json['id']),
+      businessId: serializer.fromJson<String>(json['businessId']),
+      productId: serializer.fromJson<String>(json['productId']),
+      unitKey: serializer.fromJson<String?>(json['unitKey']),
+      name: serializer.fromJson<String?>(json['name']),
+      factorMilli: serializer.fromJson<int>(json['factorMilli']),
+      isBase: serializer.fromJson<bool>(json['isBase']),
+      sort: serializer.fromJson<int>(json['sort']),
+      archived: serializer.fromJson<bool>(json['archived']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'businessId': serializer.toJson<String>(businessId),
+      'productId': serializer.toJson<String>(productId),
+      'unitKey': serializer.toJson<String?>(unitKey),
+      'name': serializer.toJson<String?>(name),
+      'factorMilli': serializer.toJson<int>(factorMilli),
+      'isBase': serializer.toJson<bool>(isBase),
+      'sort': serializer.toJson<int>(sort),
+      'archived': serializer.toJson<bool>(archived),
+    };
+  }
+
+  ProductUnitRow copyWith({
+    String? id,
+    String? businessId,
+    String? productId,
+    Value<String?> unitKey = const Value.absent(),
+    Value<String?> name = const Value.absent(),
+    int? factorMilli,
+    bool? isBase,
+    int? sort,
+    bool? archived,
+  }) => ProductUnitRow(
+    id: id ?? this.id,
+    businessId: businessId ?? this.businessId,
+    productId: productId ?? this.productId,
+    unitKey: unitKey.present ? unitKey.value : this.unitKey,
+    name: name.present ? name.value : this.name,
+    factorMilli: factorMilli ?? this.factorMilli,
+    isBase: isBase ?? this.isBase,
+    sort: sort ?? this.sort,
+    archived: archived ?? this.archived,
+  );
+  ProductUnitRow copyWithCompanion(CachedProductUnitsCompanion data) {
+    return ProductUnitRow(
+      id: data.id.present ? data.id.value : this.id,
+      businessId: data.businessId.present
+          ? data.businessId.value
+          : this.businessId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      unitKey: data.unitKey.present ? data.unitKey.value : this.unitKey,
+      name: data.name.present ? data.name.value : this.name,
+      factorMilli: data.factorMilli.present
+          ? data.factorMilli.value
+          : this.factorMilli,
+      isBase: data.isBase.present ? data.isBase.value : this.isBase,
+      sort: data.sort.present ? data.sort.value : this.sort,
+      archived: data.archived.present ? data.archived.value : this.archived,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductUnitRow(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('productId: $productId, ')
+          ..write('unitKey: $unitKey, ')
+          ..write('name: $name, ')
+          ..write('factorMilli: $factorMilli, ')
+          ..write('isBase: $isBase, ')
+          ..write('sort: $sort, ')
+          ..write('archived: $archived')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    businessId,
+    productId,
+    unitKey,
+    name,
+    factorMilli,
+    isBase,
+    sort,
+    archived,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProductUnitRow &&
+          other.id == this.id &&
+          other.businessId == this.businessId &&
+          other.productId == this.productId &&
+          other.unitKey == this.unitKey &&
+          other.name == this.name &&
+          other.factorMilli == this.factorMilli &&
+          other.isBase == this.isBase &&
+          other.sort == this.sort &&
+          other.archived == this.archived);
+}
+
+class CachedProductUnitsCompanion extends UpdateCompanion<ProductUnitRow> {
+  final Value<String> id;
+  final Value<String> businessId;
+  final Value<String> productId;
+  final Value<String?> unitKey;
+  final Value<String?> name;
+  final Value<int> factorMilli;
+  final Value<bool> isBase;
+  final Value<int> sort;
+  final Value<bool> archived;
+  final Value<int> rowid;
+  const CachedProductUnitsCompanion({
+    this.id = const Value.absent(),
+    this.businessId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.unitKey = const Value.absent(),
+    this.name = const Value.absent(),
+    this.factorMilli = const Value.absent(),
+    this.isBase = const Value.absent(),
+    this.sort = const Value.absent(),
+    this.archived = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedProductUnitsCompanion.insert({
+    required String id,
+    required String businessId,
+    required String productId,
+    this.unitKey = const Value.absent(),
+    this.name = const Value.absent(),
+    required int factorMilli,
+    required bool isBase,
+    this.sort = const Value.absent(),
+    this.archived = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       businessId = Value(businessId),
+       productId = Value(productId),
+       factorMilli = Value(factorMilli),
+       isBase = Value(isBase);
+  static Insertable<ProductUnitRow> custom({
+    Expression<String>? id,
+    Expression<String>? businessId,
+    Expression<String>? productId,
+    Expression<String>? unitKey,
+    Expression<String>? name,
+    Expression<int>? factorMilli,
+    Expression<bool>? isBase,
+    Expression<int>? sort,
+    Expression<bool>? archived,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (businessId != null) 'business_id': businessId,
+      if (productId != null) 'product_id': productId,
+      if (unitKey != null) 'unit_key': unitKey,
+      if (name != null) 'name': name,
+      if (factorMilli != null) 'factor_milli': factorMilli,
+      if (isBase != null) 'is_base': isBase,
+      if (sort != null) 'sort': sort,
+      if (archived != null) 'archived': archived,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedProductUnitsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? businessId,
+    Value<String>? productId,
+    Value<String?>? unitKey,
+    Value<String?>? name,
+    Value<int>? factorMilli,
+    Value<bool>? isBase,
+    Value<int>? sort,
+    Value<bool>? archived,
+    Value<int>? rowid,
+  }) {
+    return CachedProductUnitsCompanion(
+      id: id ?? this.id,
+      businessId: businessId ?? this.businessId,
+      productId: productId ?? this.productId,
+      unitKey: unitKey ?? this.unitKey,
+      name: name ?? this.name,
+      factorMilli: factorMilli ?? this.factorMilli,
+      isBase: isBase ?? this.isBase,
+      sort: sort ?? this.sort,
+      archived: archived ?? this.archived,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (businessId.present) {
+      map['business_id'] = Variable<String>(businessId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (unitKey.present) {
+      map['unit_key'] = Variable<String>(unitKey.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (factorMilli.present) {
+      map['factor_milli'] = Variable<int>(factorMilli.value);
+    }
+    if (isBase.present) {
+      map['is_base'] = Variable<bool>(isBase.value);
+    }
+    if (sort.present) {
+      map['sort'] = Variable<int>(sort.value);
+    }
+    if (archived.present) {
+      map['archived'] = Variable<bool>(archived.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedProductUnitsCompanion(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('productId: $productId, ')
+          ..write('unitKey: $unitKey, ')
+          ..write('name: $name, ')
+          ..write('factorMilli: $factorMilli, ')
+          ..write('isBase: $isBase, ')
+          ..write('sort: $sort, ')
+          ..write('archived: $archived, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedPriceLevelsTable extends CachedPriceLevels
+    with TableInfo<$CachedPriceLevelsTable, PriceLevelRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedPriceLevelsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _businessIdMeta = const VerificationMeta(
+    'businessId',
+  );
+  @override
+  late final GeneratedColumn<String> businessId = GeneratedColumn<String>(
+    'business_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES cached_businesses (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _levelKeyMeta = const VerificationMeta(
+    'levelKey',
+  );
+  @override
+  late final GeneratedColumn<String> levelKey = GeneratedColumn<String>(
+    'level_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sortMeta = const VerificationMeta('sort');
+  @override
+  late final GeneratedColumn<int> sort = GeneratedColumn<int>(
+    'sort',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _archivedMeta = const VerificationMeta(
+    'archived',
+  );
+  @override
+  late final GeneratedColumn<bool> archived = GeneratedColumn<bool>(
+    'archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("archived" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _staleMeta = const VerificationMeta('stale');
+  @override
+  late final GeneratedColumn<bool> stale = GeneratedColumn<bool>(
+    'stale',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("stale" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    businessId,
+    levelKey,
+    name,
+    sort,
+    archived,
+    version,
+    stale,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_price_levels';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PriceLevelRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('business_id')) {
+      context.handle(
+        _businessIdMeta,
+        businessId.isAcceptableOrUnknown(data['business_id']!, _businessIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_businessIdMeta);
+    }
+    if (data.containsKey('level_key')) {
+      context.handle(
+        _levelKeyMeta,
+        levelKey.isAcceptableOrUnknown(data['level_key']!, _levelKeyMeta),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    }
+    if (data.containsKey('sort')) {
+      context.handle(
+        _sortMeta,
+        sort.isAcceptableOrUnknown(data['sort']!, _sortMeta),
+      );
+    }
+    if (data.containsKey('archived')) {
+      context.handle(
+        _archivedMeta,
+        archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('stale')) {
+      context.handle(
+        _staleMeta,
+        stale.isAcceptableOrUnknown(data['stale']!, _staleMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PriceLevelRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PriceLevelRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      businessId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_id'],
+      )!,
+      levelKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}level_key'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      ),
+      sort: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort'],
+      )!,
+      archived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}archived'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      stale: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}stale'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedPriceLevelsTable createAlias(String alias) {
+    return $CachedPriceLevelsTable(attachedDatabase, alias);
+  }
+}
+
+class PriceLevelRow extends DataClass implements Insertable<PriceLevelRow> {
+  final String id;
+  final String businessId;
+
+  /// `retail` or `wholesale` until renamed, shown in each person's language.
+  final String? levelKey;
+  final String? name;
+  final int sort;
+  final bool archived;
+  final int version;
+  final bool stale;
+  const PriceLevelRow({
+    required this.id,
+    required this.businessId,
+    this.levelKey,
+    this.name,
+    required this.sort,
+    required this.archived,
+    required this.version,
+    required this.stale,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['business_id'] = Variable<String>(businessId);
+    if (!nullToAbsent || levelKey != null) {
+      map['level_key'] = Variable<String>(levelKey);
+    }
+    if (!nullToAbsent || name != null) {
+      map['name'] = Variable<String>(name);
+    }
+    map['sort'] = Variable<int>(sort);
+    map['archived'] = Variable<bool>(archived);
+    map['version'] = Variable<int>(version);
+    map['stale'] = Variable<bool>(stale);
+    return map;
+  }
+
+  CachedPriceLevelsCompanion toCompanion(bool nullToAbsent) {
+    return CachedPriceLevelsCompanion(
+      id: Value(id),
+      businessId: Value(businessId),
+      levelKey: levelKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(levelKey),
+      name: name == null && nullToAbsent ? const Value.absent() : Value(name),
+      sort: Value(sort),
+      archived: Value(archived),
+      version: Value(version),
+      stale: Value(stale),
+    );
+  }
+
+  factory PriceLevelRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PriceLevelRow(
+      id: serializer.fromJson<String>(json['id']),
+      businessId: serializer.fromJson<String>(json['businessId']),
+      levelKey: serializer.fromJson<String?>(json['levelKey']),
+      name: serializer.fromJson<String?>(json['name']),
+      sort: serializer.fromJson<int>(json['sort']),
+      archived: serializer.fromJson<bool>(json['archived']),
+      version: serializer.fromJson<int>(json['version']),
+      stale: serializer.fromJson<bool>(json['stale']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'businessId': serializer.toJson<String>(businessId),
+      'levelKey': serializer.toJson<String?>(levelKey),
+      'name': serializer.toJson<String?>(name),
+      'sort': serializer.toJson<int>(sort),
+      'archived': serializer.toJson<bool>(archived),
+      'version': serializer.toJson<int>(version),
+      'stale': serializer.toJson<bool>(stale),
+    };
+  }
+
+  PriceLevelRow copyWith({
+    String? id,
+    String? businessId,
+    Value<String?> levelKey = const Value.absent(),
+    Value<String?> name = const Value.absent(),
+    int? sort,
+    bool? archived,
+    int? version,
+    bool? stale,
+  }) => PriceLevelRow(
+    id: id ?? this.id,
+    businessId: businessId ?? this.businessId,
+    levelKey: levelKey.present ? levelKey.value : this.levelKey,
+    name: name.present ? name.value : this.name,
+    sort: sort ?? this.sort,
+    archived: archived ?? this.archived,
+    version: version ?? this.version,
+    stale: stale ?? this.stale,
+  );
+  PriceLevelRow copyWithCompanion(CachedPriceLevelsCompanion data) {
+    return PriceLevelRow(
+      id: data.id.present ? data.id.value : this.id,
+      businessId: data.businessId.present
+          ? data.businessId.value
+          : this.businessId,
+      levelKey: data.levelKey.present ? data.levelKey.value : this.levelKey,
+      name: data.name.present ? data.name.value : this.name,
+      sort: data.sort.present ? data.sort.value : this.sort,
+      archived: data.archived.present ? data.archived.value : this.archived,
+      version: data.version.present ? data.version.value : this.version,
+      stale: data.stale.present ? data.stale.value : this.stale,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PriceLevelRow(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('levelKey: $levelKey, ')
+          ..write('name: $name, ')
+          ..write('sort: $sort, ')
+          ..write('archived: $archived, ')
+          ..write('version: $version, ')
+          ..write('stale: $stale')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    businessId,
+    levelKey,
+    name,
+    sort,
+    archived,
+    version,
+    stale,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PriceLevelRow &&
+          other.id == this.id &&
+          other.businessId == this.businessId &&
+          other.levelKey == this.levelKey &&
+          other.name == this.name &&
+          other.sort == this.sort &&
+          other.archived == this.archived &&
+          other.version == this.version &&
+          other.stale == this.stale);
+}
+
+class CachedPriceLevelsCompanion extends UpdateCompanion<PriceLevelRow> {
+  final Value<String> id;
+  final Value<String> businessId;
+  final Value<String?> levelKey;
+  final Value<String?> name;
+  final Value<int> sort;
+  final Value<bool> archived;
+  final Value<int> version;
+  final Value<bool> stale;
+  final Value<int> rowid;
+  const CachedPriceLevelsCompanion({
+    this.id = const Value.absent(),
+    this.businessId = const Value.absent(),
+    this.levelKey = const Value.absent(),
+    this.name = const Value.absent(),
+    this.sort = const Value.absent(),
+    this.archived = const Value.absent(),
+    this.version = const Value.absent(),
+    this.stale = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedPriceLevelsCompanion.insert({
+    required String id,
+    required String businessId,
+    this.levelKey = const Value.absent(),
+    this.name = const Value.absent(),
+    this.sort = const Value.absent(),
+    this.archived = const Value.absent(),
+    required int version,
+    this.stale = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       businessId = Value(businessId),
+       version = Value(version);
+  static Insertable<PriceLevelRow> custom({
+    Expression<String>? id,
+    Expression<String>? businessId,
+    Expression<String>? levelKey,
+    Expression<String>? name,
+    Expression<int>? sort,
+    Expression<bool>? archived,
+    Expression<int>? version,
+    Expression<bool>? stale,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (businessId != null) 'business_id': businessId,
+      if (levelKey != null) 'level_key': levelKey,
+      if (name != null) 'name': name,
+      if (sort != null) 'sort': sort,
+      if (archived != null) 'archived': archived,
+      if (version != null) 'version': version,
+      if (stale != null) 'stale': stale,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedPriceLevelsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? businessId,
+    Value<String?>? levelKey,
+    Value<String?>? name,
+    Value<int>? sort,
+    Value<bool>? archived,
+    Value<int>? version,
+    Value<bool>? stale,
+    Value<int>? rowid,
+  }) {
+    return CachedPriceLevelsCompanion(
+      id: id ?? this.id,
+      businessId: businessId ?? this.businessId,
+      levelKey: levelKey ?? this.levelKey,
+      name: name ?? this.name,
+      sort: sort ?? this.sort,
+      archived: archived ?? this.archived,
+      version: version ?? this.version,
+      stale: stale ?? this.stale,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (businessId.present) {
+      map['business_id'] = Variable<String>(businessId.value);
+    }
+    if (levelKey.present) {
+      map['level_key'] = Variable<String>(levelKey.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (sort.present) {
+      map['sort'] = Variable<int>(sort.value);
+    }
+    if (archived.present) {
+      map['archived'] = Variable<bool>(archived.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (stale.present) {
+      map['stale'] = Variable<bool>(stale.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedPriceLevelsCompanion(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('levelKey: $levelKey, ')
+          ..write('name: $name, ')
+          ..write('sort: $sort, ')
+          ..write('archived: $archived, ')
+          ..write('version: $version, ')
+          ..write('stale: $stale, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedPricesTable extends CachedPrices
+    with TableInfo<$CachedPricesTable, PriceRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedPricesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _businessIdMeta = const VerificationMeta(
+    'businessId',
+  );
+  @override
+  late final GeneratedColumn<String> businessId = GeneratedColumn<String>(
+    'business_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES cached_businesses (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _productUnitIdMeta = const VerificationMeta(
+    'productUnitId',
+  );
+  @override
+  late final GeneratedColumn<String> productUnitId = GeneratedColumn<String>(
+    'product_unit_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _priceLevelIdMeta = const VerificationMeta(
+    'priceLevelId',
+  );
+  @override
+  late final GeneratedColumn<String> priceLevelId = GeneratedColumn<String>(
+    'price_level_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _locationIdMeta = const VerificationMeta(
+    'locationId',
+  );
+  @override
+  late final GeneratedColumn<String> locationId = GeneratedColumn<String>(
+    'location_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _priceSantimMeta = const VerificationMeta(
+    'priceSantim',
+  );
+  @override
+  late final GeneratedColumn<int> priceSantim = GeneratedColumn<int>(
+    'price_santim',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _staleMeta = const VerificationMeta('stale');
+  @override
+  late final GeneratedColumn<bool> stale = GeneratedColumn<bool>(
+    'stale',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("stale" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    businessId,
+    productUnitId,
+    priceLevelId,
+    locationId,
+    priceSantim,
+    version,
+    stale,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_prices';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PriceRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('business_id')) {
+      context.handle(
+        _businessIdMeta,
+        businessId.isAcceptableOrUnknown(data['business_id']!, _businessIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_businessIdMeta);
+    }
+    if (data.containsKey('product_unit_id')) {
+      context.handle(
+        _productUnitIdMeta,
+        productUnitId.isAcceptableOrUnknown(
+          data['product_unit_id']!,
+          _productUnitIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_productUnitIdMeta);
+    }
+    if (data.containsKey('price_level_id')) {
+      context.handle(
+        _priceLevelIdMeta,
+        priceLevelId.isAcceptableOrUnknown(
+          data['price_level_id']!,
+          _priceLevelIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_priceLevelIdMeta);
+    }
+    if (data.containsKey('location_id')) {
+      context.handle(
+        _locationIdMeta,
+        locationId.isAcceptableOrUnknown(data['location_id']!, _locationIdMeta),
+      );
+    }
+    if (data.containsKey('price_santim')) {
+      context.handle(
+        _priceSantimMeta,
+        priceSantim.isAcceptableOrUnknown(
+          data['price_santim']!,
+          _priceSantimMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('stale')) {
+      context.handle(
+        _staleMeta,
+        stale.isAcceptableOrUnknown(data['stale']!, _staleMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PriceRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PriceRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      businessId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_id'],
+      )!,
+      productUnitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_unit_id'],
+      )!,
+      priceLevelId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}price_level_id'],
+      )!,
+      locationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}location_id'],
+      ),
+      priceSantim: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}price_santim'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      stale: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}stale'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedPricesTable createAlias(String alias) {
+    return $CachedPricesTable(attachedDatabase, alias);
+  }
+}
+
+class PriceRow extends DataClass implements Insertable<PriceRow> {
+  final String id;
+  final String businessId;
+  final String productUnitId;
+  final String priceLevelId;
+  final String? locationId;
+
+  /// Santim (ADR 0002); null when cleared.
+  final int? priceSantim;
+  final int version;
+  final bool stale;
+  const PriceRow({
+    required this.id,
+    required this.businessId,
+    required this.productUnitId,
+    required this.priceLevelId,
+    this.locationId,
+    this.priceSantim,
+    required this.version,
+    required this.stale,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['business_id'] = Variable<String>(businessId);
+    map['product_unit_id'] = Variable<String>(productUnitId);
+    map['price_level_id'] = Variable<String>(priceLevelId);
+    if (!nullToAbsent || locationId != null) {
+      map['location_id'] = Variable<String>(locationId);
+    }
+    if (!nullToAbsent || priceSantim != null) {
+      map['price_santim'] = Variable<int>(priceSantim);
+    }
+    map['version'] = Variable<int>(version);
+    map['stale'] = Variable<bool>(stale);
+    return map;
+  }
+
+  CachedPricesCompanion toCompanion(bool nullToAbsent) {
+    return CachedPricesCompanion(
+      id: Value(id),
+      businessId: Value(businessId),
+      productUnitId: Value(productUnitId),
+      priceLevelId: Value(priceLevelId),
+      locationId: locationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(locationId),
+      priceSantim: priceSantim == null && nullToAbsent
+          ? const Value.absent()
+          : Value(priceSantim),
+      version: Value(version),
+      stale: Value(stale),
+    );
+  }
+
+  factory PriceRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PriceRow(
+      id: serializer.fromJson<String>(json['id']),
+      businessId: serializer.fromJson<String>(json['businessId']),
+      productUnitId: serializer.fromJson<String>(json['productUnitId']),
+      priceLevelId: serializer.fromJson<String>(json['priceLevelId']),
+      locationId: serializer.fromJson<String?>(json['locationId']),
+      priceSantim: serializer.fromJson<int?>(json['priceSantim']),
+      version: serializer.fromJson<int>(json['version']),
+      stale: serializer.fromJson<bool>(json['stale']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'businessId': serializer.toJson<String>(businessId),
+      'productUnitId': serializer.toJson<String>(productUnitId),
+      'priceLevelId': serializer.toJson<String>(priceLevelId),
+      'locationId': serializer.toJson<String?>(locationId),
+      'priceSantim': serializer.toJson<int?>(priceSantim),
+      'version': serializer.toJson<int>(version),
+      'stale': serializer.toJson<bool>(stale),
+    };
+  }
+
+  PriceRow copyWith({
+    String? id,
+    String? businessId,
+    String? productUnitId,
+    String? priceLevelId,
+    Value<String?> locationId = const Value.absent(),
+    Value<int?> priceSantim = const Value.absent(),
+    int? version,
+    bool? stale,
+  }) => PriceRow(
+    id: id ?? this.id,
+    businessId: businessId ?? this.businessId,
+    productUnitId: productUnitId ?? this.productUnitId,
+    priceLevelId: priceLevelId ?? this.priceLevelId,
+    locationId: locationId.present ? locationId.value : this.locationId,
+    priceSantim: priceSantim.present ? priceSantim.value : this.priceSantim,
+    version: version ?? this.version,
+    stale: stale ?? this.stale,
+  );
+  PriceRow copyWithCompanion(CachedPricesCompanion data) {
+    return PriceRow(
+      id: data.id.present ? data.id.value : this.id,
+      businessId: data.businessId.present
+          ? data.businessId.value
+          : this.businessId,
+      productUnitId: data.productUnitId.present
+          ? data.productUnitId.value
+          : this.productUnitId,
+      priceLevelId: data.priceLevelId.present
+          ? data.priceLevelId.value
+          : this.priceLevelId,
+      locationId: data.locationId.present
+          ? data.locationId.value
+          : this.locationId,
+      priceSantim: data.priceSantim.present
+          ? data.priceSantim.value
+          : this.priceSantim,
+      version: data.version.present ? data.version.value : this.version,
+      stale: data.stale.present ? data.stale.value : this.stale,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PriceRow(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('productUnitId: $productUnitId, ')
+          ..write('priceLevelId: $priceLevelId, ')
+          ..write('locationId: $locationId, ')
+          ..write('priceSantim: $priceSantim, ')
+          ..write('version: $version, ')
+          ..write('stale: $stale')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    businessId,
+    productUnitId,
+    priceLevelId,
+    locationId,
+    priceSantim,
+    version,
+    stale,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PriceRow &&
+          other.id == this.id &&
+          other.businessId == this.businessId &&
+          other.productUnitId == this.productUnitId &&
+          other.priceLevelId == this.priceLevelId &&
+          other.locationId == this.locationId &&
+          other.priceSantim == this.priceSantim &&
+          other.version == this.version &&
+          other.stale == this.stale);
+}
+
+class CachedPricesCompanion extends UpdateCompanion<PriceRow> {
+  final Value<String> id;
+  final Value<String> businessId;
+  final Value<String> productUnitId;
+  final Value<String> priceLevelId;
+  final Value<String?> locationId;
+  final Value<int?> priceSantim;
+  final Value<int> version;
+  final Value<bool> stale;
+  final Value<int> rowid;
+  const CachedPricesCompanion({
+    this.id = const Value.absent(),
+    this.businessId = const Value.absent(),
+    this.productUnitId = const Value.absent(),
+    this.priceLevelId = const Value.absent(),
+    this.locationId = const Value.absent(),
+    this.priceSantim = const Value.absent(),
+    this.version = const Value.absent(),
+    this.stale = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedPricesCompanion.insert({
+    required String id,
+    required String businessId,
+    required String productUnitId,
+    required String priceLevelId,
+    this.locationId = const Value.absent(),
+    this.priceSantim = const Value.absent(),
+    required int version,
+    this.stale = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       businessId = Value(businessId),
+       productUnitId = Value(productUnitId),
+       priceLevelId = Value(priceLevelId),
+       version = Value(version);
+  static Insertable<PriceRow> custom({
+    Expression<String>? id,
+    Expression<String>? businessId,
+    Expression<String>? productUnitId,
+    Expression<String>? priceLevelId,
+    Expression<String>? locationId,
+    Expression<int>? priceSantim,
+    Expression<int>? version,
+    Expression<bool>? stale,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (businessId != null) 'business_id': businessId,
+      if (productUnitId != null) 'product_unit_id': productUnitId,
+      if (priceLevelId != null) 'price_level_id': priceLevelId,
+      if (locationId != null) 'location_id': locationId,
+      if (priceSantim != null) 'price_santim': priceSantim,
+      if (version != null) 'version': version,
+      if (stale != null) 'stale': stale,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedPricesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? businessId,
+    Value<String>? productUnitId,
+    Value<String>? priceLevelId,
+    Value<String?>? locationId,
+    Value<int?>? priceSantim,
+    Value<int>? version,
+    Value<bool>? stale,
+    Value<int>? rowid,
+  }) {
+    return CachedPricesCompanion(
+      id: id ?? this.id,
+      businessId: businessId ?? this.businessId,
+      productUnitId: productUnitId ?? this.productUnitId,
+      priceLevelId: priceLevelId ?? this.priceLevelId,
+      locationId: locationId ?? this.locationId,
+      priceSantim: priceSantim ?? this.priceSantim,
+      version: version ?? this.version,
+      stale: stale ?? this.stale,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (businessId.present) {
+      map['business_id'] = Variable<String>(businessId.value);
+    }
+    if (productUnitId.present) {
+      map['product_unit_id'] = Variable<String>(productUnitId.value);
+    }
+    if (priceLevelId.present) {
+      map['price_level_id'] = Variable<String>(priceLevelId.value);
+    }
+    if (locationId.present) {
+      map['location_id'] = Variable<String>(locationId.value);
+    }
+    if (priceSantim.present) {
+      map['price_santim'] = Variable<int>(priceSantim.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (stale.present) {
+      map['stale'] = Variable<bool>(stale.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedPricesCompanion(')
+          ..write('id: $id, ')
+          ..write('businessId: $businessId, ')
+          ..write('productUnitId: $productUnitId, ')
+          ..write('priceLevelId: $priceLevelId, ')
+          ..write('locationId: $locationId, ')
+          ..write('priceSantim: $priceSantim, ')
+          ..write('version: $version, ')
+          ..write('stale: $stale, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1711,9 +4627,30 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CachedLocationsTable cachedLocations = $CachedLocationsTable(
     this,
   );
+  late final $CachedCategoriesTable cachedCategories = $CachedCategoriesTable(
+    this,
+  );
+  late final $CachedProductsTable cachedProducts = $CachedProductsTable(this);
+  late final $CachedProductUnitsTable cachedProductUnits =
+      $CachedProductUnitsTable(this);
+  late final $CachedPriceLevelsTable cachedPriceLevels =
+      $CachedPriceLevelsTable(this);
+  late final $CachedPricesTable cachedPrices = $CachedPricesTable(this);
   late final Index cachedLocationsBusiness = Index(
     'cached_locations_business',
     'CREATE INDEX cached_locations_business ON cached_locations (business_id)',
+  );
+  late final Index cachedProductsSearch = Index(
+    'cached_products_search',
+    'CREATE INDEX cached_products_search ON cached_products (business_id, name_norm)',
+  );
+  late final Index cachedProductUnitsProduct = Index(
+    'cached_product_units_product',
+    'CREATE INDEX cached_product_units_product ON cached_product_units (product_id)',
+  );
+  late final Index cachedPricesUnit = Index(
+    'cached_prices_unit',
+    'CREATE INDEX cached_prices_unit ON cached_prices (product_unit_id)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -1724,7 +4661,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cachedMemberships,
     cachedAccess,
     cachedLocations,
+    cachedCategories,
+    cachedProducts,
+    cachedProductUnits,
+    cachedPriceLevels,
+    cachedPrices,
     cachedLocationsBusiness,
+    cachedProductsSearch,
+    cachedProductUnitsProduct,
+    cachedPricesUnit,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1749,6 +4694,48 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       ),
       result: [TableUpdate('cached_locations', kind: UpdateKind.delete)],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cached_businesses',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('cached_categories', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cached_businesses',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('cached_products', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cached_businesses',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('cached_product_units', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cached_products',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('cached_product_units', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cached_businesses',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('cached_price_levels', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cached_businesses',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('cached_prices', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
@@ -1757,6 +4744,10 @@ typedef $$CachedBusinessesTableCreateCompanionBuilder =
       required String id,
       required String name,
       Value<String?> phone,
+      Value<bool> pricesPerLocation,
+      Value<String?> taxName,
+      Value<int?> taxRateBp,
+      Value<bool> taxIncluded,
       Value<int> rowid,
     });
 typedef $$CachedBusinessesTableUpdateCompanionBuilder =
@@ -1764,6 +4755,10 @@ typedef $$CachedBusinessesTableUpdateCompanionBuilder =
       Value<String> id,
       Value<String> name,
       Value<String?> phone,
+      Value<bool> pricesPerLocation,
+      Value<String?> taxName,
+      Value<int?> taxRateBp,
+      Value<bool> taxIncluded,
       Value<int> rowid,
     });
 
@@ -1842,6 +4837,119 @@ final class $$CachedBusinessesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$CachedCategoriesTable, List<CategoryRow>>
+  _cachedCategoriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.cachedCategories,
+    aliasName: $_aliasNameGenerator(
+      db.cachedBusinesses.id,
+      db.cachedCategories.businessId,
+    ),
+  );
+
+  $$CachedCategoriesTableProcessedTableManager get cachedCategoriesRefs {
+    final manager = $$CachedCategoriesTableTableManager(
+      $_db,
+      $_db.cachedCategories,
+    ).filter((f) => f.businessId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _cachedCategoriesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$CachedProductsTable, List<ProductRow>>
+  _cachedProductsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.cachedProducts,
+    aliasName: $_aliasNameGenerator(
+      db.cachedBusinesses.id,
+      db.cachedProducts.businessId,
+    ),
+  );
+
+  $$CachedProductsTableProcessedTableManager get cachedProductsRefs {
+    final manager = $$CachedProductsTableTableManager(
+      $_db,
+      $_db.cachedProducts,
+    ).filter((f) => f.businessId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_cachedProductsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$CachedProductUnitsTable, List<ProductUnitRow>>
+  _cachedProductUnitsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.cachedProductUnits,
+        aliasName: $_aliasNameGenerator(
+          db.cachedBusinesses.id,
+          db.cachedProductUnits.businessId,
+        ),
+      );
+
+  $$CachedProductUnitsTableProcessedTableManager get cachedProductUnitsRefs {
+    final manager = $$CachedProductUnitsTableTableManager(
+      $_db,
+      $_db.cachedProductUnits,
+    ).filter((f) => f.businessId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _cachedProductUnitsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$CachedPriceLevelsTable, List<PriceLevelRow>>
+  _cachedPriceLevelsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.cachedPriceLevels,
+        aliasName: $_aliasNameGenerator(
+          db.cachedBusinesses.id,
+          db.cachedPriceLevels.businessId,
+        ),
+      );
+
+  $$CachedPriceLevelsTableProcessedTableManager get cachedPriceLevelsRefs {
+    final manager = $$CachedPriceLevelsTableTableManager(
+      $_db,
+      $_db.cachedPriceLevels,
+    ).filter((f) => f.businessId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _cachedPriceLevelsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$CachedPricesTable, List<PriceRow>>
+  _cachedPricesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.cachedPrices,
+    aliasName: $_aliasNameGenerator(
+      db.cachedBusinesses.id,
+      db.cachedPrices.businessId,
+    ),
+  );
+
+  $$CachedPricesTableProcessedTableManager get cachedPricesRefs {
+    final manager = $$CachedPricesTableTableManager(
+      $_db,
+      $_db.cachedPrices,
+    ).filter((f) => f.businessId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_cachedPricesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$CachedBusinessesTableFilterComposer
@@ -1865,6 +4973,26 @@ class $$CachedBusinessesTableFilterComposer
 
   ColumnFilters<String> get phone => $composableBuilder(
     column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pricesPerLocation => $composableBuilder(
+    column: $table.pricesPerLocation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taxName => $composableBuilder(
+    column: $table.taxName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get taxRateBp => $composableBuilder(
+    column: $table.taxRateBp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get taxIncluded => $composableBuilder(
+    column: $table.taxIncluded,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1942,6 +5070,131 @@ class $$CachedBusinessesTableFilterComposer
     );
     return f(composer);
   }
+
+  Expression<bool> cachedCategoriesRefs(
+    Expression<bool> Function($$CachedCategoriesTableFilterComposer f) f,
+  ) {
+    final $$CachedCategoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cachedCategories,
+      getReferencedColumn: (t) => t.businessId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedCategoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.cachedCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> cachedProductsRefs(
+    Expression<bool> Function($$CachedProductsTableFilterComposer f) f,
+  ) {
+    final $$CachedProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cachedProducts,
+      getReferencedColumn: (t) => t.businessId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.cachedProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> cachedProductUnitsRefs(
+    Expression<bool> Function($$CachedProductUnitsTableFilterComposer f) f,
+  ) {
+    final $$CachedProductUnitsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cachedProductUnits,
+      getReferencedColumn: (t) => t.businessId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedProductUnitsTableFilterComposer(
+            $db: $db,
+            $table: $db.cachedProductUnits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> cachedPriceLevelsRefs(
+    Expression<bool> Function($$CachedPriceLevelsTableFilterComposer f) f,
+  ) {
+    final $$CachedPriceLevelsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cachedPriceLevels,
+      getReferencedColumn: (t) => t.businessId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedPriceLevelsTableFilterComposer(
+            $db: $db,
+            $table: $db.cachedPriceLevels,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> cachedPricesRefs(
+    Expression<bool> Function($$CachedPricesTableFilterComposer f) f,
+  ) {
+    final $$CachedPricesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cachedPrices,
+      getReferencedColumn: (t) => t.businessId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedPricesTableFilterComposer(
+            $db: $db,
+            $table: $db.cachedPrices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CachedBusinessesTableOrderingComposer
@@ -1967,6 +5220,26 @@ class $$CachedBusinessesTableOrderingComposer
     column: $table.phone,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get pricesPerLocation => $composableBuilder(
+    column: $table.pricesPerLocation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get taxName => $composableBuilder(
+    column: $table.taxName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get taxRateBp => $composableBuilder(
+    column: $table.taxRateBp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get taxIncluded => $composableBuilder(
+    column: $table.taxIncluded,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CachedBusinessesTableAnnotationComposer
@@ -1986,6 +5259,22 @@ class $$CachedBusinessesTableAnnotationComposer
 
   GeneratedColumn<String> get phone =>
       $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<bool> get pricesPerLocation => $composableBuilder(
+    column: $table.pricesPerLocation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get taxName =>
+      $composableBuilder(column: $table.taxName, builder: (column) => column);
+
+  GeneratedColumn<int> get taxRateBp =>
+      $composableBuilder(column: $table.taxRateBp, builder: (column) => column);
+
+  GeneratedColumn<bool> get taxIncluded => $composableBuilder(
+    column: $table.taxIncluded,
+    builder: (column) => column,
+  );
 
   Expression<T> cachedMembershipsRefs<T extends Object>(
     Expression<T> Function($$CachedMembershipsTableAnnotationComposer a) f,
@@ -2062,6 +5351,133 @@ class $$CachedBusinessesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> cachedCategoriesRefs<T extends Object>(
+    Expression<T> Function($$CachedCategoriesTableAnnotationComposer a) f,
+  ) {
+    final $$CachedCategoriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cachedCategories,
+      getReferencedColumn: (t) => t.businessId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedCategoriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cachedCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> cachedProductsRefs<T extends Object>(
+    Expression<T> Function($$CachedProductsTableAnnotationComposer a) f,
+  ) {
+    final $$CachedProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cachedProducts,
+      getReferencedColumn: (t) => t.businessId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cachedProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> cachedProductUnitsRefs<T extends Object>(
+    Expression<T> Function($$CachedProductUnitsTableAnnotationComposer a) f,
+  ) {
+    final $$CachedProductUnitsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.cachedProductUnits,
+          getReferencedColumn: (t) => t.businessId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CachedProductUnitsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.cachedProductUnits,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> cachedPriceLevelsRefs<T extends Object>(
+    Expression<T> Function($$CachedPriceLevelsTableAnnotationComposer a) f,
+  ) {
+    final $$CachedPriceLevelsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.cachedPriceLevels,
+          getReferencedColumn: (t) => t.businessId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CachedPriceLevelsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.cachedPriceLevels,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> cachedPricesRefs<T extends Object>(
+    Expression<T> Function($$CachedPricesTableAnnotationComposer a) f,
+  ) {
+    final $$CachedPricesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cachedPrices,
+      getReferencedColumn: (t) => t.businessId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedPricesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cachedPrices,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CachedBusinessesTableTableManager
@@ -2081,6 +5497,11 @@ class $$CachedBusinessesTableTableManager
             bool cachedMembershipsRefs,
             bool cachedAccessRefs,
             bool cachedLocationsRefs,
+            bool cachedCategoriesRefs,
+            bool cachedProductsRefs,
+            bool cachedProductUnitsRefs,
+            bool cachedPriceLevelsRefs,
+            bool cachedPricesRefs,
           })
         > {
   $$CachedBusinessesTableTableManager(
@@ -2101,11 +5522,19 @@ class $$CachedBusinessesTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String?> phone = const Value.absent(),
+                Value<bool> pricesPerLocation = const Value.absent(),
+                Value<String?> taxName = const Value.absent(),
+                Value<int?> taxRateBp = const Value.absent(),
+                Value<bool> taxIncluded = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CachedBusinessesCompanion(
                 id: id,
                 name: name,
                 phone: phone,
+                pricesPerLocation: pricesPerLocation,
+                taxName: taxName,
+                taxRateBp: taxRateBp,
+                taxIncluded: taxIncluded,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2113,11 +5542,19 @@ class $$CachedBusinessesTableTableManager
                 required String id,
                 required String name,
                 Value<String?> phone = const Value.absent(),
+                Value<bool> pricesPerLocation = const Value.absent(),
+                Value<String?> taxName = const Value.absent(),
+                Value<int?> taxRateBp = const Value.absent(),
+                Value<bool> taxIncluded = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CachedBusinessesCompanion.insert(
                 id: id,
                 name: name,
                 phone: phone,
+                pricesPerLocation: pricesPerLocation,
+                taxName: taxName,
+                taxRateBp: taxRateBp,
+                taxIncluded: taxIncluded,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -2133,6 +5570,11 @@ class $$CachedBusinessesTableTableManager
                 cachedMembershipsRefs = false,
                 cachedAccessRefs = false,
                 cachedLocationsRefs = false,
+                cachedCategoriesRefs = false,
+                cachedProductsRefs = false,
+                cachedProductUnitsRefs = false,
+                cachedPriceLevelsRefs = false,
+                cachedPricesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -2140,6 +5582,11 @@ class $$CachedBusinessesTableTableManager
                     if (cachedMembershipsRefs) db.cachedMemberships,
                     if (cachedAccessRefs) db.cachedAccess,
                     if (cachedLocationsRefs) db.cachedLocations,
+                    if (cachedCategoriesRefs) db.cachedCategories,
+                    if (cachedProductsRefs) db.cachedProducts,
+                    if (cachedProductUnitsRefs) db.cachedProductUnits,
+                    if (cachedPriceLevelsRefs) db.cachedPriceLevels,
+                    if (cachedPricesRefs) db.cachedPrices,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -2207,6 +5654,111 @@ class $$CachedBusinessesTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (cachedCategoriesRefs)
+                        await $_getPrefetchedData<
+                          BusinessRow,
+                          $CachedBusinessesTable,
+                          CategoryRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CachedBusinessesTableReferences
+                              ._cachedCategoriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CachedBusinessesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).cachedCategoriesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.businessId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (cachedProductsRefs)
+                        await $_getPrefetchedData<
+                          BusinessRow,
+                          $CachedBusinessesTable,
+                          ProductRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CachedBusinessesTableReferences
+                              ._cachedProductsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CachedBusinessesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).cachedProductsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.businessId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (cachedProductUnitsRefs)
+                        await $_getPrefetchedData<
+                          BusinessRow,
+                          $CachedBusinessesTable,
+                          ProductUnitRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CachedBusinessesTableReferences
+                              ._cachedProductUnitsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CachedBusinessesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).cachedProductUnitsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.businessId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (cachedPriceLevelsRefs)
+                        await $_getPrefetchedData<
+                          BusinessRow,
+                          $CachedBusinessesTable,
+                          PriceLevelRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CachedBusinessesTableReferences
+                              ._cachedPriceLevelsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CachedBusinessesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).cachedPriceLevelsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.businessId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (cachedPricesRefs)
+                        await $_getPrefetchedData<
+                          BusinessRow,
+                          $CachedBusinessesTable,
+                          PriceRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CachedBusinessesTableReferences
+                              ._cachedPricesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CachedBusinessesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).cachedPricesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.businessId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2231,6 +5783,11 @@ typedef $$CachedBusinessesTableProcessedTableManager =
         bool cachedMembershipsRefs,
         bool cachedAccessRefs,
         bool cachedLocationsRefs,
+        bool cachedCategoriesRefs,
+        bool cachedProductsRefs,
+        bool cachedProductUnitsRefs,
+        bool cachedPriceLevelsRefs,
+        bool cachedPricesRefs,
       })
     >;
 typedef $$CachedMembershipsTableCreateCompanionBuilder =
@@ -3343,6 +6900,2188 @@ typedef $$CachedLocationsTableProcessedTableManager =
       LocationRow,
       PrefetchHooks Function({bool businessId})
     >;
+typedef $$CachedCategoriesTableCreateCompanionBuilder =
+    CachedCategoriesCompanion Function({
+      required String id,
+      required String businessId,
+      required String name,
+      Value<int> sort,
+      Value<bool> archived,
+      required int version,
+      Value<bool> stale,
+      Value<int> rowid,
+    });
+typedef $$CachedCategoriesTableUpdateCompanionBuilder =
+    CachedCategoriesCompanion Function({
+      Value<String> id,
+      Value<String> businessId,
+      Value<String> name,
+      Value<int> sort,
+      Value<bool> archived,
+      Value<int> version,
+      Value<bool> stale,
+      Value<int> rowid,
+    });
+
+final class $$CachedCategoriesTableReferences
+    extends BaseReferences<_$AppDatabase, $CachedCategoriesTable, CategoryRow> {
+  $$CachedCategoriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CachedBusinessesTable _businessIdTable(_$AppDatabase db) =>
+      db.cachedBusinesses.createAlias(
+        $_aliasNameGenerator(
+          db.cachedCategories.businessId,
+          db.cachedBusinesses.id,
+        ),
+      );
+
+  $$CachedBusinessesTableProcessedTableManager get businessId {
+    final $_column = $_itemColumn<String>('business_id')!;
+
+    final manager = $$CachedBusinessesTableTableManager(
+      $_db,
+      $_db.cachedBusinesses,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_businessIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CachedCategoriesTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedCategoriesTable> {
+  $$CachedCategoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sort => $composableBuilder(
+    column: $table.sort,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get stale => $composableBuilder(
+    column: $table.stale,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CachedBusinessesTableFilterComposer get businessId {
+    final $$CachedBusinessesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessId,
+      referencedTable: $db.cachedBusinesses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedBusinessesTableFilterComposer(
+            $db: $db,
+            $table: $db.cachedBusinesses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CachedCategoriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedCategoriesTable> {
+  $$CachedCategoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sort => $composableBuilder(
+    column: $table.sort,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get stale => $composableBuilder(
+    column: $table.stale,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CachedBusinessesTableOrderingComposer get businessId {
+    final $$CachedBusinessesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessId,
+      referencedTable: $db.cachedBusinesses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedBusinessesTableOrderingComposer(
+            $db: $db,
+            $table: $db.cachedBusinesses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CachedCategoriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedCategoriesTable> {
+  $$CachedCategoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get sort =>
+      $composableBuilder(column: $table.sort, builder: (column) => column);
+
+  GeneratedColumn<bool> get archived =>
+      $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<bool> get stale =>
+      $composableBuilder(column: $table.stale, builder: (column) => column);
+
+  $$CachedBusinessesTableAnnotationComposer get businessId {
+    final $$CachedBusinessesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessId,
+      referencedTable: $db.cachedBusinesses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedBusinessesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cachedBusinesses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CachedCategoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedCategoriesTable,
+          CategoryRow,
+          $$CachedCategoriesTableFilterComposer,
+          $$CachedCategoriesTableOrderingComposer,
+          $$CachedCategoriesTableAnnotationComposer,
+          $$CachedCategoriesTableCreateCompanionBuilder,
+          $$CachedCategoriesTableUpdateCompanionBuilder,
+          (CategoryRow, $$CachedCategoriesTableReferences),
+          CategoryRow,
+          PrefetchHooks Function({bool businessId})
+        > {
+  $$CachedCategoriesTableTableManager(
+    _$AppDatabase db,
+    $CachedCategoriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedCategoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedCategoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedCategoriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> businessId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<int> sort = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<bool> stale = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedCategoriesCompanion(
+                id: id,
+                businessId: businessId,
+                name: name,
+                sort: sort,
+                archived: archived,
+                version: version,
+                stale: stale,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String businessId,
+                required String name,
+                Value<int> sort = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                required int version,
+                Value<bool> stale = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedCategoriesCompanion.insert(
+                id: id,
+                businessId: businessId,
+                name: name,
+                sort: sort,
+                archived: archived,
+                version: version,
+                stale: stale,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CachedCategoriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({businessId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (businessId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.businessId,
+                                referencedTable:
+                                    $$CachedCategoriesTableReferences
+                                        ._businessIdTable(db),
+                                referencedColumn:
+                                    $$CachedCategoriesTableReferences
+                                        ._businessIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CachedCategoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedCategoriesTable,
+      CategoryRow,
+      $$CachedCategoriesTableFilterComposer,
+      $$CachedCategoriesTableOrderingComposer,
+      $$CachedCategoriesTableAnnotationComposer,
+      $$CachedCategoriesTableCreateCompanionBuilder,
+      $$CachedCategoriesTableUpdateCompanionBuilder,
+      (CategoryRow, $$CachedCategoriesTableReferences),
+      CategoryRow,
+      PrefetchHooks Function({bool businessId})
+    >;
+typedef $$CachedProductsTableCreateCompanionBuilder =
+    CachedProductsCompanion Function({
+      required String id,
+      required String businessId,
+      required String name,
+      required String nameNorm,
+      Value<String?> categoryId,
+      Value<String?> code,
+      Value<bool> taxExempt,
+      Value<bool> archived,
+      required int version,
+      Value<bool> stale,
+      Value<int> rowid,
+    });
+typedef $$CachedProductsTableUpdateCompanionBuilder =
+    CachedProductsCompanion Function({
+      Value<String> id,
+      Value<String> businessId,
+      Value<String> name,
+      Value<String> nameNorm,
+      Value<String?> categoryId,
+      Value<String?> code,
+      Value<bool> taxExempt,
+      Value<bool> archived,
+      Value<int> version,
+      Value<bool> stale,
+      Value<int> rowid,
+    });
+
+final class $$CachedProductsTableReferences
+    extends BaseReferences<_$AppDatabase, $CachedProductsTable, ProductRow> {
+  $$CachedProductsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CachedBusinessesTable _businessIdTable(_$AppDatabase db) =>
+      db.cachedBusinesses.createAlias(
+        $_aliasNameGenerator(
+          db.cachedProducts.businessId,
+          db.cachedBusinesses.id,
+        ),
+      );
+
+  $$CachedBusinessesTableProcessedTableManager get businessId {
+    final $_column = $_itemColumn<String>('business_id')!;
+
+    final manager = $$CachedBusinessesTableTableManager(
+      $_db,
+      $_db.cachedBusinesses,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_businessIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$CachedProductUnitsTable, List<ProductUnitRow>>
+  _cachedProductUnitsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.cachedProductUnits,
+        aliasName: $_aliasNameGenerator(
+          db.cachedProducts.id,
+          db.cachedProductUnits.productId,
+        ),
+      );
+
+  $$CachedProductUnitsTableProcessedTableManager get cachedProductUnitsRefs {
+    final manager = $$CachedProductUnitsTableTableManager(
+      $_db,
+      $_db.cachedProductUnits,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _cachedProductUnitsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$CachedProductsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedProductsTable> {
+  $$CachedProductsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nameNorm => $composableBuilder(
+    column: $table.nameNorm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get taxExempt => $composableBuilder(
+    column: $table.taxExempt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get stale => $composableBuilder(
+    column: $table.stale,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CachedBusinessesTableFilterComposer get businessId {
+    final $$CachedBusinessesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessId,
+      referencedTable: $db.cachedBusinesses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedBusinessesTableFilterComposer(
+            $db: $db,
+            $table: $db.cachedBusinesses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> cachedProductUnitsRefs(
+    Expression<bool> Function($$CachedProductUnitsTableFilterComposer f) f,
+  ) {
+    final $$CachedProductUnitsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.cachedProductUnits,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedProductUnitsTableFilterComposer(
+            $db: $db,
+            $table: $db.cachedProductUnits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CachedProductsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedProductsTable> {
+  $$CachedProductsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nameNorm => $composableBuilder(
+    column: $table.nameNorm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get taxExempt => $composableBuilder(
+    column: $table.taxExempt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get stale => $composableBuilder(
+    column: $table.stale,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CachedBusinessesTableOrderingComposer get businessId {
+    final $$CachedBusinessesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessId,
+      referencedTable: $db.cachedBusinesses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedBusinessesTableOrderingComposer(
+            $db: $db,
+            $table: $db.cachedBusinesses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CachedProductsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedProductsTable> {
+  $$CachedProductsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get nameNorm =>
+      $composableBuilder(column: $table.nameNorm, builder: (column) => column);
+
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<bool> get taxExempt =>
+      $composableBuilder(column: $table.taxExempt, builder: (column) => column);
+
+  GeneratedColumn<bool> get archived =>
+      $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<bool> get stale =>
+      $composableBuilder(column: $table.stale, builder: (column) => column);
+
+  $$CachedBusinessesTableAnnotationComposer get businessId {
+    final $$CachedBusinessesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessId,
+      referencedTable: $db.cachedBusinesses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedBusinessesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cachedBusinesses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> cachedProductUnitsRefs<T extends Object>(
+    Expression<T> Function($$CachedProductUnitsTableAnnotationComposer a) f,
+  ) {
+    final $$CachedProductUnitsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.cachedProductUnits,
+          getReferencedColumn: (t) => t.productId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CachedProductUnitsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.cachedProductUnits,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$CachedProductsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedProductsTable,
+          ProductRow,
+          $$CachedProductsTableFilterComposer,
+          $$CachedProductsTableOrderingComposer,
+          $$CachedProductsTableAnnotationComposer,
+          $$CachedProductsTableCreateCompanionBuilder,
+          $$CachedProductsTableUpdateCompanionBuilder,
+          (ProductRow, $$CachedProductsTableReferences),
+          ProductRow,
+          PrefetchHooks Function({bool businessId, bool cachedProductUnitsRefs})
+        > {
+  $$CachedProductsTableTableManager(
+    _$AppDatabase db,
+    $CachedProductsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedProductsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedProductsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedProductsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> businessId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> nameNorm = const Value.absent(),
+                Value<String?> categoryId = const Value.absent(),
+                Value<String?> code = const Value.absent(),
+                Value<bool> taxExempt = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<bool> stale = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedProductsCompanion(
+                id: id,
+                businessId: businessId,
+                name: name,
+                nameNorm: nameNorm,
+                categoryId: categoryId,
+                code: code,
+                taxExempt: taxExempt,
+                archived: archived,
+                version: version,
+                stale: stale,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String businessId,
+                required String name,
+                required String nameNorm,
+                Value<String?> categoryId = const Value.absent(),
+                Value<String?> code = const Value.absent(),
+                Value<bool> taxExempt = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                required int version,
+                Value<bool> stale = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedProductsCompanion.insert(
+                id: id,
+                businessId: businessId,
+                name: name,
+                nameNorm: nameNorm,
+                categoryId: categoryId,
+                code: code,
+                taxExempt: taxExempt,
+                archived: archived,
+                version: version,
+                stale: stale,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CachedProductsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({businessId = false, cachedProductUnitsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (cachedProductUnitsRefs) db.cachedProductUnits,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (businessId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.businessId,
+                                    referencedTable:
+                                        $$CachedProductsTableReferences
+                                            ._businessIdTable(db),
+                                    referencedColumn:
+                                        $$CachedProductsTableReferences
+                                            ._businessIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (cachedProductUnitsRefs)
+                        await $_getPrefetchedData<
+                          ProductRow,
+                          $CachedProductsTable,
+                          ProductUnitRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CachedProductsTableReferences
+                              ._cachedProductUnitsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CachedProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).cachedProductUnitsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.productId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$CachedProductsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedProductsTable,
+      ProductRow,
+      $$CachedProductsTableFilterComposer,
+      $$CachedProductsTableOrderingComposer,
+      $$CachedProductsTableAnnotationComposer,
+      $$CachedProductsTableCreateCompanionBuilder,
+      $$CachedProductsTableUpdateCompanionBuilder,
+      (ProductRow, $$CachedProductsTableReferences),
+      ProductRow,
+      PrefetchHooks Function({bool businessId, bool cachedProductUnitsRefs})
+    >;
+typedef $$CachedProductUnitsTableCreateCompanionBuilder =
+    CachedProductUnitsCompanion Function({
+      required String id,
+      required String businessId,
+      required String productId,
+      Value<String?> unitKey,
+      Value<String?> name,
+      required int factorMilli,
+      required bool isBase,
+      Value<int> sort,
+      Value<bool> archived,
+      Value<int> rowid,
+    });
+typedef $$CachedProductUnitsTableUpdateCompanionBuilder =
+    CachedProductUnitsCompanion Function({
+      Value<String> id,
+      Value<String> businessId,
+      Value<String> productId,
+      Value<String?> unitKey,
+      Value<String?> name,
+      Value<int> factorMilli,
+      Value<bool> isBase,
+      Value<int> sort,
+      Value<bool> archived,
+      Value<int> rowid,
+    });
+
+final class $$CachedProductUnitsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $CachedProductUnitsTable,
+          ProductUnitRow
+        > {
+  $$CachedProductUnitsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CachedBusinessesTable _businessIdTable(_$AppDatabase db) =>
+      db.cachedBusinesses.createAlias(
+        $_aliasNameGenerator(
+          db.cachedProductUnits.businessId,
+          db.cachedBusinesses.id,
+        ),
+      );
+
+  $$CachedBusinessesTableProcessedTableManager get businessId {
+    final $_column = $_itemColumn<String>('business_id')!;
+
+    final manager = $$CachedBusinessesTableTableManager(
+      $_db,
+      $_db.cachedBusinesses,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_businessIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CachedProductsTable _productIdTable(_$AppDatabase db) =>
+      db.cachedProducts.createAlias(
+        $_aliasNameGenerator(
+          db.cachedProductUnits.productId,
+          db.cachedProducts.id,
+        ),
+      );
+
+  $$CachedProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<String>('product_id')!;
+
+    final manager = $$CachedProductsTableTableManager(
+      $_db,
+      $_db.cachedProducts,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CachedProductUnitsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedProductUnitsTable> {
+  $$CachedProductUnitsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unitKey => $composableBuilder(
+    column: $table.unitKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get factorMilli => $composableBuilder(
+    column: $table.factorMilli,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isBase => $composableBuilder(
+    column: $table.isBase,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sort => $composableBuilder(
+    column: $table.sort,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CachedBusinessesTableFilterComposer get businessId {
+    final $$CachedBusinessesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessId,
+      referencedTable: $db.cachedBusinesses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedBusinessesTableFilterComposer(
+            $db: $db,
+            $table: $db.cachedBusinesses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CachedProductsTableFilterComposer get productId {
+    final $$CachedProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.cachedProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.cachedProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CachedProductUnitsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedProductUnitsTable> {
+  $$CachedProductUnitsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unitKey => $composableBuilder(
+    column: $table.unitKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get factorMilli => $composableBuilder(
+    column: $table.factorMilli,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isBase => $composableBuilder(
+    column: $table.isBase,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sort => $composableBuilder(
+    column: $table.sort,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CachedBusinessesTableOrderingComposer get businessId {
+    final $$CachedBusinessesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessId,
+      referencedTable: $db.cachedBusinesses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedBusinessesTableOrderingComposer(
+            $db: $db,
+            $table: $db.cachedBusinesses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CachedProductsTableOrderingComposer get productId {
+    final $$CachedProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.cachedProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.cachedProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CachedProductUnitsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedProductUnitsTable> {
+  $$CachedProductUnitsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get unitKey =>
+      $composableBuilder(column: $table.unitKey, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get factorMilli => $composableBuilder(
+    column: $table.factorMilli,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isBase =>
+      $composableBuilder(column: $table.isBase, builder: (column) => column);
+
+  GeneratedColumn<int> get sort =>
+      $composableBuilder(column: $table.sort, builder: (column) => column);
+
+  GeneratedColumn<bool> get archived =>
+      $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  $$CachedBusinessesTableAnnotationComposer get businessId {
+    final $$CachedBusinessesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessId,
+      referencedTable: $db.cachedBusinesses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedBusinessesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cachedBusinesses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CachedProductsTableAnnotationComposer get productId {
+    final $$CachedProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.cachedProducts,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cachedProducts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CachedProductUnitsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedProductUnitsTable,
+          ProductUnitRow,
+          $$CachedProductUnitsTableFilterComposer,
+          $$CachedProductUnitsTableOrderingComposer,
+          $$CachedProductUnitsTableAnnotationComposer,
+          $$CachedProductUnitsTableCreateCompanionBuilder,
+          $$CachedProductUnitsTableUpdateCompanionBuilder,
+          (ProductUnitRow, $$CachedProductUnitsTableReferences),
+          ProductUnitRow,
+          PrefetchHooks Function({bool businessId, bool productId})
+        > {
+  $$CachedProductUnitsTableTableManager(
+    _$AppDatabase db,
+    $CachedProductUnitsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedProductUnitsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedProductUnitsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedProductUnitsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> businessId = const Value.absent(),
+                Value<String> productId = const Value.absent(),
+                Value<String?> unitKey = const Value.absent(),
+                Value<String?> name = const Value.absent(),
+                Value<int> factorMilli = const Value.absent(),
+                Value<bool> isBase = const Value.absent(),
+                Value<int> sort = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedProductUnitsCompanion(
+                id: id,
+                businessId: businessId,
+                productId: productId,
+                unitKey: unitKey,
+                name: name,
+                factorMilli: factorMilli,
+                isBase: isBase,
+                sort: sort,
+                archived: archived,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String businessId,
+                required String productId,
+                Value<String?> unitKey = const Value.absent(),
+                Value<String?> name = const Value.absent(),
+                required int factorMilli,
+                required bool isBase,
+                Value<int> sort = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedProductUnitsCompanion.insert(
+                id: id,
+                businessId: businessId,
+                productId: productId,
+                unitKey: unitKey,
+                name: name,
+                factorMilli: factorMilli,
+                isBase: isBase,
+                sort: sort,
+                archived: archived,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CachedProductUnitsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({businessId = false, productId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (businessId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.businessId,
+                                referencedTable:
+                                    $$CachedProductUnitsTableReferences
+                                        ._businessIdTable(db),
+                                referencedColumn:
+                                    $$CachedProductUnitsTableReferences
+                                        ._businessIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (productId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.productId,
+                                referencedTable:
+                                    $$CachedProductUnitsTableReferences
+                                        ._productIdTable(db),
+                                referencedColumn:
+                                    $$CachedProductUnitsTableReferences
+                                        ._productIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CachedProductUnitsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedProductUnitsTable,
+      ProductUnitRow,
+      $$CachedProductUnitsTableFilterComposer,
+      $$CachedProductUnitsTableOrderingComposer,
+      $$CachedProductUnitsTableAnnotationComposer,
+      $$CachedProductUnitsTableCreateCompanionBuilder,
+      $$CachedProductUnitsTableUpdateCompanionBuilder,
+      (ProductUnitRow, $$CachedProductUnitsTableReferences),
+      ProductUnitRow,
+      PrefetchHooks Function({bool businessId, bool productId})
+    >;
+typedef $$CachedPriceLevelsTableCreateCompanionBuilder =
+    CachedPriceLevelsCompanion Function({
+      required String id,
+      required String businessId,
+      Value<String?> levelKey,
+      Value<String?> name,
+      Value<int> sort,
+      Value<bool> archived,
+      required int version,
+      Value<bool> stale,
+      Value<int> rowid,
+    });
+typedef $$CachedPriceLevelsTableUpdateCompanionBuilder =
+    CachedPriceLevelsCompanion Function({
+      Value<String> id,
+      Value<String> businessId,
+      Value<String?> levelKey,
+      Value<String?> name,
+      Value<int> sort,
+      Value<bool> archived,
+      Value<int> version,
+      Value<bool> stale,
+      Value<int> rowid,
+    });
+
+final class $$CachedPriceLevelsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $CachedPriceLevelsTable, PriceLevelRow> {
+  $$CachedPriceLevelsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CachedBusinessesTable _businessIdTable(_$AppDatabase db) =>
+      db.cachedBusinesses.createAlias(
+        $_aliasNameGenerator(
+          db.cachedPriceLevels.businessId,
+          db.cachedBusinesses.id,
+        ),
+      );
+
+  $$CachedBusinessesTableProcessedTableManager get businessId {
+    final $_column = $_itemColumn<String>('business_id')!;
+
+    final manager = $$CachedBusinessesTableTableManager(
+      $_db,
+      $_db.cachedBusinesses,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_businessIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CachedPriceLevelsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedPriceLevelsTable> {
+  $$CachedPriceLevelsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get levelKey => $composableBuilder(
+    column: $table.levelKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sort => $composableBuilder(
+    column: $table.sort,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get stale => $composableBuilder(
+    column: $table.stale,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CachedBusinessesTableFilterComposer get businessId {
+    final $$CachedBusinessesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessId,
+      referencedTable: $db.cachedBusinesses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedBusinessesTableFilterComposer(
+            $db: $db,
+            $table: $db.cachedBusinesses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CachedPriceLevelsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedPriceLevelsTable> {
+  $$CachedPriceLevelsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get levelKey => $composableBuilder(
+    column: $table.levelKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sort => $composableBuilder(
+    column: $table.sort,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get archived => $composableBuilder(
+    column: $table.archived,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get stale => $composableBuilder(
+    column: $table.stale,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CachedBusinessesTableOrderingComposer get businessId {
+    final $$CachedBusinessesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessId,
+      referencedTable: $db.cachedBusinesses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedBusinessesTableOrderingComposer(
+            $db: $db,
+            $table: $db.cachedBusinesses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CachedPriceLevelsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedPriceLevelsTable> {
+  $$CachedPriceLevelsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get levelKey =>
+      $composableBuilder(column: $table.levelKey, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<int> get sort =>
+      $composableBuilder(column: $table.sort, builder: (column) => column);
+
+  GeneratedColumn<bool> get archived =>
+      $composableBuilder(column: $table.archived, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<bool> get stale =>
+      $composableBuilder(column: $table.stale, builder: (column) => column);
+
+  $$CachedBusinessesTableAnnotationComposer get businessId {
+    final $$CachedBusinessesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessId,
+      referencedTable: $db.cachedBusinesses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedBusinessesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cachedBusinesses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CachedPriceLevelsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedPriceLevelsTable,
+          PriceLevelRow,
+          $$CachedPriceLevelsTableFilterComposer,
+          $$CachedPriceLevelsTableOrderingComposer,
+          $$CachedPriceLevelsTableAnnotationComposer,
+          $$CachedPriceLevelsTableCreateCompanionBuilder,
+          $$CachedPriceLevelsTableUpdateCompanionBuilder,
+          (PriceLevelRow, $$CachedPriceLevelsTableReferences),
+          PriceLevelRow,
+          PrefetchHooks Function({bool businessId})
+        > {
+  $$CachedPriceLevelsTableTableManager(
+    _$AppDatabase db,
+    $CachedPriceLevelsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedPriceLevelsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedPriceLevelsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedPriceLevelsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> businessId = const Value.absent(),
+                Value<String?> levelKey = const Value.absent(),
+                Value<String?> name = const Value.absent(),
+                Value<int> sort = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<bool> stale = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedPriceLevelsCompanion(
+                id: id,
+                businessId: businessId,
+                levelKey: levelKey,
+                name: name,
+                sort: sort,
+                archived: archived,
+                version: version,
+                stale: stale,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String businessId,
+                Value<String?> levelKey = const Value.absent(),
+                Value<String?> name = const Value.absent(),
+                Value<int> sort = const Value.absent(),
+                Value<bool> archived = const Value.absent(),
+                required int version,
+                Value<bool> stale = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedPriceLevelsCompanion.insert(
+                id: id,
+                businessId: businessId,
+                levelKey: levelKey,
+                name: name,
+                sort: sort,
+                archived: archived,
+                version: version,
+                stale: stale,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CachedPriceLevelsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({businessId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (businessId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.businessId,
+                                referencedTable:
+                                    $$CachedPriceLevelsTableReferences
+                                        ._businessIdTable(db),
+                                referencedColumn:
+                                    $$CachedPriceLevelsTableReferences
+                                        ._businessIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CachedPriceLevelsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedPriceLevelsTable,
+      PriceLevelRow,
+      $$CachedPriceLevelsTableFilterComposer,
+      $$CachedPriceLevelsTableOrderingComposer,
+      $$CachedPriceLevelsTableAnnotationComposer,
+      $$CachedPriceLevelsTableCreateCompanionBuilder,
+      $$CachedPriceLevelsTableUpdateCompanionBuilder,
+      (PriceLevelRow, $$CachedPriceLevelsTableReferences),
+      PriceLevelRow,
+      PrefetchHooks Function({bool businessId})
+    >;
+typedef $$CachedPricesTableCreateCompanionBuilder =
+    CachedPricesCompanion Function({
+      required String id,
+      required String businessId,
+      required String productUnitId,
+      required String priceLevelId,
+      Value<String?> locationId,
+      Value<int?> priceSantim,
+      required int version,
+      Value<bool> stale,
+      Value<int> rowid,
+    });
+typedef $$CachedPricesTableUpdateCompanionBuilder =
+    CachedPricesCompanion Function({
+      Value<String> id,
+      Value<String> businessId,
+      Value<String> productUnitId,
+      Value<String> priceLevelId,
+      Value<String?> locationId,
+      Value<int?> priceSantim,
+      Value<int> version,
+      Value<bool> stale,
+      Value<int> rowid,
+    });
+
+final class $$CachedPricesTableReferences
+    extends BaseReferences<_$AppDatabase, $CachedPricesTable, PriceRow> {
+  $$CachedPricesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CachedBusinessesTable _businessIdTable(_$AppDatabase db) =>
+      db.cachedBusinesses.createAlias(
+        $_aliasNameGenerator(
+          db.cachedPrices.businessId,
+          db.cachedBusinesses.id,
+        ),
+      );
+
+  $$CachedBusinessesTableProcessedTableManager get businessId {
+    final $_column = $_itemColumn<String>('business_id')!;
+
+    final manager = $$CachedBusinessesTableTableManager(
+      $_db,
+      $_db.cachedBusinesses,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_businessIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CachedPricesTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedPricesTable> {
+  $$CachedPricesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get productUnitId => $composableBuilder(
+    column: $table.productUnitId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get priceLevelId => $composableBuilder(
+    column: $table.priceLevelId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get locationId => $composableBuilder(
+    column: $table.locationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get priceSantim => $composableBuilder(
+    column: $table.priceSantim,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get stale => $composableBuilder(
+    column: $table.stale,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CachedBusinessesTableFilterComposer get businessId {
+    final $$CachedBusinessesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessId,
+      referencedTable: $db.cachedBusinesses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedBusinessesTableFilterComposer(
+            $db: $db,
+            $table: $db.cachedBusinesses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CachedPricesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedPricesTable> {
+  $$CachedPricesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productUnitId => $composableBuilder(
+    column: $table.productUnitId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get priceLevelId => $composableBuilder(
+    column: $table.priceLevelId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get locationId => $composableBuilder(
+    column: $table.locationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get priceSantim => $composableBuilder(
+    column: $table.priceSantim,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get stale => $composableBuilder(
+    column: $table.stale,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CachedBusinessesTableOrderingComposer get businessId {
+    final $$CachedBusinessesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessId,
+      referencedTable: $db.cachedBusinesses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedBusinessesTableOrderingComposer(
+            $db: $db,
+            $table: $db.cachedBusinesses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CachedPricesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedPricesTable> {
+  $$CachedPricesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get productUnitId => $composableBuilder(
+    column: $table.productUnitId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get priceLevelId => $composableBuilder(
+    column: $table.priceLevelId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get locationId => $composableBuilder(
+    column: $table.locationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get priceSantim => $composableBuilder(
+    column: $table.priceSantim,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<bool> get stale =>
+      $composableBuilder(column: $table.stale, builder: (column) => column);
+
+  $$CachedBusinessesTableAnnotationComposer get businessId {
+    final $$CachedBusinessesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessId,
+      referencedTable: $db.cachedBusinesses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedBusinessesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cachedBusinesses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CachedPricesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedPricesTable,
+          PriceRow,
+          $$CachedPricesTableFilterComposer,
+          $$CachedPricesTableOrderingComposer,
+          $$CachedPricesTableAnnotationComposer,
+          $$CachedPricesTableCreateCompanionBuilder,
+          $$CachedPricesTableUpdateCompanionBuilder,
+          (PriceRow, $$CachedPricesTableReferences),
+          PriceRow,
+          PrefetchHooks Function({bool businessId})
+        > {
+  $$CachedPricesTableTableManager(_$AppDatabase db, $CachedPricesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedPricesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedPricesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedPricesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> businessId = const Value.absent(),
+                Value<String> productUnitId = const Value.absent(),
+                Value<String> priceLevelId = const Value.absent(),
+                Value<String?> locationId = const Value.absent(),
+                Value<int?> priceSantim = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<bool> stale = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedPricesCompanion(
+                id: id,
+                businessId: businessId,
+                productUnitId: productUnitId,
+                priceLevelId: priceLevelId,
+                locationId: locationId,
+                priceSantim: priceSantim,
+                version: version,
+                stale: stale,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String businessId,
+                required String productUnitId,
+                required String priceLevelId,
+                Value<String?> locationId = const Value.absent(),
+                Value<int?> priceSantim = const Value.absent(),
+                required int version,
+                Value<bool> stale = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedPricesCompanion.insert(
+                id: id,
+                businessId: businessId,
+                productUnitId: productUnitId,
+                priceLevelId: priceLevelId,
+                locationId: locationId,
+                priceSantim: priceSantim,
+                version: version,
+                stale: stale,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CachedPricesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({businessId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (businessId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.businessId,
+                                referencedTable: $$CachedPricesTableReferences
+                                    ._businessIdTable(db),
+                                referencedColumn: $$CachedPricesTableReferences
+                                    ._businessIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CachedPricesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedPricesTable,
+      PriceRow,
+      $$CachedPricesTableFilterComposer,
+      $$CachedPricesTableOrderingComposer,
+      $$CachedPricesTableAnnotationComposer,
+      $$CachedPricesTableCreateCompanionBuilder,
+      $$CachedPricesTableUpdateCompanionBuilder,
+      (PriceRow, $$CachedPricesTableReferences),
+      PriceRow,
+      PrefetchHooks Function({bool businessId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3355,4 +9094,14 @@ class $AppDatabaseManager {
       $$CachedAccessTableTableManager(_db, _db.cachedAccess);
   $$CachedLocationsTableTableManager get cachedLocations =>
       $$CachedLocationsTableTableManager(_db, _db.cachedLocations);
+  $$CachedCategoriesTableTableManager get cachedCategories =>
+      $$CachedCategoriesTableTableManager(_db, _db.cachedCategories);
+  $$CachedProductsTableTableManager get cachedProducts =>
+      $$CachedProductsTableTableManager(_db, _db.cachedProducts);
+  $$CachedProductUnitsTableTableManager get cachedProductUnits =>
+      $$CachedProductUnitsTableTableManager(_db, _db.cachedProductUnits);
+  $$CachedPriceLevelsTableTableManager get cachedPriceLevels =>
+      $$CachedPriceLevelsTableTableManager(_db, _db.cachedPriceLevels);
+  $$CachedPricesTableTableManager get cachedPrices =>
+      $$CachedPricesTableTableManager(_db, _db.cachedPrices);
 }

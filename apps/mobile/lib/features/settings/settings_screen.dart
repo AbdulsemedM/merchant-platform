@@ -8,6 +8,7 @@ import '../../app/session/session_providers.dart';
 import '../../core/api/error_text.dart';
 import '../../core/utils/date_display.dart';
 import '../../l10n/app_localizations.dart';
+import '../catalog/catalog_providers.dart';
 import '../sync/sync_widgets.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -66,7 +67,11 @@ class SettingsScreen extends ConsumerWidget {
           if (ref.watch(sessionProvider) != null) ...[
             // Each link shows only to people the server would let in (spec §5).
             if (access != null &&
-                (access.can('locations.manage') || access.can('employees.manage') || access.can('devices.manage'))) ...[
+                (access.can('locations.manage') ||
+                    access.can('employees.manage') ||
+                    access.can('devices.manage') ||
+                    access.canManageProducts ||
+                    access.canManagePricing)) ...[
               const Divider(),
               _SectionHeader(ref.watch(selectedBusinessProvider)?.name ?? ''),
               if (access.can('locations.manage'))
@@ -75,6 +80,12 @@ class SettingsScreen extends ConsumerWidget {
                 _Link(key: const ValueKey('settings-employees'), icon: Icons.people, label: l10n.employeesTitle, route: Routes.employees),
               if (access.can('devices.manage'))
                 _Link(key: const ValueKey('settings-devices'), icon: Icons.smartphone, label: l10n.devicesTitle, route: Routes.devices),
+              if (access.canManageProducts)
+                _Link(key: const ValueKey('settings-categories'), icon: Icons.category, label: l10n.categoriesTitle, route: Routes.categories),
+              if (access.canManagePricing) ...[
+                _Link(key: const ValueKey('settings-price-levels'), icon: Icons.layers, label: l10n.priceLevelsTitle, route: Routes.priceLevels),
+                _Link(key: const ValueKey('settings-prices-tax'), icon: Icons.percent, label: l10n.pricesTaxTitle, route: Routes.pricesTax),
+              ],
               if (access.isOwner) _LockAfterTile(minutes: access.lockAfterMinutes),
             ],
             const Divider(),

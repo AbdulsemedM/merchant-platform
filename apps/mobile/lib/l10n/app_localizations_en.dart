@@ -714,4 +714,295 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationCodeInUse => 'Another location uses this code.';
+
+  @override
+  String get homeProducts => 'Products';
+
+  @override
+  String get productsTitle => 'Products';
+
+  @override
+  String get productsSearchHint => 'Search by name or code';
+
+  @override
+  String get productsEmpty => 'No products yet.';
+
+  @override
+  String get productsNoMatch => 'No product matches.';
+
+  @override
+  String get productsShowArchived => 'Archived';
+
+  @override
+  String get categoryAll => 'All';
+
+  @override
+  String get addProductAction => 'Add product';
+
+  @override
+  String get newProductTitle => 'New product';
+
+  @override
+  String get editProductTitle => 'Product';
+
+  @override
+  String get productNameLabel => 'Name';
+
+  @override
+  String get productCategoryLabel => 'Category';
+
+  @override
+  String get productNoCategory => 'No category';
+
+  @override
+  String get productCodeLabel => 'Code (optional)';
+
+  @override
+  String get productCodeInvalid => 'Up to 20 letters, digits or dashes.';
+
+  @override
+  String get productCodeInUse => 'Another product uses this code.';
+
+  @override
+  String get productTaxExempt => 'Tax exempt';
+
+  @override
+  String productSameName(String name) {
+    return 'There is already a product called $name.';
+  }
+
+  @override
+  String get saveAnywayAction => 'Save anyway';
+
+  @override
+  String get saveAndAddAction => 'Save and add another';
+
+  @override
+  String get archiveAction => 'Archive';
+
+  @override
+  String get restoreAction => 'Restore';
+
+  @override
+  String get archivedLabel => 'Archived';
+
+  @override
+  String get unitsLabel => 'Units';
+
+  @override
+  String get baseUnitLabel => 'Base unit';
+
+  @override
+  String get baseUnitHelper =>
+      'Stock is counted in this unit. It can\'t be changed later.';
+
+  @override
+  String get addUnitAction => 'Add unit';
+
+  @override
+  String get unitOther => 'Other';
+
+  @override
+  String get unitNameLabel => 'Unit name';
+
+  @override
+  String unitFactorLabel(String base) {
+    return 'How many $base in one?';
+  }
+
+  @override
+  String get unitFactorInvalid =>
+      'Enter a number above 0, with up to 3 decimals.';
+
+  @override
+  String unitEquation(String unit, String factor, String base) {
+    return '1 $unit = $factor $base';
+  }
+
+  @override
+  String get unitDuplicate => 'This product already has this unit.';
+
+  @override
+  String get unitPiece => 'piece';
+
+  @override
+  String get unitBottle => 'bottle';
+
+  @override
+  String get unitPacket => 'packet';
+
+  @override
+  String get unitCarton => 'carton';
+
+  @override
+  String get unitSack => 'sack';
+
+  @override
+  String get unitKg => 'kg';
+
+  @override
+  String get unitGram => 'gram';
+
+  @override
+  String get unitLitre => 'litre';
+
+  @override
+  String get unitMetre => 'metre';
+
+  @override
+  String get unitDozen => 'dozen';
+
+  @override
+  String get unitBundle => 'bundle';
+
+  @override
+  String get pricesTitle => 'Prices';
+
+  @override
+  String get priceInvalid => 'Enter an amount, with up to 2 decimals.';
+
+  @override
+  String get priceNone => 'No price';
+
+  @override
+  String priceTaxIncluded(String tax) {
+    return 'incl. $tax';
+  }
+
+  @override
+  String priceTaxAdded(String tax) {
+    return '+ $tax';
+  }
+
+  @override
+  String get levelRetail => 'Retail';
+
+  @override
+  String get levelWholesale => 'Wholesale';
+
+  @override
+  String get pricesAllLocations => 'All locations';
+
+  @override
+  String get pricesLocationHelper =>
+      'Where a location has no price of its own, the price for all locations applies (in grey).';
+
+  @override
+  String priceDialogTitle(String product, String unit, String level) {
+    return '$product · $unit · $level';
+  }
+
+  @override
+  String get clearPriceAction => 'Clear';
+
+  @override
+  String get categoriesTitle => 'Categories';
+
+  @override
+  String get addCategoryAction => 'Add category';
+
+  @override
+  String get categoryNameLabel => 'Category name';
+
+  @override
+  String get priceLevelsTitle => 'Price levels';
+
+  @override
+  String get addPriceLevelAction => 'Add price level';
+
+  @override
+  String get priceLevelNameLabel => 'Price level name';
+
+  @override
+  String priceLevelLimit(int max) {
+    return 'At most $max price levels can be in use.';
+  }
+
+  @override
+  String get errorLastPriceLevel =>
+      'A business keeps at least one price level.';
+
+  @override
+  String get errorUnitRules =>
+      'These units break a rule. Check the base unit and that no unit is twice.';
+
+  @override
+  String get pricesTaxTitle => 'Prices and tax';
+
+  @override
+  String get pricesPerLocationLabel => 'Prices differ by location';
+
+  @override
+  String get pricesPerLocationHelper =>
+      'Each shop or warehouse can have its own prices. Where it has none, the price for all locations applies.';
+
+  @override
+  String get taxLabel => 'Sales tax';
+
+  @override
+  String get taxOff => 'No tax';
+
+  @override
+  String get taxNameLabel => 'Tax name, as on receipts';
+
+  @override
+  String get taxRateLabel => 'Rate (%)';
+
+  @override
+  String get taxRateInvalid =>
+      'Enter a rate from 0 to 100, with up to 2 decimals.';
+
+  @override
+  String get taxIncludedLabel => 'Prices include the tax';
+
+  @override
+  String get taxIncludedHelper => 'Off: the tax is added on top at the sale.';
+
+  @override
+  String taxSummary(String name, String rate) {
+    return '$name $rate%';
+  }
+
+  @override
+  String syncAddProduct(String name) {
+    return 'Add product $name';
+  }
+
+  @override
+  String syncChangeProduct(String name) {
+    return 'Change product $name';
+  }
+
+  @override
+  String syncSetPrice(String name) {
+    return 'Price of $name';
+  }
+
+  @override
+  String syncAddCategory(String name) {
+    return 'Add category $name';
+  }
+
+  @override
+  String syncChangeCategory(String name) {
+    return 'Change category $name';
+  }
+
+  @override
+  String syncAddPriceLevel(String name) {
+    return 'Add price level $name';
+  }
+
+  @override
+  String syncChangePriceLevel(String name) {
+    return 'Change price level $name';
+  }
+
+  @override
+  String syncPriceConflictNotice(String product, String unit, String level) {
+    return 'The price of $product ($unit, $level) was changed on another phone. Your change was not saved.';
+  }
+
+  @override
+  String get permProductsManage => 'Manage products';
 }

@@ -28,11 +28,13 @@ class HomeScreen extends ConsumerWidget {
     ref.watch(accessProvider);
     final theme = Theme.of(context);
 
-    final actions = [
-      (Icons.point_of_sale, l10n.homeSell),
-      (Icons.inventory_2, l10n.homeStock),
-      (Icons.payments, l10n.homeMoney),
-      (Icons.people, l10n.homeCustomers),
+    // A null route is a later slice: it says "coming soon".
+    final actions = <(String, IconData, String, String?)>[
+      ('sell', Icons.point_of_sale, l10n.homeSell, null),
+      ('products', Icons.sell, l10n.homeProducts, Routes.products),
+      ('stock', Icons.inventory_2, l10n.homeStock, null),
+      ('money', Icons.payments, l10n.homeMoney, null),
+      ('customers', Icons.people, l10n.homeCustomers, null),
     ];
 
     return Scaffold(
@@ -95,13 +97,16 @@ class HomeScreen extends ConsumerWidget {
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
             children: [
-              for (final (icon, label) in actions)
+              for (final (key, icon, label, route) in actions)
                 Card(
+                  key: ValueKey('home-$key'),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
-                    onTap: () => ScaffoldMessenger.of(context)
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(SnackBar(content: Text(l10n.comingSoon))),
+                    onTap: route != null
+                        ? () => context.push(route)
+                        : () => ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(SnackBar(content: Text(l10n.comingSoon))),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

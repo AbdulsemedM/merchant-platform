@@ -666,4 +666,291 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get locationCodeInUse => 'ሌላ ቦታ ይህን ኮድ ይጠቀማል።';
+
+  @override
+  String get homeProducts => 'ዕቃዎች';
+
+  @override
+  String get productsTitle => 'ዕቃዎች';
+
+  @override
+  String get productsSearchHint => 'በስም ወይም በኮድ ይፈልጉ';
+
+  @override
+  String get productsEmpty => 'እስካሁን ዕቃ የለም።';
+
+  @override
+  String get productsNoMatch => 'የሚመሳሰል ዕቃ የለም።';
+
+  @override
+  String get productsShowArchived => 'የተቀመጡ';
+
+  @override
+  String get categoryAll => 'ሁሉም';
+
+  @override
+  String get addProductAction => 'ዕቃ ጨምር';
+
+  @override
+  String get newProductTitle => 'አዲስ ዕቃ';
+
+  @override
+  String get editProductTitle => 'ዕቃ';
+
+  @override
+  String get productNameLabel => 'ስም';
+
+  @override
+  String get productCategoryLabel => 'ምድብ';
+
+  @override
+  String get productNoCategory => 'ምድብ የለም';
+
+  @override
+  String get productCodeLabel => 'ኮድ (አማራጭ)';
+
+  @override
+  String get productCodeInvalid => 'እስከ 20 ፊደላት፣ ቁጥሮች ወይም ሰረዞች።';
+
+  @override
+  String get productCodeInUse => 'ሌላ ዕቃ ይህን ኮድ ይጠቀማል።';
+
+  @override
+  String get productTaxExempt => 'ከግብር ነፃ';
+
+  @override
+  String productSameName(String name) {
+    return '$name የተባለ ዕቃ አስቀድሞ አለ።';
+  }
+
+  @override
+  String get saveAnywayAction => 'ቢሆንም አስቀምጥ';
+
+  @override
+  String get saveAndAddAction => 'አስቀምጥና ሌላ ጨምር';
+
+  @override
+  String get archiveAction => 'አስቀምጥ (አትሽጥ)';
+
+  @override
+  String get restoreAction => 'መልስ';
+
+  @override
+  String get archivedLabel => 'ተቀምጧል';
+
+  @override
+  String get unitsLabel => 'መለኪያዎች';
+
+  @override
+  String get baseUnitLabel => 'መሠረታዊ መለኪያ';
+
+  @override
+  String get baseUnitHelper => 'ክምችት በዚህ መለኪያ ይቆጠራል። በኋላ መቀየር አይቻልም።';
+
+  @override
+  String get addUnitAction => 'መለኪያ ጨምር';
+
+  @override
+  String get unitOther => 'ሌላ';
+
+  @override
+  String get unitNameLabel => 'የመለኪያ ስም';
+
+  @override
+  String unitFactorLabel(String base) {
+    return 'በአንዱ ውስጥ ስንት $base?';
+  }
+
+  @override
+  String get unitFactorInvalid => 'ከ0 በላይ ቁጥር ያስገቡ፣ እስከ 3 አስርዮሽ።';
+
+  @override
+  String unitEquation(String unit, String factor, String base) {
+    return '1 $unit = $factor $base';
+  }
+
+  @override
+  String get unitDuplicate => 'ይህ ዕቃ ይህ መለኪያ አለው።';
+
+  @override
+  String get unitPiece => 'ፍሬ';
+
+  @override
+  String get unitBottle => 'ጠርሙስ';
+
+  @override
+  String get unitPacket => 'ፓኬት';
+
+  @override
+  String get unitCarton => 'ካርቶን';
+
+  @override
+  String get unitSack => 'ኩንታል';
+
+  @override
+  String get unitKg => 'ኪሎ';
+
+  @override
+  String get unitGram => 'ግራም';
+
+  @override
+  String get unitLitre => 'ሊትር';
+
+  @override
+  String get unitMetre => 'ሜትር';
+
+  @override
+  String get unitDozen => 'ደርዘን';
+
+  @override
+  String get unitBundle => 'እስር';
+
+  @override
+  String get pricesTitle => 'ዋጋዎች';
+
+  @override
+  String get priceInvalid => 'መጠን ያስገቡ፣ እስከ 2 አስርዮሽ።';
+
+  @override
+  String get priceNone => 'ዋጋ የለም';
+
+  @override
+  String priceTaxIncluded(String tax) {
+    return '$tax ጨምሮ';
+  }
+
+  @override
+  String priceTaxAdded(String tax) {
+    return '+ $tax';
+  }
+
+  @override
+  String get levelRetail => 'ችርቻሮ';
+
+  @override
+  String get levelWholesale => 'ጅምላ';
+
+  @override
+  String get pricesAllLocations => 'ሁሉም ቦታዎች';
+
+  @override
+  String get pricesLocationHelper =>
+      'አንድ ቦታ የራሱ ዋጋ ከሌለው የሁሉም ቦታዎች ዋጋ ይሠራል (በግራጫ)።';
+
+  @override
+  String priceDialogTitle(String product, String unit, String level) {
+    return '$product · $unit · $level';
+  }
+
+  @override
+  String get clearPriceAction => 'አጽዳ';
+
+  @override
+  String get categoriesTitle => 'ምድቦች';
+
+  @override
+  String get addCategoryAction => 'ምድብ ጨምር';
+
+  @override
+  String get categoryNameLabel => 'የምድብ ስም';
+
+  @override
+  String get priceLevelsTitle => 'የዋጋ ደረጃዎች';
+
+  @override
+  String get addPriceLevelAction => 'የዋጋ ደረጃ ጨምር';
+
+  @override
+  String get priceLevelNameLabel => 'የዋጋ ደረጃ ስም';
+
+  @override
+  String priceLevelLimit(int max) {
+    return 'ቢበዛ $max የዋጋ ደረጃዎች መጠቀም ይቻላል።';
+  }
+
+  @override
+  String get errorLastPriceLevel => 'ንግድ ቢያንስ አንድ የዋጋ ደረጃ ይኖረዋል።';
+
+  @override
+  String get errorUnitRules =>
+      'እነዚህ መለኪያዎች ደንብ ይጥሳሉ። መሠረታዊ መለኪያውን እና ምንም መለኪያ ሁለት ጊዜ አለመኖሩን ያረጋግጡ።';
+
+  @override
+  String get pricesTaxTitle => 'ዋጋዎችና ግብር';
+
+  @override
+  String get pricesPerLocationLabel => 'ዋጋዎች በቦታ ይለያያሉ';
+
+  @override
+  String get pricesPerLocationHelper =>
+      'እያንዳንዱ ሱቅ ወይም መጋዘን የራሱ ዋጋ ሊኖረው ይችላል። ከሌለው የሁሉም ቦታዎች ዋጋ ይሠራል።';
+
+  @override
+  String get taxLabel => 'የሽያጭ ግብር';
+
+  @override
+  String get taxOff => 'ግብር የለም';
+
+  @override
+  String get taxNameLabel => 'የግብሩ ስም፣ በደረሰኝ ላይ እንደሚታየው';
+
+  @override
+  String get taxRateLabel => 'መጠን (%)';
+
+  @override
+  String get taxRateInvalid => 'ከ0 እስከ 100 መጠን ያስገቡ፣ እስከ 2 አስርዮሽ።';
+
+  @override
+  String get taxIncludedLabel => 'ዋጋዎች ግብሩን ያካትታሉ';
+
+  @override
+  String get taxIncludedHelper => 'ጠፍቶ ከሆነ፦ ግብሩ በሽያጭ ጊዜ ይጨመራል።';
+
+  @override
+  String taxSummary(String name, String rate) {
+    return '$name $rate%';
+  }
+
+  @override
+  String syncAddProduct(String name) {
+    return 'ዕቃ $name መጨመር';
+  }
+
+  @override
+  String syncChangeProduct(String name) {
+    return 'ዕቃ $name መቀየር';
+  }
+
+  @override
+  String syncSetPrice(String name) {
+    return 'የ$name ዋጋ';
+  }
+
+  @override
+  String syncAddCategory(String name) {
+    return 'ምድብ $name መጨመር';
+  }
+
+  @override
+  String syncChangeCategory(String name) {
+    return 'ምድብ $name መቀየር';
+  }
+
+  @override
+  String syncAddPriceLevel(String name) {
+    return 'የዋጋ ደረጃ $name መጨመር';
+  }
+
+  @override
+  String syncChangePriceLevel(String name) {
+    return 'የዋጋ ደረጃ $name መቀየር';
+  }
+
+  @override
+  String syncPriceConflictNotice(String product, String unit, String level) {
+    return 'የ$product ($unit፣ $level) ዋጋ በሌላ ስልክ ተቀይሯል። የእርስዎ ለውጥ አልተቀመጠም።';
+  }
+
+  @override
+  String get permProductsManage => 'ዕቃዎችን ማስተዳደር';
 }

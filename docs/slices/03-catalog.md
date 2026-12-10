@@ -149,7 +149,7 @@ New error codes, all `422`: `product_code_taken`; `unit_rules`, with `details.ru
 - **Money and quantity input:** one shared helper turns "1,080.50" into santim and "0.5" into thousandths, and back for display (ADR 0002). It's tested on its own, including am and om digit grouping. No `double` is used anywhere.
 - **Screens:** Products, the product form, Prices, and Settings → Categories, Settings → Price levels, and Settings → Prices and tax (owners: prices by location, the tax). Home gets a Products entry for everyone in the business.
 - **Business settings:** `cached_businesses` gains the price and tax settings, written by the business adapter from the pull, as with the lock time.
-- **Low-end phones (D-023):** the list is lazy and the search runs in SQLite on the normalized column, not in Dart over every row. Target: 5,000 products, results within 150 ms of each keystroke on a 2 GB phone (criterion 8).
+- **Low-end phones (D-023):** the list is lazy and the search runs in SQLite on the normalized column, not in Dart over every row. Products are read 100 at a time, and the next 100 as the person scrolls near the end: reading all 5,000 with their units took 285 ms on a desktop, against 14 ms for a page. Target: 5,000 products, results within 150 ms of each keystroke on a 2 GB phone (criterion 8).
 - **Strings** in en, am and om for every screen, error and unit and level name above.
 
 ## 9. Error states
@@ -181,6 +181,24 @@ New error codes, all `422`: `product_code_taken`; `unit_rules`, with `details.ru
 11. A manager assigned to one shop can change that shop's prices and gets `403` for another shop's (slice 1 criterion 4) and for business prices.
 12. The owner sets a tax (name, rate, included or not). It is pulled by every phone, shown next to prices, and a product marked tax exempt shows no tax. A rate with three decimals, or above 100%, is refused.
 13. The screens and messages are correct in am, om and en; the OpenAPI contract is regenerated; CI's drift check, unit and e2e tests pass.
+
+### Where each criterion is proven
+
+| # | Status | Evidence |
+|---|---|---|
+| 1 | Met | Phone: `catalog_flow_test.dart` (criterion 1) adds a product offline with a bottle, a carton of 12 and prices at two levels; it shows at once; back online, the product and then each price reach the server once, and a second phone shows it after its sync. API: `catalog.e2e-spec.ts` (criterion 1), once per key and on another phone. |
+| 2 | Met | API: `catalog.e2e-spec.ts` (criterion 2) audits a factor change with the unit's id kept, and refuses changing, archiving or replacing the base unit (`422 unit_rules`); `units.spec.ts` covers each rule. Phone: `catalog_flow_test.dart` (criterion 2), the form offers neither. |
+| 3 | Met | API: `catalog.e2e-spec.ts` (criterion 3), `403 permission_denied` for product writes without `products.manage`, prices allowed; a cashier changes neither. Phone: `catalog_flow_test.dart` (criterion 3), no Add product and a read-only form, prices changed on the form and the Prices screen, and only price writes sent; a cashier sees prices and has nothing to save. |
+| 4 | Met | API: `catalog.e2e-spec.ts` (criteria 4 and 5), `412` with the current price. Phone: `catalog_flow_test.dart` (criterion 4), the server's price is kept and the person told, with product, unit and level. |
+| 5 | Met | API: `catalog.e2e-spec.ts` (criteria 4 and 5), one record under the derived id, the second `412`. Phone: `catalog_flow_test.dart` (criterion 5), sent with `If-Match: 0`, one record kept, the person told; `catalog_unit_test.dart` checks the phone derives the server's ids. |
+| 6 | Met | `catalog_unit_test.dart`: "1,080.50" is 108050, "0.5" is 500, more decimals refused, digit grouping the same as intl's for en and am, and om's. `catalog_flow_test.dart` (criteria 6 and 13) types prices in am, om and en, and refuses three decimals on the form and the Prices screen. |
+| 7 | Met | `packages/name-search/cases.json` is tested by the API (`name-search.spec.ts`) and the phone (`catalog_unit_test.dart`). `catalog_flow_test.dart` (criterion 7): typing ሰ finds ሠ, Latin case and accents ignored, codes found. |
+| 8 | Partly met | `benchmark/search_core.dart` times each keystroke over 5,000 products: 14 ms at most on a desktop (`search_benchmark_test.dart`). Still to do: `flutter run --profile -t benchmark/search_benchmark.dart` on a 2 GB phone. |
+| 9 | Met | Phone: `catalog_flow_test.dart` (criterion 9), hidden from the list and from search, shown by the filter, restored and sent. |
+| 10 | Met | API: `catalog.e2e-spec.ts` (criteria 10 and 11), location prices only to phones that may see the location. Phone: `catalog_flow_test.dart` (criterion 10), the owner turns the setting on, a location price replaces the business price there, clearing goes back to it; `catalog_unit_test.dart` (PriceBook), turning the setting off keeps location prices and stops using them. |
+| 11 | Met | API: `catalog.e2e-spec.ts` (criteria 10 and 11), a shop manager changes that shop's prices and gets `403` for another shop's and for business prices. |
+| 12 | Met | API: `catalog.e2e-spec.ts` (criterion 12), stored, pulled, exempt products. Phone: `catalog_flow_test.dart` (criterion 12), rates with three decimals or above 100% refused, the tax shown next to prices but not for an exempt product, and pulled by a second phone. |
+| 13 | Met | `catalog_flow_test.dart` (criteria 6 and 13) in am, om and en; `arb_parity_test.dart`. The OpenAPI contract is regenerated (PR #21). Migration from schema 3: `migration_test.dart`. CI: API and mobile jobs. |
 
 ## 11. Decisions (2026-12-10)
 

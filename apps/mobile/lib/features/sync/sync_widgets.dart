@@ -6,6 +6,7 @@ import '../../app/router/routes.dart';
 import '../../app/session/session_providers.dart';
 import '../../app/session/sync_providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../catalog/catalog_providers.dart';
 
 /// Syncs while the app's widgets are on screen (slice 2 spec §4.10).
 class SyncLifecycle extends ConsumerStatefulWidget {
@@ -50,7 +51,12 @@ class SyncNotices extends ConsumerWidget {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(
           key: const ValueKey('sync-notice'),
-          content: Text(l10n.syncConflictNotice(notice.name)),
+          content: Text(switch (notice) {
+            SyncNotice(:final unit?, :final level?) =>
+              l10n.syncPriceConflictNotice(notice.name, unitLabel(unit, l10n), levelLabel(level, l10n)),
+            SyncNotice(:final level?) => l10n.syncConflictNotice(levelLabel(level, l10n)),
+            _ => l10n.syncConflictNotice(notice.name),
+          }),
           duration: const Duration(seconds: 8),
         ),
       );

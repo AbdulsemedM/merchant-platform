@@ -9,6 +9,8 @@ import 'package:synclane_dio/synclane_dio.dart';
 import 'package:synclane_flutter/synclane_flutter.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/catalog/catalog.dart';
+import '../../core/db/app_database.dart';
 import '../../core/sync/carrier.dart';
 import '../../core/sync/classifier.dart';
 import '../../core/sync/entities.dart';
@@ -113,12 +115,10 @@ final syncServiceProvider = Provider<SyncService>((ref) {
 
 Future<void> _onEvent(Ref ref, SyncService service, SyncEvent event) async {
   switch (event) {
-    // The server's version won (slice 2 spec §3.4): tell the person.
-    case ConflictResolved(:final operation, resolution: UseRemote())
-        when operation.entityName == SyncedEntity.locations:
-      final db = ref.read(appDatabaseProvider);
-      final row = await (db.select(db.cachedLocations)..where((l) => l.id.equals(operation.entityId))).getSingleOrNull();
-      ref.read(syncNoticeProvider.notifier).show(SyncNotice.locationConflict(row?.name ?? ''));
+    // The server's version won (slice 2 spec §3.4, slice 3 §3.5): tell the person.
+    case ConflictResolved(:final operation, resolution: UseRemote()):
+      final notice = await conflictNotice(ref.read(appDatabaseProvider), operation);
+      if (notice != null) ref.read(syncNoticeProvider.notifier).show(notice);
     case OperationRejected(:final operation) when apiErrorCode(operation.lastError) == 'device_revoked':
       await removedFromBusiness(ref, operation.accountId);
     case PullFailed(:final accountId, :final error) when apiErrorCode(error) == 'device_revoked':
@@ -207,13 +207,55 @@ final waitingOperationsProvider = FutureProvider.family<List<SyncOperation>, Str
   return ref.read(syncServiceProvider).waiting(businessId);
 });
 
-/// Something sync did that the person should hear about.
+/// Something sync did that the person should hear about: a change of theirs
+/// that another phone's change replaced.
 @immutable
 class SyncNotice {
-  const SyncNotice.locationConflict(this.name);
+  /// A location, product or category; for a price level, [level] names it.
+  const SyncNotice.conflict(this.name, {this.level}) : unit = null;
 
-  /// The location whose change was not saved.
+  /// A price: [name] is its product's.
+  const SyncNotice.priceConflict(this.name, {required ProductUnit this.unit, required PriceLevel this.level});
+
+  /// The location, product, category or price level whose change was not saved.
   final String name;
+  final ProductUnit? unit;
+  final PriceLevel? level;
+}
+
+/// What to tell the person when the server's version replaced [operation].
+Future<SyncNotice?> conflictNotice(AppDatabase db, SyncOperation operation) async {
+  final id = operation.entityId;
+  switch (operation.entityName) {
+    case SyncedEntity.locations:
+      final row = await (db.select(db.cachedLocations)..where((l) => l.id.equals(id))).getSingleOrNull();
+      return SyncNotice.conflict(row?.name ?? '');
+    case SyncedEntity.products:
+      final row = await (db.select(db.cachedProducts)..where((p) => p.id.equals(id))).getSingleOrNull();
+      return SyncNotice.conflict(row?.name ?? '');
+    case SyncedEntity.categories:
+      final row = await (db.select(db.cachedCategories)..where((c) => c.id.equals(id))).getSingleOrNull();
+      return SyncNotice.conflict(row?.name ?? '');
+    case SyncedEntity.priceLevels:
+      final row = await (db.select(db.cachedPriceLevels)..where((l) => l.id.equals(id))).getSingleOrNull();
+      return row == null
+          ? null
+          : SyncNotice.conflict(row.name ?? '', level: PriceLevel(id: row.id, key: row.levelKey, name: row.name, version: row.version));
+    case SyncedEntity.prices:
+      final price = await (db.select(db.cachedPrices)..where((p) => p.id.equals(id))).getSingleOrNull();
+      if (price == null) return null;
+      final unit = await (db.select(db.cachedProductUnits)..where((u) => u.id.equals(price.productUnitId))).getSingleOrNull();
+      final level = await (db.select(db.cachedPriceLevels)..where((l) => l.id.equals(price.priceLevelId))).getSingleOrNull();
+      if (unit == null || level == null) return null;
+      final product = await (db.select(db.cachedProducts)..where((p) => p.id.equals(unit.productId))).getSingleOrNull();
+      return SyncNotice.priceConflict(
+        product?.name ?? '',
+        unit: ProductUnit(id: unit.id, key: unit.unitKey, name: unit.name, factorMilli: unit.factorMilli, isBase: unit.isBase),
+        level: PriceLevel(id: level.id, key: level.levelKey, name: level.name, version: level.version),
+      );
+    default:
+      return null;
+  }
 }
 
 final syncNoticeProvider = NotifierProvider<SyncNoticeController, SyncNotice?>(SyncNoticeController.new);

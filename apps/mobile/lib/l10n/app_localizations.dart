@@ -1281,6 +1281,510 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Another location uses this code.'**
   String get locationCodeInUse;
+
+  /// No description provided for @homeProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get homeProducts;
+
+  /// No description provided for @productsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Products'**
+  String get productsTitle;
+
+  /// No description provided for @productsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or code'**
+  String get productsSearchHint;
+
+  /// No description provided for @productsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No products yet.'**
+  String get productsEmpty;
+
+  /// No description provided for @productsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No product matches.'**
+  String get productsNoMatch;
+
+  /// No description provided for @productsShowArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get productsShowArchived;
+
+  /// No description provided for @categoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get categoryAll;
+
+  /// No description provided for @addProductAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product'**
+  String get addProductAction;
+
+  /// No description provided for @newProductTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New product'**
+  String get newProductTitle;
+
+  /// No description provided for @editProductTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get editProductTitle;
+
+  /// No description provided for @productNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get productNameLabel;
+
+  /// No description provided for @productCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get productCategoryLabel;
+
+  /// No description provided for @productNoCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get productNoCategory;
+
+  /// No description provided for @productCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code (optional)'**
+  String get productCodeLabel;
+
+  /// No description provided for @productCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 20 letters, digits or dashes.'**
+  String get productCodeInvalid;
+
+  /// No description provided for @productCodeInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Another product uses this code.'**
+  String get productCodeInUse;
+
+  /// No description provided for @productTaxExempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax exempt'**
+  String get productTaxExempt;
+
+  /// No description provided for @productSameName.
+  ///
+  /// In en, this message translates to:
+  /// **'There is already a product called {name}.'**
+  String productSameName(String name);
+
+  /// No description provided for @saveAnywayAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get saveAnywayAction;
+
+  /// No description provided for @saveAndAddAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and add another'**
+  String get saveAndAddAction;
+
+  /// No description provided for @archiveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archiveAction;
+
+  /// No description provided for @restoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreAction;
+
+  /// No description provided for @archivedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archivedLabel;
+
+  /// No description provided for @unitsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Units'**
+  String get unitsLabel;
+
+  /// No description provided for @baseUnitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Base unit'**
+  String get baseUnitLabel;
+
+  /// No description provided for @baseUnitHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock is counted in this unit. It can\'t be changed later.'**
+  String get baseUnitHelper;
+
+  /// No description provided for @addUnitAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add unit'**
+  String get addUnitAction;
+
+  /// No description provided for @unitOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get unitOther;
+
+  /// No description provided for @unitNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit name'**
+  String get unitNameLabel;
+
+  /// No description provided for @unitFactorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'How many {base} in one?'**
+  String unitFactorLabel(String base);
+
+  /// No description provided for @unitFactorInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number above 0, with up to 3 decimals.'**
+  String get unitFactorInvalid;
+
+  /// No description provided for @unitEquation.
+  ///
+  /// In en, this message translates to:
+  /// **'1 {unit} = {factor} {base}'**
+  String unitEquation(String unit, String factor, String base);
+
+  /// No description provided for @unitDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'This product already has this unit.'**
+  String get unitDuplicate;
+
+  /// No description provided for @unitPiece.
+  ///
+  /// In en, this message translates to:
+  /// **'piece'**
+  String get unitPiece;
+
+  /// No description provided for @unitBottle.
+  ///
+  /// In en, this message translates to:
+  /// **'bottle'**
+  String get unitBottle;
+
+  /// No description provided for @unitPacket.
+  ///
+  /// In en, this message translates to:
+  /// **'packet'**
+  String get unitPacket;
+
+  /// No description provided for @unitCarton.
+  ///
+  /// In en, this message translates to:
+  /// **'carton'**
+  String get unitCarton;
+
+  /// No description provided for @unitSack.
+  ///
+  /// In en, this message translates to:
+  /// **'sack'**
+  String get unitSack;
+
+  /// No description provided for @unitKg.
+  ///
+  /// In en, this message translates to:
+  /// **'kg'**
+  String get unitKg;
+
+  /// No description provided for @unitGram.
+  ///
+  /// In en, this message translates to:
+  /// **'gram'**
+  String get unitGram;
+
+  /// No description provided for @unitLitre.
+  ///
+  /// In en, this message translates to:
+  /// **'litre'**
+  String get unitLitre;
+
+  /// No description provided for @unitMetre.
+  ///
+  /// In en, this message translates to:
+  /// **'metre'**
+  String get unitMetre;
+
+  /// No description provided for @unitDozen.
+  ///
+  /// In en, this message translates to:
+  /// **'dozen'**
+  String get unitDozen;
+
+  /// No description provided for @unitBundle.
+  ///
+  /// In en, this message translates to:
+  /// **'bundle'**
+  String get unitBundle;
+
+  /// No description provided for @pricesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices'**
+  String get pricesTitle;
+
+  /// No description provided for @priceInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount, with up to 2 decimals.'**
+  String get priceInvalid;
+
+  /// No description provided for @priceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No price'**
+  String get priceNone;
+
+  /// No description provided for @priceTaxIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'incl. {tax}'**
+  String priceTaxIncluded(String tax);
+
+  /// No description provided for @priceTaxAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {tax}'**
+  String priceTaxAdded(String tax);
+
+  /// No description provided for @levelRetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail'**
+  String get levelRetail;
+
+  /// No description provided for @levelWholesale.
+  ///
+  /// In en, this message translates to:
+  /// **'Wholesale'**
+  String get levelWholesale;
+
+  /// No description provided for @pricesAllLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'All locations'**
+  String get pricesAllLocations;
+
+  /// No description provided for @pricesLocationHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Where a location has no price of its own, the price for all locations applies (in grey).'**
+  String get pricesLocationHelper;
+
+  /// No description provided for @priceDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{product} · {unit} · {level}'**
+  String priceDialogTitle(String product, String unit, String level);
+
+  /// No description provided for @clearPriceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearPriceAction;
+
+  /// No description provided for @categoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categoriesTitle;
+
+  /// No description provided for @addCategoryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get addCategoryAction;
+
+  /// No description provided for @categoryNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category name'**
+  String get categoryNameLabel;
+
+  /// No description provided for @priceLevelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Price levels'**
+  String get priceLevelsTitle;
+
+  /// No description provided for @addPriceLevelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add price level'**
+  String get addPriceLevelAction;
+
+  /// No description provided for @priceLevelNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Price level name'**
+  String get priceLevelNameLabel;
+
+  /// No description provided for @priceLevelLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max} price levels can be in use.'**
+  String priceLevelLimit(int max);
+
+  /// No description provided for @errorLastPriceLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'A business keeps at least one price level.'**
+  String get errorLastPriceLevel;
+
+  /// No description provided for @errorUnitRules.
+  ///
+  /// In en, this message translates to:
+  /// **'These units break a rule. Check the base unit and that no unit is twice.'**
+  String get errorUnitRules;
+
+  /// No description provided for @pricesTaxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices and tax'**
+  String get pricesTaxTitle;
+
+  /// No description provided for @pricesPerLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices differ by location'**
+  String get pricesPerLocationLabel;
+
+  /// No description provided for @pricesPerLocationHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Each shop or warehouse can have its own prices. Where it has none, the price for all locations applies.'**
+  String get pricesPerLocationHelper;
+
+  /// No description provided for @taxLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales tax'**
+  String get taxLabel;
+
+  /// No description provided for @taxOff.
+  ///
+  /// In en, this message translates to:
+  /// **'No tax'**
+  String get taxOff;
+
+  /// No description provided for @taxNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax name, as on receipts'**
+  String get taxNameLabel;
+
+  /// No description provided for @taxRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate (%)'**
+  String get taxRateLabel;
+
+  /// No description provided for @taxRateInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a rate from 0 to 100, with up to 2 decimals.'**
+  String get taxRateInvalid;
+
+  /// No description provided for @taxIncludedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices include the tax'**
+  String get taxIncludedLabel;
+
+  /// No description provided for @taxIncludedHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Off: the tax is added on top at the sale.'**
+  String get taxIncludedHelper;
+
+  /// No description provided for @taxSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} {rate}%'**
+  String taxSummary(String name, String rate);
+
+  /// No description provided for @syncAddProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product {name}'**
+  String syncAddProduct(String name);
+
+  /// No description provided for @syncChangeProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Change product {name}'**
+  String syncChangeProduct(String name);
+
+  /// No description provided for @syncSetPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price of {name}'**
+  String syncSetPrice(String name);
+
+  /// No description provided for @syncAddCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category {name}'**
+  String syncAddCategory(String name);
+
+  /// No description provided for @syncChangeCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Change category {name}'**
+  String syncChangeCategory(String name);
+
+  /// No description provided for @syncAddPriceLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add price level {name}'**
+  String syncAddPriceLevel(String name);
+
+  /// No description provided for @syncChangePriceLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Change price level {name}'**
+  String syncChangePriceLevel(String name);
+
+  /// No description provided for @syncPriceConflictNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'The price of {product} ({unit}, {level}) was changed on another phone. Your change was not saved.'**
+  String syncPriceConflictNotice(String product, String unit, String level);
+
+  /// No description provided for @permProductsManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage products'**
+  String get permProductsManage;
 }
 
 class _AppLocalizationsDelegate

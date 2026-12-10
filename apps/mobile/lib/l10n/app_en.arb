@@ -426,5 +426,222 @@
   "errorAccessRemoved": "This person no longer has access to this business.",
   "errorActorNotOnDevice": "The person who made this change has not signed in on this phone.",
   "settingsSync": "Sync",
-  "locationCodeInUse": "Another location uses this code."
+  "locationCodeInUse": "Another location uses this code.",
+  "homeProducts": "Products",
+  "productsTitle": "Products",
+  "productsSearchHint": "Search by name or code",
+  "productsEmpty": "No products yet.",
+  "productsNoMatch": "No product matches.",
+  "productsShowArchived": "Archived",
+  "categoryAll": "All",
+  "addProductAction": "Add product",
+  "newProductTitle": "New product",
+  "editProductTitle": "Product",
+  "productNameLabel": "Name",
+  "productCategoryLabel": "Category",
+  "productNoCategory": "No category",
+  "productCodeLabel": "Code (optional)",
+  "productCodeInvalid": "Up to 20 letters, digits or dashes.",
+  "productCodeInUse": "Another product uses this code.",
+  "productTaxExempt": "Tax exempt",
+  "productSameName": "There is already a product called {name}.",
+  "@productSameName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saveAnywayAction": "Save anyway",
+  "saveAndAddAction": "Save and add another",
+  "archiveAction": "Archive",
+  "restoreAction": "Restore",
+  "archivedLabel": "Archived",
+  "unitsLabel": "Units",
+  "baseUnitLabel": "Base unit",
+  "baseUnitHelper": "Stock is counted in this unit. It can't be changed later.",
+  "addUnitAction": "Add unit",
+  "unitOther": "Other",
+  "unitNameLabel": "Unit name",
+  "unitFactorLabel": "How many {base} in one?",
+  "@unitFactorLabel": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFactorInvalid": "Enter a number above 0, with up to 3 decimals.",
+  "unitEquation": "1 {unit} = {factor} {base}",
+  "@unitEquation": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "factor": {
+        "type": "String"
+      },
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "unitDuplicate": "This product already has this unit.",
+  "unitPiece": "piece",
+  "unitBottle": "bottle",
+  "unitPacket": "packet",
+  "unitCarton": "carton",
+  "unitSack": "sack",
+  "unitKg": "kg",
+  "unitGram": "gram",
+  "unitLitre": "litre",
+  "unitMetre": "metre",
+  "unitDozen": "dozen",
+  "unitBundle": "bundle",
+  "pricesTitle": "Prices",
+  "priceInvalid": "Enter an amount, with up to 2 decimals.",
+  "priceNone": "No price",
+  "priceTaxIncluded": "incl. {tax}",
+  "@priceTaxIncluded": {
+    "placeholders": {
+      "tax": {
+        "type": "String"
+      }
+    }
+  },
+  "priceTaxAdded": "+ {tax}",
+  "@priceTaxAdded": {
+    "placeholders": {
+      "tax": {
+        "type": "String"
+      }
+    }
+  },
+  "levelRetail": "Retail",
+  "levelWholesale": "Wholesale",
+  "pricesAllLocations": "All locations",
+  "pricesLocationHelper": "Where a location has no price of its own, the price for all locations applies (in grey).",
+  "priceDialogTitle": "{product} · {unit} · {level}",
+  "@priceDialogTitle": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "clearPriceAction": "Clear",
+  "categoriesTitle": "Categories",
+  "addCategoryAction": "Add category",
+  "categoryNameLabel": "Category name",
+  "priceLevelsTitle": "Price levels",
+  "addPriceLevelAction": "Add price level",
+  "priceLevelNameLabel": "Price level name",
+  "priceLevelLimit": "At most {max} price levels can be in use.",
+  "@priceLevelLimit": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errorLastPriceLevel": "A business keeps at least one price level.",
+  "errorUnitRules": "These units break a rule. Check the base unit and that no unit is twice.",
+  "pricesTaxTitle": "Prices and tax",
+  "pricesPerLocationLabel": "Prices differ by location",
+  "pricesPerLocationHelper": "Each shop or warehouse can have its own prices. Where it has none, the price for all locations applies.",
+  "taxLabel": "Sales tax",
+  "taxOff": "No tax",
+  "taxNameLabel": "Tax name, as on receipts",
+  "taxRateLabel": "Rate (%)",
+  "taxRateInvalid": "Enter a rate from 0 to 100, with up to 2 decimals.",
+  "taxIncludedLabel": "Prices include the tax",
+  "taxIncludedHelper": "Off: the tax is added on top at the sale.",
+  "taxSummary": "{name} {rate}%",
+  "@taxSummary": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "syncAddProduct": "Add product {name}",
+  "@syncAddProduct": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncChangeProduct": "Change product {name}",
+  "@syncChangeProduct": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncSetPrice": "Price of {name}",
+  "@syncSetPrice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncAddCategory": "Add category {name}",
+  "@syncAddCategory": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncChangeCategory": "Change category {name}",
+  "@syncChangeCategory": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncAddPriceLevel": "Add price level {name}",
+  "@syncAddPriceLevel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncChangePriceLevel": "Change price level {name}",
+  "@syncChangePriceLevel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncPriceConflictNotice": "The price of {product} ({unit}, {level}) was changed on another phone. Your change was not saved.",
+  "@syncPriceConflictNotice": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "permProductsManage": "Manage products"
 }

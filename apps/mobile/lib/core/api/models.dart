@@ -203,6 +203,7 @@ const overridablePermissions = [
   'sales.create',
   'sales.discount',
   'prices.change',
+  'products.manage',
   'costs.view',
   'payments.customer_collect',
   'payments.supplier_pay',
