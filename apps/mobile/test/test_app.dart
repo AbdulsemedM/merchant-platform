@@ -17,6 +17,7 @@ import 'package:stock_mobile/core/auth/biometrics.dart';
 import 'package:stock_mobile/core/auth/pin_vault.dart';
 import 'package:stock_mobile/core/auth/session_store.dart';
 import 'package:stock_mobile/core/db/app_database.dart';
+import 'package:stock_mobile/core/stock/stock.dart';
 import 'package:stock_mobile/core/sync/entities.dart';
 import 'package:synclane/synclane.dart';
 
@@ -260,6 +261,17 @@ class FakeApi extends ApiClient {
 
   @override
   Future<void> logout() async => calls.add('logout');
+
+  /// History is read from the fake server's movements; offline when the sync server is.
+  @override
+  Future<StockHistoryPage> stockHistory(String businessId, {required String locationId, required String productId, String? before, int limit = 50}) async {
+    if (sync.offline) throw const NetworkException();
+    final moves = [
+      for (final m in sync.stockMovements.reversed)
+        if (m['locationId'] == locationId && m['productId'] == productId) StockMove.fromJson(m.cast<String, dynamic>()),
+    ];
+    return (movements: moves, next: null);
+  }
 }
 
 const mainShop = Location(id: 'l1', kind: LocationKind.shop, name: 'Merkato shop', code: 'ME', canSell: true, active: true, version: 1);
@@ -447,6 +459,13 @@ class FakeSyncServer implements SyncTransport {
     SyncedEntity.prices: {},
   };
 
+  /// Stock (slice 4): balances by `locationId/productId`, and every movement applied.
+  final Map<String, Map<String, Object?>> stockBalances = {};
+  final List<Map<String, Object?>> stockMovements = [];
+
+  /// Stock commands answer `202` quarantined while set (the actor lost the permission).
+  bool quarantineStock = false;
+
   /// The business's price and tax settings once the owner set them.
   Map<String, Object?>? business;
 
@@ -479,6 +498,9 @@ class FakeSyncServer implements SyncTransport {
       'sync/locations/changes' when businessId == shop.id => [
         for (final l in api.locationList) {'entityId': l.id, 'type': 'upsert', 'data': locationJson(l), 'version': l.version},
       ],
+      'sync/stock-balances/changes' when businessId == shop.id => [
+        for (final b in stockBalances.values) {'entityId': '${b['locationId']}/${b['productId']}', 'type': 'upsert', 'data': b, 'version': b['version']},
+      ],
       'sync/business/changes' when businessId == shop.id && business != null => [
         {'entityId': shop.id, 'type': 'upsert', 'data': {'name': shop.name, ...business!}, 'version': 1},
       ],
@@ -498,6 +520,10 @@ class FakeSyncServer implements SyncTransport {
     // Keys starting with `_` are the phone's own and never sent (BusinessTransport).
     final body = {for (final e in (request.body! as Map<String, Object?>).entries) if (!e.key.startsWith('_')) e.key: e.value};
     final entity = path.split('/').first;
+    if (path == 'stock/movements' || path == 'stock/counts') {
+      if (quarantineStock) return SyncResponse(statusCode: 202, body: {'status': 'quarantined', 'reason': 'permission_denied'});
+      return path == 'stock/counts' ? _count(body) : _move(body);
+    }
     if (catalog.containsKey(entity)) return _writeCatalog(request, entity, body);
     if (request.method == SyncHttpMethod.post && path == 'locations') {
       final created = Location(
@@ -570,6 +596,100 @@ class FakeSyncServer implements SyncTransport {
       serverVersion: '"$version"',
     );
   }
+
+  /// Applies a movement as the API does: the balance rises by one version.
+  Map<String, Object?> _apply(Map<String, Object?> movement) {
+    final key = '${movement['locationId']}/${movement['productId']}';
+    final current = stockBalances[key];
+    final balance = stockBalances[key] = {
+      'id': key,
+      'locationId': movement['locationId'],
+      'productId': movement['productId'],
+      'quantityMilli': ((current?['quantityMilli'] as int?) ?? 0) + (movement['quantityMilli']! as int),
+      'version': ((current?['version'] as int?) ?? 0) + 1,
+    };
+    final applied = {...movement, 'balanceVersion': balance['version'], 'actorName': 'Almaz'};
+    stockMovements.add(applied);
+    return applied;
+  }
+
+  int _factor(String unitId) => (_unit(unitId)['factorMilli'] as int?) ?? 1000;
+
+  Map<String, Object?> _unit(String unitId) {
+    for (final p in catalog[SyncedEntity.products]!.values) {
+      for (final u in (p['units']! as List<Object?>).cast<Map<String, Object?>>()) {
+        if (u['id'] == unitId) return u;
+      }
+    }
+    return {};
+  }
+
+  SyncResponse _move(Map<String, Object?> body) {
+    final opening = body['kind'] == 'opening';
+    if (opening &&
+        stockMovements.any((m) => m['kind'] == 'opening' && m['locationId'] == body['locationId'] && m['productId'] == body['productId'])) {
+      return _error(409, 'opening_exists');
+    }
+    final factor = _factor(body['productUnitId']! as String);
+    final quantity = (body['enteredMilli']! as int) * factor ~/ 1000;
+    final movement = _apply({
+      ...body,
+      'quantityMilli': body['direction'] == 'out' ? -quantity : quantity,
+      'factorMilli': factor,
+      'unitKey': _unit(body['productUnitId']! as String)['key'],
+      'countId': null,
+    });
+    final key = '${body['locationId']}/${body['productId']}';
+    return SyncResponse(statusCode: 201, body: {'movement': movement, 'balance': stockBalances[key]});
+  }
+
+  SyncResponse _count(Map<String, Object?> body) {
+    final movements = <Map<String, Object?>>[];
+    for (final raw in body['lines']! as List<Object?>) {
+      final line = raw! as Map<String, Object?>;
+      final factor = _factor(line['productUnitId']! as String);
+      final difference = (line['enteredMilli']! as int) * factor ~/ 1000 - (line['expectedMilli']! as int);
+      if (difference == 0) continue;
+      movements.add(
+        _apply({
+          'id': 'count-${body['id']}-${line['productId']}',
+          'locationId': body['locationId'],
+          'productId': line['productId'],
+          'kind': 'count',
+          'quantityMilli': difference,
+          'productUnitId': line['productUnitId'],
+          'unitKey': _unit(line['productUnitId']! as String)['key'],
+          'factorMilli': factor,
+          'enteredMilli': line['enteredMilli'],
+          'countId': body['id'],
+          'occurredAt': body['finishedAt'],
+        }),
+      );
+    }
+    return SyncResponse(
+      statusCode: 201,
+      body: {
+        'id': body['id'],
+        'movements': movements,
+        'balances': [for (final m in movements) stockBalances['${m['locationId']}/${m['productId']}']],
+      },
+    );
+  }
+
+  /// Another phone moved [quantityMilli] of [productId] at [locationId] (a sale, later).
+  void moveElsewhere(String locationId, String productId, int quantityMilli) => _apply({
+    'id': 'elsewhere-${stockMovements.length}',
+    'locationId': locationId,
+    'productId': productId,
+    'kind': 'adjustment',
+    'reason': quantityMilli < 0 ? 'own_use' : 'found',
+    'quantityMilli': quantityMilli,
+    'productUnitId': '$productId-bottle',
+    'unitKey': 'bottle',
+    'factorMilli': 1000,
+    'enteredMilli': quantityMilli.abs(),
+    'occurredAt': DateTime.utc(2026, 12, 10).toIso8601String(),
+  });
 
   /// Someone else changed a catalog record on the server.
   void changeCatalogElsewhere(String entity, String id, Map<String, Object?> changes) {

@@ -683,5 +683,229 @@
       }
     }
   },
-  "errorPasswordTokenInvalid": "This step has expired. Start again: request a new code."
+  "errorPasswordTokenInvalid": "This step has expired. Start again: request a new code.",
+  "stockTitle": "Stock",
+  "stockNoLocation": "You can’t see stock at any location. Ask the owner.",
+  "stockLocationLabel": "Location",
+  "stockFilterAll": "All",
+  "stockBelowZero": "Below zero",
+  "stockLow": "Low",
+  "stockNeverSynced": "Not synced yet",
+  "stockUpdatedAt": "Updated {when}",
+  "@stockUpdatedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "stockJustNow": "just now",
+  "stockMinutesAgo": "{count, plural, =1{1 min ago} other{{count} min ago}}",
+  "@stockMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockHoursAgo": "{count, plural, =1{1 h ago} other{{count} h ago}}",
+  "@stockHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@stockDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockOpeningAction": "Opening stock",
+  "stockOpeningTitle": "Opening stock",
+  "stockOpeningHint": "Products with no stock here yet. Type what you have now.",
+  "stockOpeningNone": "Every product already has stock here. Use Adjust to change it.",
+  "stockOpeningNothing": "Enter a quantity for at least one product.",
+  "stockOpeningSaved": "{count, plural, =1{Opening stock saved for 1 product} other{Opening stock saved for {count} products}}",
+  "@stockOpeningSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockOpeningExists": "This product already has opening stock here. Use Adjust.",
+  "stockProductArchived": "This product is archived: it can’t get opening stock.",
+  "stockAdjustAction": "Adjust",
+  "stockAdjustTitle": "Adjust stock",
+  "stockOnHand": "In stock",
+  "stockOnHandNow": "In stock now: {quantity}",
+  "@stockOnHandNow": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "stockLowLevel": "Low at {quantity}",
+  "@stockLowLevel": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "stockIn": "In",
+  "stockOut": "Out",
+  "stockQuantityLabel": "Quantity",
+  "stockCountedLabel": "Counted",
+  "stockQuantityRequired": "Enter a quantity.",
+  "stockQuantityInvalid": "Enter a number, with up to 3 decimals.",
+  "stockQuantityPrecision": "Too small for this unit: use a larger quantity or the base unit.",
+  "stockReasonLabel": "Reason",
+  "stockReasonRequired": "Choose a reason.",
+  "stockNoteLabel": "Note (optional)",
+  "stockNoteRequired": "Add a note for Other.",
+  "stockCostLabel": "Cost per {unit} (optional)",
+  "@stockCostLabel": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stockCostShort": "Cost",
+  "stockCostInvalid": "Enter an amount in Birr.",
+  "reasonDamaged": "Damaged",
+  "reasonExpired": "Expired",
+  "reasonLost": "Lost or stolen",
+  "reasonOwnUse": "Own use",
+  "reasonCorrection": "Correction",
+  "reasonFound": "Found",
+  "reasonOther": "Other",
+  "stockKindOpening": "Opening stock",
+  "stockKindAdjustment": "Adjustment",
+  "stockKindCount": "Count",
+  "stockHistoryTitle": "History",
+  "stockHistoryMore": "Show older",
+  "stockHistoryEmpty": "No movements yet.",
+  "stockHistoryOffline": "Connect to see the full history.",
+  "stockWaiting": "Waiting to send",
+  "stockCountAction": "Count",
+  "stockCountTitle": "Stock count",
+  "stockCountHint": "Type what you count. The expected quantity shows when you finish.",
+  "stockCountFinish": "{count, plural, =0{Finish count} =1{Finish (1 product)} other{Finish ({count} products)}}",
+  "@stockCountFinish": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockCountNothing": "Count at least one product.",
+  "stockCountSummary": "{counted} counted, {differing} differ",
+  "@stockCountSummary": {
+    "placeholders": {
+      "counted": {
+        "type": "int"
+      },
+      "differing": {
+        "type": "int"
+      }
+    }
+  },
+  "stockCountLine": "Counted {counted} · expected {expected}",
+  "@stockCountLine": {
+    "placeholders": {
+      "counted": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "stockCountSame": "Same",
+  "stockCountMore": "+{quantity} more",
+  "@stockCountMore": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "stockCountLess": "−{quantity} less",
+  "@stockCountLess": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "stockCountBack": "Back",
+  "stockCountRecord": "Record count",
+  "stockCountSaved": "Count recorded.",
+  "stockCountStale": "This phone last synced {minutes} min ago. Other phones’ sales may be missing. Sync first?",
+  "@stockCountStale": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "stockCountNeverSynced": "This phone hasn’t synced stock yet. Other phones’ sales may be missing. Sync first?",
+  "stockCountAnyway": "Count anyway",
+  "homeStockNegative": "{count, plural, =1{1 product below zero} other{{count} products below zero}}",
+  "@homeStockNegative": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeStockLow": "{count, plural, =1{1 product low} other{{count} products low}}",
+  "@homeStockLow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productLowStockLabel": "Low stock at ({unit}, optional)",
+  "@productLowStockLabel": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "productLowStockHint": "Flagged as low at or below this, at every location.",
+  "productLowStockInvalid": "Enter a number, with up to 3 decimals.",
+  "syncStockOpening": "Opening stock of {name}",
+  "@syncStockOpening": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncStockAdjust": "Stock adjustment of {name}",
+  "@syncStockAdjust": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncStockCount": "{count, plural, =1{Stock count of 1 product} other{Stock count of {count} products}}",
+  "@syncStockCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

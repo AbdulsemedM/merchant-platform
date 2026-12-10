@@ -93,6 +93,7 @@ class Product {
     this.archived = false,
     required this.version,
     required this.units,
+    this.lowStockMilli,
   });
 
   final String id;
@@ -107,6 +108,9 @@ class Product {
 
   /// The base unit first, then the others in their order.
   final List<ProductUnit> units;
+
+  /// Low stock at or below this, in thousandths of the base unit (slice 4 §3.4).
+  final int? lowStockMilli;
 
   ProductUnit get baseUnit => units.firstWhere((u) => u.isBase);
   List<ProductUnit> get activeUnits => [for (final u in units) if (!u.archived) u];
@@ -240,13 +244,13 @@ class CatalogStore {
         (t) => OrderingTerm.asc(t.nameNorm),
       ]);
     if (limit != null) select.limit(limit);
-    return select.watch().asyncMap(_withUnits);
+    return select.watch().asyncMap(withUnits);
   }
 
   Future<Product?> product(String id) async {
     final row = await (_db.select(_db.cachedProducts)..where((p) => p.id.equals(id))).getSingleOrNull();
     if (row == null) return null;
-    return (await _withUnits([row])).single;
+    return (await withUnits([row])).single;
   }
 
   /// Active products of [businessId] named like [name] (§4.6), other than [exceptId].
@@ -256,7 +260,7 @@ class CatalogStore {
             (p) => p.businessId.equals(businessId) & p.archived.equals(false) & p.nameNorm.equals(normalizeName(name)),
           ))
         .get();
-    return _withUnits([for (final r in rows) if (r.id != exceptId) r]);
+    return withUnits([for (final r in rows) if (r.id != exceptId) r]);
   }
 
   /// Whether an active product of [businessId] other than [exceptId] has [code].
@@ -323,7 +327,7 @@ class CatalogStore {
         },
       );
 
-  Future<List<Product>> _withUnits(List<ProductRow> rows) async {
+  Future<List<Product>> withUnits(List<ProductRow> rows) async {
     if (rows.isEmpty) return const [];
     final units = await (_db.select(_db.cachedProductUnits)..where((u) => u.productId.isIn([for (final r in rows) r.id]))).get();
     final byProduct = <String, List<ProductUnit>>{};
@@ -351,6 +355,7 @@ class CatalogStore {
           archived: r.archived,
           version: r.version,
           units: sortUnits(byProduct[r.id] ?? const []),
+          lowStockMilli: r.lowStockMilli,
         ),
     ];
   }

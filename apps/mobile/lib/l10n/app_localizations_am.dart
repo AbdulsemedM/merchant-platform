@@ -1040,4 +1040,280 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get errorPasswordTokenInvalid =>
       'ይህ ደረጃ ጊዜው አልፏል። እንደገና ይጀምሩ፤ አዲስ ኮድ ይጠይቁ።';
+
+  @override
+  String get stockTitle => 'ዕቃ';
+
+  @override
+  String get stockNoLocation => 'በየትኛውም ቦታ ያለውን ዕቃ ማየት አይችሉም። ባለቤቱን ይጠይቁ።';
+
+  @override
+  String get stockLocationLabel => 'ቦታ';
+
+  @override
+  String get stockFilterAll => 'ሁሉም';
+
+  @override
+  String get stockBelowZero => 'ከዜሮ በታች';
+
+  @override
+  String get stockLow => 'ዝቅተኛ';
+
+  @override
+  String get stockNeverSynced => 'ገና አልተመሳሰለም';
+
+  @override
+  String stockUpdatedAt(String when) {
+    return 'የዘመነው $when';
+  }
+
+  @override
+  String get stockJustNow => 'አሁን';
+
+  @override
+  String stockMinutesAgo(int count) {
+    return 'ከ$count ደቂቃ በፊት';
+  }
+
+  @override
+  String stockHoursAgo(int count) {
+    return 'ከ$count ሰዓት በፊት';
+  }
+
+  @override
+  String stockDaysAgo(int count) {
+    return 'ከ$count ቀን በፊት';
+  }
+
+  @override
+  String get stockOpeningAction => 'መነሻ ዕቃ';
+
+  @override
+  String get stockOpeningTitle => 'መነሻ ዕቃ';
+
+  @override
+  String get stockOpeningHint => 'እዚህ ገና ዕቃ የሌላቸው ምርቶች። አሁን ያለዎትን ያስገቡ።';
+
+  @override
+  String get stockOpeningNone => 'ሁሉም ምርቶች እዚህ ዕቃ አላቸው። ለመቀየር ማስተካከያን ይጠቀሙ።';
+
+  @override
+  String get stockOpeningNothing => 'ቢያንስ ለአንድ ምርት መጠን ያስገቡ።';
+
+  @override
+  String stockOpeningSaved(int count) {
+    return 'ለ$count ምርቶች መነሻ ዕቃ ተቀምጧል';
+  }
+
+  @override
+  String get stockOpeningExists => 'ይህ ምርት እዚህ መነሻ ዕቃ አለው። ማስተካከያን ይጠቀሙ።';
+
+  @override
+  String get stockProductArchived => 'ይህ ምርት ተቀምጧል፤ መነሻ ዕቃ ሊኖረው አይችልም።';
+
+  @override
+  String get stockAdjustAction => 'አስተካክል';
+
+  @override
+  String get stockAdjustTitle => 'ዕቃ አስተካክል';
+
+  @override
+  String get stockOnHand => 'ያለ ዕቃ';
+
+  @override
+  String stockOnHandNow(String quantity) {
+    return 'አሁን ያለ: $quantity';
+  }
+
+  @override
+  String stockLowLevel(String quantity) {
+    return 'ዝቅተኛ ደረጃ: $quantity';
+  }
+
+  @override
+  String get stockIn => 'ገቢ';
+
+  @override
+  String get stockOut => 'ወጪ';
+
+  @override
+  String get stockQuantityLabel => 'መጠን';
+
+  @override
+  String get stockCountedLabel => 'የተቆጠረ';
+
+  @override
+  String get stockQuantityRequired => 'መጠን ያስገቡ።';
+
+  @override
+  String get stockQuantityInvalid => 'ቁጥር ያስገቡ፤ እስከ 3 የአስርዮሽ ቦታ።';
+
+  @override
+  String get stockQuantityPrecision =>
+      'ለዚህ መለኪያ በጣም ትንሽ ነው፤ ትልቅ መጠን ወይም መሠረታዊ መለኪያ ይጠቀሙ።';
+
+  @override
+  String get stockReasonLabel => 'ምክንያት';
+
+  @override
+  String get stockReasonRequired => 'ምክንያት ይምረጡ።';
+
+  @override
+  String get stockNoteLabel => 'ማስታወሻ (አማራጭ)';
+
+  @override
+  String get stockNoteRequired => 'ለ«ሌላ» ማስታወሻ ይጨምሩ።';
+
+  @override
+  String stockCostLabel(String unit) {
+    return 'ዋጋ በ$unit (አማራጭ)';
+  }
+
+  @override
+  String get stockCostShort => 'ዋጋ';
+
+  @override
+  String get stockCostInvalid => 'መጠን በብር ያስገቡ።';
+
+  @override
+  String get reasonDamaged => 'የተበላሸ';
+
+  @override
+  String get reasonExpired => 'ጊዜው ያለፈበት';
+
+  @override
+  String get reasonLost => 'የጠፋ ወይም የተሰረቀ';
+
+  @override
+  String get reasonOwnUse => 'ለራስ ጥቅም';
+
+  @override
+  String get reasonCorrection => 'እርማት';
+
+  @override
+  String get reasonFound => 'የተገኘ';
+
+  @override
+  String get reasonOther => 'ሌላ';
+
+  @override
+  String get stockKindOpening => 'መነሻ ዕቃ';
+
+  @override
+  String get stockKindAdjustment => 'ማስተካከያ';
+
+  @override
+  String get stockKindCount => 'ቆጠራ';
+
+  @override
+  String get stockHistoryTitle => 'ታሪክ';
+
+  @override
+  String get stockHistoryMore => 'የቆዩትን አሳይ';
+
+  @override
+  String get stockHistoryEmpty => 'እስካሁን እንቅስቃሴ የለም።';
+
+  @override
+  String get stockHistoryOffline => 'ሙሉ ታሪኩን ለማየት ከኢንተርኔት ጋር ይገናኙ።';
+
+  @override
+  String get stockWaiting => 'ለመላክ በመጠባበቅ ላይ';
+
+  @override
+  String get stockCountAction => 'ቁጠር';
+
+  @override
+  String get stockCountTitle => 'የዕቃ ቆጠራ';
+
+  @override
+  String get stockCountHint => 'የቆጠሩትን ያስገቡ። የሚጠበቀው መጠን ሲጨርሱ ይታያል።';
+
+  @override
+  String stockCountFinish(int count) {
+    return 'ጨርስ ($count)';
+  }
+
+  @override
+  String get stockCountNothing => 'ቢያንስ አንድ ምርት ይቁጠሩ።';
+
+  @override
+  String stockCountSummary(int counted, int differing) {
+    return '$counted ተቆጥረዋል፣ $differing ይለያሉ';
+  }
+
+  @override
+  String stockCountLine(String counted, String expected) {
+    return 'የተቆጠረ $counted · የሚጠበቀው $expected';
+  }
+
+  @override
+  String get stockCountSame => 'እኩል';
+
+  @override
+  String stockCountMore(String quantity) {
+    return '+$quantity ብልጫ';
+  }
+
+  @override
+  String stockCountLess(String quantity) {
+    return '−$quantity ጉድለት';
+  }
+
+  @override
+  String get stockCountBack => 'ተመለስ';
+
+  @override
+  String get stockCountRecord => 'ቆጠራውን መዝግብ';
+
+  @override
+  String get stockCountSaved => 'ቆጠራው ተመዝግቧል።';
+
+  @override
+  String stockCountStale(int minutes) {
+    return 'ይህ ስልክ ለመጨረሻ ጊዜ የተመሳሰለው ከ$minutes ደቂቃ በፊት ነው። የሌሎች ስልኮች ሽያጭ ላይካተት ይችላል። መጀመሪያ ይመሳሰል?';
+  }
+
+  @override
+  String get stockCountNeverSynced =>
+      'ይህ ስልክ ገና ዕቃ አላመሳሰለም። የሌሎች ስልኮች ሽያጭ ላይካተት ይችላል። መጀመሪያ ይመሳሰል?';
+
+  @override
+  String get stockCountAnyway => 'ቢሆንም ቁጠር';
+
+  @override
+  String homeStockNegative(int count) {
+    return '$count ምርቶች ከዜሮ በታች';
+  }
+
+  @override
+  String homeStockLow(int count) {
+    return '$count ምርቶች ዝቅተኛ';
+  }
+
+  @override
+  String productLowStockLabel(String unit) {
+    return 'ዝቅተኛ ዕቃ ደረጃ ($unit፣ አማራጭ)';
+  }
+
+  @override
+  String get productLowStockHint => 'በዚህ ወይም ከዚህ በታች ሲሆን በሁሉም ቦታ ዝቅተኛ ይባላል።';
+
+  @override
+  String get productLowStockInvalid => 'ቁጥር ያስገቡ፤ እስከ 3 የአስርዮሽ ቦታ።';
+
+  @override
+  String syncStockOpening(String name) {
+    return 'የ$name መነሻ ዕቃ';
+  }
+
+  @override
+  String syncStockAdjust(String name) {
+    return 'የ$name ዕቃ ማስተካከያ';
+  }
+
+  @override
+  String syncStockCount(int count) {
+    return 'የ$count ምርቶች ቆጠራ';
+  }
 }

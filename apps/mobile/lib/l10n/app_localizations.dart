@@ -1947,6 +1947,474 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This step has expired. Start again: request a new code.'**
   String get errorPasswordTokenInvalid;
+
+  /// No description provided for @stockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get stockTitle;
+
+  /// No description provided for @stockNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'You can’t see stock at any location. Ask the owner.'**
+  String get stockNoLocation;
+
+  /// No description provided for @stockLocationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get stockLocationLabel;
+
+  /// No description provided for @stockFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get stockFilterAll;
+
+  /// No description provided for @stockBelowZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Below zero'**
+  String get stockBelowZero;
+
+  /// No description provided for @stockLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get stockLow;
+
+  /// No description provided for @stockNeverSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get stockNeverSynced;
+
+  /// No description provided for @stockUpdatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {when}'**
+  String stockUpdatedAt(String when);
+
+  /// No description provided for @stockJustNow.
+  ///
+  /// In en, this message translates to:
+  /// **'just now'**
+  String get stockJustNow;
+
+  /// No description provided for @stockMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 min ago} other{{count} min ago}}'**
+  String stockMinutesAgo(int count);
+
+  /// No description provided for @stockHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 h ago} other{{count} h ago}}'**
+  String stockHoursAgo(int count);
+
+  /// No description provided for @stockDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
+  String stockDaysAgo(int count);
+
+  /// No description provided for @stockOpeningAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock'**
+  String get stockOpeningAction;
+
+  /// No description provided for @stockOpeningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock'**
+  String get stockOpeningTitle;
+
+  /// No description provided for @stockOpeningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Products with no stock here yet. Type what you have now.'**
+  String get stockOpeningHint;
+
+  /// No description provided for @stockOpeningNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Every product already has stock here. Use Adjust to change it.'**
+  String get stockOpeningNone;
+
+  /// No description provided for @stockOpeningNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a quantity for at least one product.'**
+  String get stockOpeningNothing;
+
+  /// No description provided for @stockOpeningSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Opening stock saved for 1 product} other{Opening stock saved for {count} products}}'**
+  String stockOpeningSaved(int count);
+
+  /// No description provided for @stockOpeningExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This product already has opening stock here. Use Adjust.'**
+  String get stockOpeningExists;
+
+  /// No description provided for @stockProductArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'This product is archived: it can’t get opening stock.'**
+  String get stockProductArchived;
+
+  /// No description provided for @stockAdjustAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust'**
+  String get stockAdjustAction;
+
+  /// No description provided for @stockAdjustTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust stock'**
+  String get stockAdjustTitle;
+
+  /// No description provided for @stockOnHand.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get stockOnHand;
+
+  /// No description provided for @stockOnHandNow.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock now: {quantity}'**
+  String stockOnHandNow(String quantity);
+
+  /// No description provided for @stockLowLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Low at {quantity}'**
+  String stockLowLevel(String quantity);
+
+  /// No description provided for @stockIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get stockIn;
+
+  /// No description provided for @stockOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get stockOut;
+
+  /// No description provided for @stockQuantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get stockQuantityLabel;
+
+  /// No description provided for @stockCountedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted'**
+  String get stockCountedLabel;
+
+  /// No description provided for @stockQuantityRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a quantity.'**
+  String get stockQuantityRequired;
+
+  /// No description provided for @stockQuantityInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number, with up to 3 decimals.'**
+  String get stockQuantityInvalid;
+
+  /// No description provided for @stockQuantityPrecision.
+  ///
+  /// In en, this message translates to:
+  /// **'Too small for this unit: use a larger quantity or the base unit.'**
+  String get stockQuantityPrecision;
+
+  /// No description provided for @stockReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get stockReasonLabel;
+
+  /// No description provided for @stockReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a reason.'**
+  String get stockReasonRequired;
+
+  /// No description provided for @stockNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note (optional)'**
+  String get stockNoteLabel;
+
+  /// No description provided for @stockNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a note for Other.'**
+  String get stockNoteRequired;
+
+  /// No description provided for @stockCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per {unit} (optional)'**
+  String stockCostLabel(String unit);
+
+  /// No description provided for @stockCostShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get stockCostShort;
+
+  /// No description provided for @stockCostInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount in Birr.'**
+  String get stockCostInvalid;
+
+  /// No description provided for @reasonDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged'**
+  String get reasonDamaged;
+
+  /// No description provided for @reasonExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get reasonExpired;
+
+  /// No description provided for @reasonLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost or stolen'**
+  String get reasonLost;
+
+  /// No description provided for @reasonOwnUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Own use'**
+  String get reasonOwnUse;
+
+  /// No description provided for @reasonCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Correction'**
+  String get reasonCorrection;
+
+  /// No description provided for @reasonFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Found'**
+  String get reasonFound;
+
+  /// No description provided for @reasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get reasonOther;
+
+  /// No description provided for @stockKindOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock'**
+  String get stockKindOpening;
+
+  /// No description provided for @stockKindAdjustment.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment'**
+  String get stockKindAdjustment;
+
+  /// No description provided for @stockKindCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get stockKindCount;
+
+  /// No description provided for @stockHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get stockHistoryTitle;
+
+  /// No description provided for @stockHistoryMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show older'**
+  String get stockHistoryMore;
+
+  /// No description provided for @stockHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No movements yet.'**
+  String get stockHistoryEmpty;
+
+  /// No description provided for @stockHistoryOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to see the full history.'**
+  String get stockHistoryOffline;
+
+  /// No description provided for @stockWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send'**
+  String get stockWaiting;
+
+  /// No description provided for @stockCountAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get stockCountAction;
+
+  /// No description provided for @stockCountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock count'**
+  String get stockCountTitle;
+
+  /// No description provided for @stockCountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type what you count. The expected quantity shows when you finish.'**
+  String get stockCountHint;
+
+  /// No description provided for @stockCountFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Finish count} =1{Finish (1 product)} other{Finish ({count} products)}}'**
+  String stockCountFinish(int count);
+
+  /// No description provided for @stockCountNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Count at least one product.'**
+  String get stockCountNothing;
+
+  /// No description provided for @stockCountSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{counted} counted, {differing} differ'**
+  String stockCountSummary(int counted, int differing);
+
+  /// No description provided for @stockCountLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted {counted} · expected {expected}'**
+  String stockCountLine(String counted, String expected);
+
+  /// No description provided for @stockCountSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same'**
+  String get stockCountSame;
+
+  /// No description provided for @stockCountMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+{quantity} more'**
+  String stockCountMore(String quantity);
+
+  /// No description provided for @stockCountLess.
+  ///
+  /// In en, this message translates to:
+  /// **'−{quantity} less'**
+  String stockCountLess(String quantity);
+
+  /// No description provided for @stockCountBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get stockCountBack;
+
+  /// No description provided for @stockCountRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record count'**
+  String get stockCountRecord;
+
+  /// No description provided for @stockCountSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Count recorded.'**
+  String get stockCountSaved;
+
+  /// No description provided for @stockCountStale.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone last synced {minutes} min ago. Other phones’ sales may be missing. Sync first?'**
+  String stockCountStale(int minutes);
+
+  /// No description provided for @stockCountNeverSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone hasn’t synced stock yet. Other phones’ sales may be missing. Sync first?'**
+  String get stockCountNeverSynced;
+
+  /// No description provided for @stockCountAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Count anyway'**
+  String get stockCountAnyway;
+
+  /// No description provided for @homeStockNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 product below zero} other{{count} products below zero}}'**
+  String homeStockNegative(int count);
+
+  /// No description provided for @homeStockLow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 product low} other{{count} products low}}'**
+  String homeStockLow(int count);
+
+  /// No description provided for @productLowStockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock at ({unit}, optional)'**
+  String productLowStockLabel(String unit);
+
+  /// No description provided for @productLowStockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Flagged as low at or below this, at every location.'**
+  String get productLowStockHint;
+
+  /// No description provided for @productLowStockInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number, with up to 3 decimals.'**
+  String get productLowStockInvalid;
+
+  /// No description provided for @syncStockOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock of {name}'**
+  String syncStockOpening(String name);
+
+  /// No description provided for @syncStockAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock adjustment of {name}'**
+  String syncStockAdjust(String name);
+
+  /// No description provided for @syncStockCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Stock count of 1 product} other{Stock count of {count} products}}'**
+  String syncStockCount(int count);
 }
 
 class _AppLocalizationsDelegate

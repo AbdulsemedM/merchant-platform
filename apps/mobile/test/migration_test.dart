@@ -5,8 +5,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stock_mobile/core/catalog/catalog.dart';
 import 'package:stock_mobile/core/db/app_database.dart';
+import 'package:stock_mobile/core/stock/stock.dart';
 
-/// A phone on schema 3 (slice 2) updates to 4 (slice 3) and keeps its data.
+/// Phones on older schemas update to today's and keep their data.
 void main() {
   test('schema 3 → 4 adds the catalog and the price and tax settings, and keeps the business', () async {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -17,7 +18,15 @@ void main() {
     // A schema 3 database: today's, less what version 4 added.
     final v3 = AppDatabase(NativeDatabase(file));
     await v3.into(v3.cachedBusinesses).insert(CachedBusinessesCompanion.insert(id: 'b1', name: 'Almaz Trading', phone: const Value(null)));
-    for (final table in ['cached_prices', 'cached_product_units', 'cached_products', 'cached_categories', 'cached_price_levels']) {
+    for (final table in [
+      'stock_movements',
+      'cached_stock_balances',
+      'cached_prices',
+      'cached_product_units',
+      'cached_products',
+      'cached_categories',
+      'cached_price_levels',
+    ]) {
       await v3.customStatement('DROP TABLE $table');
     }
     for (final column in ['prices_per_location', 'tax_name', 'tax_rate_bp', 'tax_included']) {
@@ -47,5 +56,33 @@ void main() {
 
     await store.saveSettings('b1', const CatalogSettings(pricesPerLocation: true, tax: Tax(name: 'VAT', rateBp: 1500, included: true)));
     expect((await store.watchSettings('b1').first).tax?.rateBp, 1500);
+  });
+
+  test('schema 4 → 5 adds stock and the low-stock level, and keeps the catalog', () async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    final dir = await Directory.systemTemp.createTemp('stock-migration');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/stock.sqlite');
+
+    // A schema 4 database: today's, less what version 5 added.
+    final v4 = AppDatabase(NativeDatabase(file));
+    await v4.into(v4.cachedBusinesses).insert(CachedBusinessesCompanion.insert(id: 'b1', name: 'Almaz Trading', phone: const Value(null)));
+    await v4.customStatement('DROP TABLE stock_movements');
+    await v4.customStatement('DROP TABLE cached_stock_balances');
+    await v4.customStatement('ALTER TABLE cached_products DROP COLUMN low_stock_milli');
+    await v4.customStatement(
+      "INSERT INTO cached_products (id, business_id, name, name_norm, version) VALUES ('p1', 'b1', 'ዘይት', 'ዘይት', 1)",
+    );
+    await v4.customStatement('PRAGMA user_version = 4');
+    await v4.close();
+
+    final v5 = AppDatabase(NativeDatabase(file));
+    addTearDown(v5.close);
+    final product = await v5.select(v5.cachedProducts).getSingle();
+    expect(product.name, 'ዘይት');
+    expect(product.lowStockMilli, isNull);
+    final lines = await StockStore(v5, CatalogStore(v5)).watchLines('b1', 'shop').first;
+    expect(lines.single.quantityMilli, 0);
+    expect(lines.single.hasStock, isFalse);
   });
 }
