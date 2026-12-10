@@ -14,6 +14,12 @@ String errorText(Object error, AppLocalizations l10n) {
     'invalid_phone' => l10n.errorInvalidPhone,
     'phone_taken' => l10n.errorPhoneTaken,
     'phone_required' => l10n.errorPhoneRequired,
+    'location_code_taken' => l10n.locationCodeTaken((error.details['suggestion'] as String?) ?? ''),
+    'version_conflict' => l10n.errorVersionConflict,
+    'permission_denied' => l10n.errorPermissionDenied,
+    'last_owner' => l10n.errorLastOwner,
+    'member_exists' => l10n.errorMemberExists,
+    'not_accepted' => l10n.errorNotAccepted,
     _ => l10n.errorGeneric,
   };
 }

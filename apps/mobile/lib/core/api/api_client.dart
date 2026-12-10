@@ -112,9 +112,122 @@ class ApiClient {
   /// The caller's roles, permissions per location and device code in a business.
   Future<BusinessAccess> access(String businessId) async => BusinessAccess.fromJson(await _get('/businesses/$businessId/access'));
 
+  // ---- Locations ----
+
+  Future<List<Location>> locations(String businessId) async =>
+      [for (final l in await _getList('/businesses/$businessId/locations')) Location.fromJson(l)];
+
+  /// [code] is suggested by the server from the name when omitted.
+  Future<Location> createLocation(
+    String businessId, {
+    required String id,
+    required LocationKind kind,
+    required String name,
+    String? code,
+    bool? canSell,
+  }) async => Location.fromJson(
+    await _post('/businesses/$businessId/locations', {
+      'id': id,
+      'kind': kind.name,
+      'name': name,
+      if (code != null && code.isNotEmpty) 'code': code,
+      'canSell': ?canSell,
+    }),
+  );
+
+  /// Only the given fields change; refused with `version_conflict` if someone changed it since [version].
+  Future<Location> updateLocation(
+    String businessId,
+    String locationId, {
+    required int version,
+    String? name,
+    String? code,
+    bool? canSell,
+    bool? active,
+  }) async => Location.fromJson(
+    await _send('PATCH', '/businesses/$businessId/locations/$locationId', {
+      'version': version,
+      'name': ?name,
+      'code': ?code,
+      'canSell': ?canSell,
+      'active': ?active,
+    }),
+  );
+
+  // ---- Members ----
+
+  Future<List<Member>> members(String businessId) async =>
+      [for (final m in await _getList('/businesses/$businessId/members')) Member.fromJson(m)];
+
+  Future<Member> inviteMember(
+    String businessId, {
+    required String id,
+    required String email,
+    required String name,
+    Role? businessWideRole,
+    Map<String, Role> locations = const {},
+    Map<String, bool> overrides = const {},
+  }) async => Member.fromJson(
+    await _post('/businesses/$businessId/members', {
+      'id': id,
+      'email': email,
+      'name': name,
+      'businessWideRole': ?businessWideRole?.name,
+      'locations': _assignments(locations),
+      'overrides': _overrides(overrides),
+    }),
+  );
+
+  /// Sends the full access picture: role, assignments and personal changes are replaced.
+  Future<Member> updateMember(
+    String businessId,
+    String memberId, {
+    required int version,
+    String? name,
+    /// Pass `() => null` to remove the business-wide role.
+    Role? Function()? businessWideRole,
+    Map<String, Role>? locations,
+    Map<String, bool>? overrides,
+    MemberStatus? status,
+  }) async => Member.fromJson(
+    await _send('PATCH', '/businesses/$businessId/members/$memberId', {
+      'version': version,
+      'name': ?name,
+      if (businessWideRole != null) 'businessWideRole': businessWideRole()?.name,
+      if (locations != null) 'locations': _assignments(locations),
+      if (overrides != null) 'overrides': _overrides(overrides),
+      'status': ?status?.name,
+    }),
+  );
+
+  static List<Map<String, String>> _assignments(Map<String, Role> locations) => [
+    for (final e in locations.entries) {'locationId': e.key, 'role': e.value.name},
+  ];
+
+  static List<Map<String, Object>> _overrides(Map<String, bool> overrides) => [
+    for (final e in overrides.entries) {'permission': e.key, 'granted': e.value},
+  ];
+
+  // ---- Devices ----
+
+  Future<List<Device>> devices(String businessId) async =>
+      [for (final d in await _getList('/businesses/$businessId/devices')) Device.fromJson(d)];
+
+  Future<void> revokeDevice(String businessId, String deviceId) =>
+      _post('/businesses/$businessId/devices/$deviceId/revoke', null);
+
   // ---- Plumbing ----
 
   Future<Map<String, dynamic>> _get(String path) => _send('GET', path, null);
+
+  Future<List<Map<String, dynamic>>> _getList(String path) async {
+    try {
+      final response = await _dio.get<List<Object?>>(path);
+      return (response.data ?? const []).cast<Map<String, dynamic>>();
+    } on DioException catch (e) {
+      throw mapDioError(e);
+    }
+  }
   Future<Map<String, dynamic>> _post(String path, Object? body) => _send('POST', path, body);
 
   Future<Map<String, dynamic>> _send(String method, String path, Object? body) async {

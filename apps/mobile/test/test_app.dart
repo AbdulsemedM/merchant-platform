@@ -76,23 +76,139 @@ class FakeApi extends ApiClient {
     return BusinessSummary(id: invitation.businessId, name: invitation.businessName);
   }
 
+  /// What [access] answers; an owner at location `l1` by default.
+  BusinessAccess accessResult = ownerAccess;
+
   @override
   Future<BusinessAccess> access(String businessId) async {
     calls.add('access $businessId');
     if (accessError case final e?) throw e;
-    return const BusinessAccess(
-      membershipId: 'm1',
-      businessWideRole: 'owner',
-      permissionsByLocation: {},
-      deviceCode: 'D01',
-    );
+    return accessResult;
   }
+
+  // ---- Administration ----
+
+  List<Location> locationList = [mainShop];
+  List<Member> memberList = [];
+  List<Device> deviceList = [];
+
+  /// Thrown by the next admin write when set, then cleared.
+  Exception? writeError;
+  final List<Map<String, Object?>> writes = [];
+
+  Future<void> _write(Map<String, Object?> write) async {
+    writes.add(write);
+    if (writeError case final e?) {
+      writeError = null;
+      throw e;
+    }
+  }
+
+  @override
+  Future<List<Location>> locations(String businessId) async => locationList;
+
+  @override
+  Future<Location> createLocation(
+    String businessId, {
+    required String id,
+    required LocationKind kind,
+    required String name,
+    String? code,
+    bool? canSell,
+  }) async {
+    await _write({'op': 'createLocation', 'id': id, 'kind': kind, 'name': name, 'code': code, 'canSell': canSell});
+    final location = Location(id: id, kind: kind, name: name, code: code ?? 'XX', canSell: canSell ?? true, active: true, version: 1);
+    locationList = [...locationList, location];
+    return location;
+  }
+
+  @override
+  Future<Location> updateLocation(
+    String businessId,
+    String locationId, {
+    required int version,
+    String? name,
+    String? code,
+    bool? canSell,
+    bool? active,
+  }) async {
+    await _write({'op': 'updateLocation', 'id': locationId, 'version': version, 'name': name, 'code': code, 'canSell': canSell, 'active': active});
+    return locationList.firstWhere((l) => l.id == locationId);
+  }
+
+  @override
+  Future<List<Member>> members(String businessId) async => memberList;
+
+  @override
+  Future<Member> inviteMember(
+    String businessId, {
+    required String id,
+    required String email,
+    required String name,
+    Role? businessWideRole,
+    Map<String, Role> locations = const {},
+    Map<String, bool> overrides = const {},
+  }) async {
+    await _write({
+      'op': 'invite',
+      'email': email,
+      'name': name,
+      'role': businessWideRole,
+      'locations': locations,
+      'overrides': overrides,
+    });
+    final member = Member(id: id, email: email, name: name, status: MemberStatus.invited, version: 1);
+    memberList = [...memberList, member];
+    return member;
+  }
+
+  @override
+  Future<Member> updateMember(
+    String businessId,
+    String memberId, {
+    required int version,
+    String? name,
+    Role? Function()? businessWideRole,
+    Map<String, Role>? locations,
+    Map<String, bool>? overrides,
+    MemberStatus? status,
+  }) async {
+    await _write({
+      'op': 'updateMember',
+      'id': memberId,
+      'version': version,
+      'name': name,
+      if (businessWideRole != null) 'role': businessWideRole(),
+      'locations': locations,
+      'overrides': overrides,
+      'status': status,
+    });
+    return memberList.firstWhere((m) => m.id == memberId);
+  }
+
+  @override
+  Future<List<Device>> devices(String businessId) async => deviceList;
+
+  @override
+  Future<void> revokeDevice(String businessId, String deviceId) => _write({'op': 'revoke', 'id': deviceId});
 
   @override
   Future<void> logout() async => calls.add('logout');
 }
 
-const signedInUser = UserProfile(id: 'u1', email: 'almaz@example.com', name: 'Almaz', phone: '+251911000000', language: 'am');
+const mainShop = Location(id: 'l1', kind: LocationKind.shop, name: 'Merkato shop', code: 'ME', canSell: true, active: true, version: 1);
+
+/// An owner holds every permission at each location.
+const ownerAccess = BusinessAccess(
+  membershipId: 'm1',
+  businessWideRole: 'owner',
+  permissionsByLocation: {
+    'l1': {...overridablePermissions, 'business.owner'},
+  },
+  deviceCode: 'D01',
+);
+
+const signedInUser =UserProfile(id: 'u1', email: 'almaz@example.com', name: 'Almaz', phone: '+251911000000', language: 'am');
 const shop = BusinessSummary(id: 'b1', name: 'Almaz Trading');
 
 /// Prefs for someone (user u1) already set up with [shop].
@@ -152,6 +268,10 @@ Future<void> enter(WidgetTester tester, String key, String text) async {
 }
 
 Future<void> tap(WidgetTester tester, String key) async {
+  // Lists build only what's on screen: scroll the page down until it exists.
+  if (find.byKey(ValueKey(key)).evaluate().isEmpty) {
+    await tester.scrollUntilVisible(find.byKey(ValueKey(key)), 200, scrollable: find.byType(Scrollable).hitTestable().first);
+  }
   await tester.ensureVisible(find.byKey(ValueKey(key)));
   await tester.tap(find.byKey(ValueKey(key)));
   await tester.pumpAndSettle();

@@ -151,3 +151,157 @@ class BusinessAccess {
     'deviceCode': deviceCode,
   };
 }
+
+// ---- Administration (slice 1 spec §3.5) ----
+
+enum LocationKind { shop, warehouse }
+
+@immutable
+class Location {
+  const Location({
+    required this.id,
+    required this.kind,
+    required this.name,
+    required this.code,
+    required this.canSell,
+    required this.active,
+    required this.version,
+  });
+
+  final String id;
+  final LocationKind kind;
+  final String name;
+
+  /// 2–4 letters or digits; appears in transaction numbers.
+  final String code;
+  final bool canSell;
+  final bool active;
+  final int version;
+
+  factory Location.fromJson(Map<String, dynamic> json) => Location(
+    id: json['id'] as String,
+    kind: LocationKind.values.byName(json['kind'] as String),
+    name: json['name'] as String,
+    code: json['code'] as String,
+    canSell: json['canSell'] as bool,
+    active: json['active'] as bool,
+    version: json['version'] as int,
+  );
+}
+
+/// The four role templates (D-031). Owner is always business-wide.
+enum Role { owner, manager, cashier, storekeeper }
+
+/// Permissions a personal change can add or remove (everything but `business.owner`).
+const overridablePermissions = [
+  'sales.create',
+  'sales.discount',
+  'prices.change',
+  'costs.view',
+  'payments.customer_collect',
+  'payments.supplier_pay',
+  'expenses.record',
+  'stock.view',
+  'stock.receive',
+  'stock.adjust',
+  'stock.count',
+  'transfers.approve',
+  'reports.location',
+  'reports.consolidated',
+  'employees.manage',
+  'locations.manage',
+  'devices.manage',
+  'data.export',
+];
+
+enum MemberStatus { invited, active, deactivated }
+
+@immutable
+class Member {
+  const Member({
+    required this.id,
+    this.userId,
+    required this.email,
+    this.name,
+    required this.status,
+    this.businessWideRole,
+    this.locations = const {},
+    this.overrides = const {},
+    required this.version,
+  });
+
+  final String id;
+
+  /// Null until the person accepts the invitation.
+  final String? userId;
+  final String email;
+  final String? name;
+  final MemberStatus status;
+  final Role? businessWideRole;
+
+  /// Role per location id.
+  final Map<String, Role> locations;
+
+  /// Personal changes: permission → granted (true) or removed (false).
+  final Map<String, bool> overrides;
+  final int version;
+
+  factory Member.fromJson(Map<String, dynamic> json) => Member(
+    id: json['id'] as String,
+    userId: json['userId'] as String?,
+    email: json['email'] as String,
+    name: json['name'] as String?,
+    status: MemberStatus.values.byName(json['status'] as String),
+    businessWideRole: switch (json['businessWideRole']) {
+      final String r => Role.values.byName(r),
+      _ => null,
+    },
+    locations: {
+      for (final a in (json['locations'] as List).cast<Map<String, dynamic>>())
+        a['locationId'] as String: Role.values.byName(a['role'] as String),
+    },
+    overrides: {
+      for (final o in (json['overrides'] as List).cast<Map<String, dynamic>>()) o['permission'] as String: o['granted'] as bool,
+    },
+    version: json['version'] as int,
+  );
+}
+
+@immutable
+class Device {
+  const Device({
+    required this.deviceId,
+    required this.code,
+    this.model,
+    required this.lastSeenAt,
+    this.revokedAt,
+    this.userNames = const [],
+  });
+
+  final String deviceId;
+
+  /// e.g. `D03`.
+  final String code;
+  final String? model;
+  final DateTime lastSeenAt;
+  final DateTime? revokedAt;
+
+  /// Members who have signed in on it.
+  final List<String> userNames;
+
+  bool get revoked => revokedAt != null;
+
+  factory Device.fromJson(Map<String, dynamic> json) => Device(
+    deviceId: json['deviceId'] as String,
+    code: json['code'] as String,
+    model: json['model'] as String?,
+    lastSeenAt: DateTime.parse(json['lastSeenAt'] as String),
+    revokedAt: switch (json['revokedAt']) {
+      final String at => DateTime.parse(at),
+      _ => null,
+    },
+    userNames: [
+      for (final u in (json['users'] as List).cast<Map<String, dynamic>>()) (u['name'] as String?) ?? '',
+    ].where((n) => n.isNotEmpty).toList(),
+  );
+}

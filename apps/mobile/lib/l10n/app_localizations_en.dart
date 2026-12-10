@@ -259,4 +259,289 @@ class AppLocalizationsEn extends AppLocalizations {
   String noticeDeviceRevoked(String business) {
     return 'This phone was removed from $business.';
   }
+
+  @override
+  String get errorVersionConflict =>
+      'Someone else changed this. Go back and try again.';
+
+  @override
+  String get errorPermissionDenied => 'You don\'t have permission to do this.';
+
+  @override
+  String get errorLastOwner => 'A business needs at least one owner.';
+
+  @override
+  String get errorMemberExists =>
+      'This email is already a member or has been invited.';
+
+  @override
+  String get errorNotAccepted =>
+      'This person hasn\'t accepted the invitation yet.';
+
+  @override
+  String get errorInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get errorNeedsAccess =>
+      'Choose a role for the whole business or for at least one location.';
+
+  @override
+  String get cancelAction => 'Cancel';
+
+  @override
+  String get locationsTitle => 'Locations';
+
+  @override
+  String get addLocationAction => 'Add location';
+
+  @override
+  String get newLocationTitle => 'New location';
+
+  @override
+  String get editLocationTitle => 'Edit location';
+
+  @override
+  String get locationNameLabel => 'Name';
+
+  @override
+  String get locationKindShop => 'Shop';
+
+  @override
+  String get locationKindWarehouse => 'Warehouse';
+
+  @override
+  String get locationCodeLabel => 'Short code';
+
+  @override
+  String get locationCodeHelperNew =>
+      '2 to 4 letters or digits, used in receipt numbers. Leave it empty and we\'ll choose one.';
+
+  @override
+  String get locationCodeHelper =>
+      '2 to 4 letters or digits, used in receipt numbers.';
+
+  @override
+  String get locationCodeInvalid => 'Use 2 to 4 letters or digits.';
+
+  @override
+  String locationCodeTaken(String suggestion) {
+    return 'Another location uses this code. Try $suggestion.';
+  }
+
+  @override
+  String get locationCanSell => 'Sales happen here';
+
+  @override
+  String get locationCanSellShort => 'Sells';
+
+  @override
+  String get locationActive => 'In use';
+
+  @override
+  String get locationActiveHelper =>
+      'Turn off to stop using it. Its history is kept.';
+
+  @override
+  String get locationInactive => 'Not in use';
+
+  @override
+  String get employeesTitle => 'Employees';
+
+  @override
+  String get inviteEmployeeAction => 'Invite someone';
+
+  @override
+  String get inviteEmployeeTitle => 'Invite someone';
+
+  @override
+  String get editEmployeeTitle => 'Employee';
+
+  @override
+  String get employeeEmailLabel => 'Their email';
+
+  @override
+  String get employeeEmailHelper => 'They sign in with this email to accept.';
+
+  @override
+  String get employeeNameLabel => 'Their name';
+
+  @override
+  String get sendInvitationAction => 'Send invitation';
+
+  @override
+  String inviteSentTo(String email) {
+    return 'Invitation sent to $email.';
+  }
+
+  @override
+  String get accessLabel => 'What they can do';
+
+  @override
+  String get accessChosenLocations => 'Chosen locations';
+
+  @override
+  String get accessWholeBusiness => 'Whole business';
+
+  @override
+  String get roleOwner => 'Owner';
+
+  @override
+  String get roleManager => 'Manager';
+
+  @override
+  String get roleCashier => 'Cashier';
+
+  @override
+  String get roleStorekeeper => 'Storekeeper';
+
+  @override
+  String get roleNone => 'No access';
+
+  @override
+  String get permissionsLabel => 'Change permissions for this person';
+
+  @override
+  String get permissionsExplain =>
+      'Changes apply at every location they work at.';
+
+  @override
+  String get permissionDefault => 'As their role';
+
+  @override
+  String get permissionAllowed => 'Allowed';
+
+  @override
+  String get permissionRemoved => 'Not allowed';
+
+  @override
+  String get permSalesCreate => 'Sell';
+
+  @override
+  String get permSalesDiscount => 'Give discounts';
+
+  @override
+  String get permPricesChange => 'Change prices';
+
+  @override
+  String get permCostsView => 'See cost price and profit';
+
+  @override
+  String get permPaymentsCustomerCollect => 'Collect from customers';
+
+  @override
+  String get permPaymentsSupplierPay => 'Pay suppliers';
+
+  @override
+  String get permExpensesRecord => 'Record expenses';
+
+  @override
+  String get permStockView => 'See stock';
+
+  @override
+  String get permStockReceive => 'Receive stock';
+
+  @override
+  String get permStockAdjust => 'Correct stock';
+
+  @override
+  String get permStockCount => 'Count stock';
+
+  @override
+  String get permTransfersApprove => 'Approve transfers';
+
+  @override
+  String get permReportsLocation => 'Reports for their locations';
+
+  @override
+  String get permReportsConsolidated => 'Reports for the whole business';
+
+  @override
+  String get permEmployeesManage => 'Manage employees';
+
+  @override
+  String get permLocationsManage => 'Manage locations';
+
+  @override
+  String get permDevicesManage => 'Manage phones';
+
+  @override
+  String get permDataExport => 'Export data';
+
+  @override
+  String get statusInvited => 'Invited, not accepted yet';
+
+  @override
+  String get statusDeactivated => 'Deactivated';
+
+  @override
+  String get deactivateAction => 'Deactivate';
+
+  @override
+  String get reactivateAction => 'Reactivate';
+
+  @override
+  String get cancelInvitationAction => 'Cancel invitation';
+
+  @override
+  String deactivateConfirm(String name, String business) {
+    return '$name will lose access to $business right away. Their history is kept.';
+  }
+
+  @override
+  String cancelInvitationConfirm(String name) {
+    return '$name won\'t be able to join with this invitation.';
+  }
+
+  @override
+  String get employeeReadOnlySelf => 'Ask an owner to change your own access.';
+
+  @override
+  String get employeeReadOnly =>
+      'Only an owner can change this person\'s access.';
+
+  @override
+  String get devicesTitle => 'Phones';
+
+  @override
+  String get deviceThisPhone => 'This phone';
+
+  @override
+  String get deviceUnknownModel => 'Phone';
+
+  @override
+  String deviceLastUsed(String date) {
+    return 'Last used $date';
+  }
+
+  @override
+  String deviceRemovedOn(String date) {
+    return 'Removed $date';
+  }
+
+  @override
+  String deviceUsedBy(String names) {
+    return 'Used by $names';
+  }
+
+  @override
+  String get removeDeviceAction => 'Remove';
+
+  @override
+  String removeDeviceTitle(String code) {
+    return 'Remove $code?';
+  }
+
+  @override
+  String removeDeviceConfirm(String business) {
+    return 'Everyone on this phone is signed out of $business. Work on it that hasn\'t been sent yet will be lost.';
+  }
+
+  @override
+  String get changePinAction => 'Change my PIN';
+
+  @override
+  String get pinCurrentTitle => 'Enter your current PIN';
+
+  @override
+  String get pinChanged => 'Your PIN was changed.';
 }
