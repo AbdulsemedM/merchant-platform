@@ -17,6 +17,7 @@ export const toProductResponse = (p: Product, units: readonly ProductUnit[]) => 
   categoryId: p.categoryId,
   code: p.code,
   taxExempt: p.taxExempt,
+  lowStockMilli: p.lowStockMilli,
   archived: p.archivedAt !== null,
   units: [...units]
     .sort((a, b) => Number(b.isBase) - Number(a.isBase) || a.sort - b.sort || a.factorMilli - b.factorMilli)
@@ -54,7 +55,7 @@ export class ProductsService {
         await this.assertCategory(tx, businessId, body.categoryId);
         const [product] = await tx
           .insert(products)
-          .values({ id: body.id, businessId, name: body.name, categoryId: body.categoryId ?? null, code: body.code ?? null, taxExempt: body.taxExempt })
+          .values({ id: body.id, businessId, name: body.name, categoryId: body.categoryId ?? null, code: body.code ?? null, taxExempt: body.taxExempt, lowStockMilli: body.lowStockMilli ?? null })
           .returning();
         const units = await tx
           .insert(productUnits)
@@ -104,6 +105,7 @@ export class ProductsService {
             categoryId: body.categoryId,
             code: body.code,
             taxExempt: body.taxExempt,
+            lowStockMilli: body.lowStockMilli,
             archivedAt: body.archived === undefined ? undefined : body.archived ? (current.product.archivedAt ?? new Date()) : null,
             updatedAt: new Date(),
             version: sql`${products.version} + 1`,
