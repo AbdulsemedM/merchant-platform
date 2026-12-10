@@ -7,6 +7,7 @@ export const PERMISSIONS = [
   'sales.create',
   'sales.discount',
   'prices.change',
+  'products.manage',
   'costs.view',
   'payments.customer_collect',
   'payments.supplier_pay',
@@ -34,6 +35,7 @@ const MANAGER: readonly Permission[] = [
   'sales.create',
   'sales.discount',
   'prices.change',
+  'products.manage',
   'payments.customer_collect',
   'payments.supplier_pay',
   'expenses.record',
@@ -90,6 +92,15 @@ export function permissionsAt(access: MembershipAccess, locationId: string): Set
     else result.delete(o.permission);
   }
   return result;
+}
+
+/**
+ * Whether the member holds `permission` everywhere at once: through an owner
+ * role, or a business-wide role (with personal changes). For changes that
+ * apply at every location, such as business prices (slice 3 spec §5).
+ */
+export function canBusinessWide(access: MembershipAccess, permission: Permission): boolean {
+  return access.businessWideRole !== null && permissionsAt(access, '').has(permission);
 }
 
 /** Whether the member holds `permission` at `locationId`, or at any of their locations when omitted. */

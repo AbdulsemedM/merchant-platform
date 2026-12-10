@@ -34,6 +34,13 @@ export const createBusinessSchema = z.strictObject({
 });
 export type CreateBusinessBody = z.infer<typeof createBusinessSchema>;
 
+/** A business's sales tax: its name on receipts, its rate in basis points (15% = 1500), and whether prices include it. */
+export const businessTax = z.strictObject({
+  name: z.string().trim().min(1).max(20),
+  rateBp: z.number().int().min(0).max(10_000),
+  included: z.boolean(),
+});
+
 export const businessResponse = z.object({
   id: z.uuid(),
   name: z.string(),
@@ -43,6 +50,8 @@ export const businessResponse = z.object({
   address: z.string().nullable(),
   tin: z.string().nullable(),
   lockAfterMinutes: z.number().int().describe('The app locks after this many minutes without a touch'),
+  pricesPerLocation: z.boolean().describe('Locations may have their own prices (slice 3 spec §4.5)'),
+  tax: businessTax.nullable().describe('The sales tax, if the business has one (slice 3 spec §4.11)'),
   version: z.number().int(),
 });
 
@@ -51,6 +60,9 @@ export const lockAfterMinutes = z.number().int().min(1).max(60);
 
 export const updateBusinessSchema = z.strictObject({
   lockAfterMinutes: lockAfterMinutes.optional(),
+  pricesPerLocation: z.boolean().optional(),
+  /** `null` turns the tax off. */
+  tax: businessTax.nullable().optional(),
   /** When given, the update is refused with 412 if the business changed since. */
   version: z.number().int().positive().optional(),
 });

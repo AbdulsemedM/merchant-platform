@@ -52,6 +52,7 @@ export interface Session {
   get: (path: string) => request.Test;
   post: (path: string, body?: object) => request.Test;
   patch: (path: string, body: object) => request.Test;
+  put: (path: string, body: object) => request.Test;
 }
 
 /** Signs `email` in on `deviceId`: a new phone unless given, so two people can share one. */
@@ -81,5 +82,6 @@ export async function signUp(
     get: (path) => auth(http().get(path)),
     post: (path, body) => auth(http().post(path)).send(body),
     patch: (path, body) => auth(http().patch(path)).send(body),
+    put: (path, body) => auth(http().put(path)).send(body),
   };
 }

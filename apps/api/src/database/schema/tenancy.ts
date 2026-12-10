@@ -40,6 +40,13 @@ export const businesses = pgTable(
     tin: text('tin'),
     /** The app locks after this many minutes without a touch (slice 1 spec §3.3). The owner sets it. */
     lockAfterMinutes: integer('lock_after_minutes').notNull().default(5),
+    /** Locations may have their own prices (slice 3 spec §4.5). Off: every location uses the business prices. */
+    pricesPerLocation: boolean('prices_per_location').notNull().default(false),
+    /** The business's sales tax, if any (slice 3 spec §4.11): its name on receipts, its rate in basis points (15% = 1500). */
+    taxName: text('tax_name'),
+    taxRateBp: integer('tax_rate_bp'),
+    /** Whether prices already include the tax. */
+    taxIncluded: boolean('tax_included').notNull().default(true),
     /** The last change-feed number handed out (slice 2 spec §4.6). Bumped in each write's own transaction. */
     feedSeq: bigint('feed_seq', { mode: 'number' }).notNull().default(0),
     createdBy: uuid('created_by')
@@ -52,6 +59,8 @@ export const businesses = pgTable(
     check('businesses_business_id_is_id', sql`${t.businessId} = ${t.id}`),
     check('businesses_name_present', sql`length(btrim(${t.name})) > 0`),
     check('businesses_lock_after_range', sql`${t.lockAfterMinutes} BETWEEN 1 AND 60`),
+    check('businesses_tax_complete', sql`(${t.taxName} is null) = (${t.taxRateBp} is null)`),
+    check('businesses_tax_rate_range', sql`${t.taxRateBp} BETWEEN 0 AND 10000`),
   ],
 );
 

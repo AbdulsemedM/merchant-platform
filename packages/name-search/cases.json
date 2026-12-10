@@ -1,0 +1,105 @@
+{
+  "description": "Search normalization for product, unit and category names (slice 3 spec §4.8). The API (apps/api/src/catalog/name-search.ts) and the app (apps/mobile/lib/core/catalog/name_search.dart) both implement it, and both test against these cases.",
+  "cases": [
+    {
+      "input": "ሠራዊት",
+      "expected": "ሰራዊት",
+      "why": "ሠ folds to ሰ"
+    },
+    {
+      "input": "ሰራዊት",
+      "expected": "ሰራዊት",
+      "why": "already folded"
+    },
+    {
+      "input": "ሐረር",
+      "expected": "ሀረር",
+      "why": "ሐ folds to ሀ"
+    },
+    {
+      "input": "ኀይል",
+      "expected": "ሀይል",
+      "why": "ኀ folds to ሀ"
+    },
+    {
+      "input": "ሃይል",
+      "expected": "ሀይል",
+      "why": "ሃ (fourth form) is the same sound as ሀ"
+    },
+    {
+      "input": "ሓ",
+      "expected": "ሀ",
+      "why": "ሐ's fourth form folds to ሀ"
+    },
+    {
+      "input": "ዐሣ",
+      "expected": "አሳ",
+      "why": "ዐ folds to አ, ሣ to ሳ"
+    },
+    {
+      "input": "ኣሳ",
+      "expected": "አሳ",
+      "why": "ኣ (fourth form) is the same sound as አ"
+    },
+    {
+      "input": "ዓመት",
+      "expected": "አመት",
+      "why": "ዐ's fourth form folds to አ"
+    },
+    {
+      "input": "ፀሐይ",
+      "expected": "ጸሀይ",
+      "why": "ፀ folds to ጸ, ሐ to ሀ"
+    },
+    {
+      "input": "ጹ",
+      "expected": "ጹ",
+      "why": "vowel forms are kept"
+    },
+    {
+      "input": "ፁ",
+      "expected": "ጹ",
+      "why": "ፀ's second form folds to ጸ's"
+    },
+    {
+      "input": "ሙ",
+      "expected": "ሙ",
+      "why": "other letters are unchanged"
+    },
+    {
+      "input": "ዘይት 1 ሊትር",
+      "expected": "ዘይት 1 ሊትር",
+      "why": "spaces and digits kept"
+    },
+    {
+      "input": "ዘይት፡፡1  ሊትር።",
+      "expected": "ዘይት 1 ሊትር",
+      "why": "Ethiopic word space and full stop become one space"
+    },
+    {
+      "input": "  Coca-Cola 0.5L ",
+      "expected": "coca cola 0 5l",
+      "why": "case, punctuation and outer spaces"
+    },
+    {
+      "input": "Café Crème",
+      "expected": "cafe creme",
+      "why": "Latin accents removed"
+    },
+    {
+      "input": "ÇAY",
+      "expected": "cay",
+      "why": "upper case with accent"
+    },
+    {
+      "input": "Oromoo: Bishaan",
+      "expected": "oromoo bishaan",
+      "why": "Afaan Oromoo in Latin script"
+    },
+    {
+      "input": "",
+      "expected": "",
+      "why": "empty"
+    }
+  ]
+}

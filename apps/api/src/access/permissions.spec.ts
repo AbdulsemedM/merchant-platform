@@ -1,4 +1,4 @@
-import { can, type MembershipAccess, PERMISSIONS, permissionsAt, ROLE_TEMPLATES } from './permissions.js';
+import { can, canBusinessWide, type MembershipAccess, PERMISSIONS, permissionsAt, ROLE_TEMPLATES } from './permissions.js';
 
 const member = (over: Partial<MembershipAccess>): MembershipAccess => ({
   status: 'active',
@@ -19,6 +19,24 @@ describe('permissions', () => {
     expect(ROLE_TEMPLATES.manager.has('costs.view')).toBe(false);
     expect(ROLE_TEMPLATES.manager.has('locations.manage')).toBe(false);
     expect(ROLE_TEMPLATES.storekeeper.has('sales.create')).toBe(false);
+  });
+
+  it('gives catalog management to owners and managers only (slice 3 §5)', () => {
+    expect(ROLE_TEMPLATES.manager.has('products.manage')).toBe(true);
+    expect(ROLE_TEMPLATES.storekeeper.has('products.manage')).toBe(false);
+    expect(ROLE_TEMPLATES.cashier.has('products.manage')).toBe(false);
+    const storekeeper = member({ locations: [{ locationId: 'A', role: 'storekeeper' }], overrides: [{ permission: 'products.manage', granted: true }] });
+    expect(can(storekeeper, 'products.manage')).toBe(true);
+  });
+
+  it('holds a permission business-wide only through a business-wide role', () => {
+    const shopManager = member({ locations: [{ locationId: 'A', role: 'manager' }] });
+    expect(can(shopManager, 'prices.change', 'A')).toBe(true);
+    expect(canBusinessWide(shopManager, 'prices.change')).toBe(false);
+    expect(canBusinessWide(member({ businessWideRole: 'manager' }), 'prices.change')).toBe(true);
+    expect(canBusinessWide(member({ businessWideRole: 'owner' }), 'prices.change')).toBe(true);
+    expect(canBusinessWide(member({ businessWideRole: 'manager', overrides: [{ permission: 'prices.change', granted: false }] }), 'prices.change')).toBe(false);
+    expect(canBusinessWide(member({ businessWideRole: 'owner', status: 'deactivated' }), 'prices.change')).toBe(false);
   });
 
   it('scopes location roles to their location', () => {

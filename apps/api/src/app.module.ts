@@ -4,6 +4,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthModule } from './auth/auth.module.js';
 import { BusinessModule } from './business/business.module.js';
+import { CatalogModule } from './catalog/catalog.module.js';
 import { HttpErrorFilter } from './common/http-error.filter.js';
 import { type Env, envSchema } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -27,6 +28,7 @@ import { SyncModule } from './sync/sync.module.js';
     AuthModule,
     BusinessModule,
     SyncModule,
+    CatalogModule,
   ],
   providers: [
     { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },

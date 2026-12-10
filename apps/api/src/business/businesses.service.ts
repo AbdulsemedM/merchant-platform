@@ -14,6 +14,7 @@ import type { CreateBusinessBody, UpdateBusinessBody } from './business.schemas.
 import { locationFeed, versionConflict } from './locations.service.js';
 import { appendFeed, etag, idempotent, type WriteRequest } from '../sync/write.js';
 import { formatDeviceCode, suggestLocationCode } from './location-code.js';
+import { seedPriceLevels } from '../catalog/lists.service.js';
 
 export const toBusinessResponse = (b: Business) => ({
   id: b.id,
@@ -24,6 +25,8 @@ export const toBusinessResponse = (b: Business) => ({
   address: b.address,
   tin: b.tin,
   lockAfterMinutes: b.lockAfterMinutes,
+  pricesPerLocation: b.pricesPerLocation,
+  tax: b.taxName === null || b.taxRateBp === null ? null : { name: b.taxName, rateBp: b.taxRateBp, included: b.taxIncluded },
   version: b.version,
 });
 
@@ -122,6 +125,7 @@ export class BusinessesService {
       await audit(tx, actor, 'location.create', 'location', location.id, null, location);
       await appendFeed(tx, actor, [businessFeed(business), locationFeed(location)]);
       await audit(tx, actor, 'member.create', 'membership', membership.id, null, membership);
+      await seedPriceLevels(tx, actor);
       return { created: true, business: toBusinessResponse(business) };
     });
   }
@@ -216,7 +220,7 @@ export class BusinessesService {
     };
   }
 
-  /** Business settings only an owner changes (the route requires `business.owner`). */
+  /** Business settings only an owner changes (the route requires `business.owner`): lock time, prices by location, tax. */
   async update(business: BusinessRequest, body: UpdateBusinessBody, write: WriteRequest) {
     const { businessId } = business.ctx;
     const baseVersion = write.baseVersion ?? body.version;
@@ -228,7 +232,16 @@ export class BusinessesService {
       }
       const [after] = await tx
         .update(businesses)
-        .set({ lockAfterMinutes: body.lockAfterMinutes, version: sql`${businesses.version} + 1` })
+        .set({
+          lockAfterMinutes: body.lockAfterMinutes,
+          pricesPerLocation: body.pricesPerLocation,
+          ...(body.tax === undefined
+            ? {}
+            : body.tax === null
+              ? { taxName: null, taxRateBp: null }
+              : { taxName: body.tax.name, taxRateBp: body.tax.rateBp, taxIncluded: body.tax.included }),
+          version: sql`${businesses.version} + 1`,
+        })
         .where(where)
         .returning();
       await audit(tx, business.actor, 'business.update', 'business', businessId, toBusinessResponse(before), toBusinessResponse(after));

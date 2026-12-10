@@ -8,7 +8,7 @@ import { businesses, changeFeed, locations, memberships, quarantinedCommands, re
 import { TenantDb, type Tx } from '../database/tenant-db.js';
 
 /** Entities a phone pulls (slice 2 spec §7). Later slices add theirs. */
-export const SYNCED_ENTITIES = ['locations', 'business'] as const;
+export const SYNCED_ENTITIES = ['locations', 'business', 'products', 'prices', 'categories', 'price-levels'] as const;
 export type SyncedEntity = (typeof SYNCED_ENTITIES)[number];
 
 /** What the people signed in on a phone may see, together (spec §4.7). `all` when one of them works business-wide. */
