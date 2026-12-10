@@ -20,6 +20,9 @@ export const users = pgTable(
     phone: text('phone').unique(),
     name: text('name'),
     language: languageEnum('language').notNull().default('am'),
+    /** `scrypt$N$r$p$salt$hash` (passwords.ts); null until the person sets one (slice 1b §4.2). */
+    passwordHash: text('password_hash'),
+    passwordChangedAt: tstz('password_changed_at'),
     createdAt: createdAt(),
   },
   (t) => [
@@ -44,12 +47,32 @@ export const emailCodes = pgTable(
     expiresAt: tstz('expires_at').notNull(),
     attempts: integer('attempts').notNull().default(0),
     consumedAt: tstz('consumed_at'),
+    /** Given with a correct code, to set a password once (slice 1b §4.6). Only its hash is kept. */
+    passwordTokenHash: text('password_token_hash').unique(),
+    passwordTokenExpiresAt: tstz('password_token_expires_at'),
+    passwordTokenUsedAt: tstz('password_token_used_at'),
     ip: text('ip'),
     createdAt: createdAt(),
   },
   (t) => [
     index('email_codes_identifier_created_idx').on(t.identifier, t.createdAt),
     index('email_codes_ip_created_idx').on(t.ip, t.createdAt),
+  ],
+);
+
+/** A wrong password, for the limits on tries (slice 1b §4.3). Rows older than a day can go. */
+export const signInFailures = pgTable(
+  'sign_in_failures',
+  {
+    id: uuid('id').primaryKey(),
+    /** What was typed, normalized (email or E.164 phone), as for codes. */
+    identifier: text('identifier').notNull(),
+    ip: text('ip'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('sign_in_failures_identifier_created_idx').on(t.identifier, t.createdAt),
+    index('sign_in_failures_ip_created_idx').on(t.ip, t.createdAt),
   ],
 );
 

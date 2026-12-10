@@ -21,7 +21,11 @@ export class UsersService {
   async update(userId: string, body: UpdateMeBody) {
     let phone: string | null | undefined = undefined;
     if (body.phone !== undefined) {
-      phone = body.phone === null || body.phone === '' ? null : normalizePhone(body.phone);
+      // Required (slice 1b §4.7): it can be changed, not removed.
+      if (body.phone === null || body.phone === '') {
+        throw new AppError(HttpStatus.BAD_REQUEST, 'phone_required', 'A phone number is required.');
+      }
+      phone = normalizePhone(body.phone);
       if (phone === null && body.phone) {
         throw new AppError(HttpStatus.BAD_REQUEST, 'invalid_phone', 'Enter an Ethiopian mobile number (09… or 07…).');
       }

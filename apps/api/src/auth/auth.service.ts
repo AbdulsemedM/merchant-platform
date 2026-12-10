@@ -3,10 +3,11 @@ import { TokenService } from '@nestjs/authentication';
 import { and, count, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { v7 as uuid } from 'uuid';
 import { AppError } from '../common/app-error.js';
-import { devices, emailCodes, refreshTokens, users, type User } from '../database/schema.js';
+import { devices, emailCodes, refreshTokens, signInFailures, users, type User } from '../database/schema.js';
 import { TenantDb, type Tx } from '../database/tenant-db.js';
 import type { Identifier } from './identifier.js';
 import { type Language, Mailer } from './mailer.js';
+import { DUMMY_HASH, hashPassword, passwordProblem, verifyPassword } from './passwords.js';
 import { codeMatches, generateCode, generateRefreshToken, hashCode, hashToken } from './secrets.js';
 
 /** Limits from slice 1 spec §4.2–4.3. */
@@ -17,6 +18,11 @@ export const AUTH_LIMITS = {
   codesPerIdentifierPerHour: 5,
   codesPerIpPerHour: 20,
   refreshIdleMs: 90 * 24 * 3600_000,
+  /** Slice 1b §4.3 and §4.6. */
+  passwordFailureWindowMs: 15 * 60_000,
+  passwordFailuresPerAccount: 10,
+  passwordFailuresPerIp: 50,
+  passwordTokenTtlMs: 15 * 60_000,
 } as const;
 
 const HOUR_MS = 3600_000;
@@ -45,7 +51,7 @@ export const toPublicUser = (u: User): PublicUser => ({
 });
 
 type VerifyOutcome =
-  | { ok: true; user: User; isNewUser: boolean; refreshToken: string; deviceId: string }
+  | { ok: true; user: User; isNewUser: boolean; refreshToken: string; deviceId: string; passwordToken: string }
   | { ok: false; error: 'code_expired' }
   | { ok: false; error: 'code_invalid'; attemptsLeft: number };
 
@@ -146,12 +152,14 @@ export class AuthService {
         attemptsLeft: outcome.attemptsLeft,
       });
     }
-    const access = await this.issueAccess(outcome.user.id, outcome.deviceId);
+    const access = await this.issueAccess(outcome.user.id, outcome.deviceId, 'otp');
     return {
       ...access,
       refreshToken: outcome.refreshToken,
       user: toPublicUser(outcome.user),
       isNewUser: outcome.isNewUser,
+      hasPassword: outcome.user.passwordHash !== null,
+      passwordToken: outcome.passwordToken,
     };
   }
 
@@ -171,9 +179,25 @@ export class AuthService {
       return attemptsLeft > 0 ? { ok: false, error: 'code_invalid', attemptsLeft } : { ok: false, error: 'code_expired' };
     }
 
-    await tx.update(emailCodes).set({ consumedAt: now }).where(eq(emailCodes.id, challenge.id));
     const { user, isNewUser } = await this.findOrCreateUser(tx, challenge.userId, challenge.email!, language, now);
+    // The code proved the email: it may set this account's password once (slice 1b §4.6).
+    const passwordToken = generateRefreshToken();
+    await tx
+      .update(emailCodes)
+      .set({
+        consumedAt: now,
+        userId: user.id,
+        passwordTokenHash: hashToken(passwordToken),
+        passwordTokenExpiresAt: new Date(now.getTime() + AUTH_LIMITS.passwordTokenTtlMs),
+      })
+      .where(eq(emailCodes.id, challenge.id));
 
+    const refreshToken = await this.registerDevice(tx, user.id, device, now);
+    return { ok: true, user, isNewUser, refreshToken, deviceId: device.id, passwordToken };
+  }
+
+  /** Records the device and starts a session on it; returns the refresh token. */
+  private async registerDevice(tx: Tx, userId: string, device: DeviceInfo, now: Date) {
     await tx
       .insert(devices)
       .values({ id: device.id, model: device.model, osVersion: device.osVersion, appVersion: device.appVersion })
@@ -181,9 +205,105 @@ export class AuthService {
         target: devices.id,
         set: { model: device.model, osVersion: device.osVersion, appVersion: device.appVersion, lastSeenAt: now },
       });
+    return this.insertRefreshToken(tx, uuid(), userId, device.id, now);
+  }
 
-    const refreshToken = await this.insertRefreshToken(tx, uuid(), user.id, device.id, now);
-    return { ok: true, user, isNewUser, refreshToken, deviceId: device.id };
+  /**
+   * Signs in with a password (slice 1b §3.1). Unknown accounts, accounts
+   * with no password and wrong passwords get the same answer in the same time.
+   */
+  async signInWithPassword(identifier: Identifier, password: string, device: DeviceInfo, ip: string | undefined) {
+    const outcome = await this.db.anonymous(async (tx) => {
+      const now = new Date();
+      const [user] = await tx
+        .select()
+        .from(users)
+        .where(identifier.kind === 'email' ? eq(users.email, identifier.value) : eq(users.phone, identifier.value));
+      // Counted per account, whether the email or the phone was typed.
+      const key = user?.email ?? identifier.value;
+      // One check at a time per account, so the limit on wrong tries holds.
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'password:' + key}))`);
+      await this.enforcePasswordLimits(tx, key, ip, now.getTime());
+
+      const matches = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
+      if (!user?.passwordHash || !matches) {
+        await tx.insert(signInFailures).values({ id: uuid(), identifier: key, ip });
+        return { ok: false as const };
+      }
+      const refreshToken = await this.registerDevice(tx, user.id, device, now);
+      return { ok: true as const, user, refreshToken };
+    });
+    // Thrown after commit, so the failure is counted.
+    if (!outcome.ok) throw invalidCredentials();
+    const access = await this.issueAccess(outcome.user.id, device.id, 'pwd');
+    return { ...access, refreshToken: outcome.refreshToken, user: toPublicUser(outcome.user), isNewUser: false, hasPassword: true };
+  }
+
+  private async enforcePasswordLimits(tx: Tx, identifier: string, ip: string | undefined, now: number) {
+    const since = new Date(now - AUTH_LIMITS.passwordFailureWindowMs);
+    const failures = await tx
+      .select({ createdAt: signInFailures.createdAt })
+      .from(signInFailures)
+      .where(and(eq(signInFailures.identifier, identifier), gt(signInFailures.createdAt, since)))
+      .orderBy(signInFailures.createdAt)
+      .limit(AUTH_LIMITS.passwordFailuresPerAccount);
+    if (failures.length >= AUTH_LIMITS.passwordFailuresPerAccount) {
+      throw tooManyTries(failures[0].createdAt.getTime() + AUTH_LIMITS.passwordFailureWindowMs - now);
+    }
+    if (ip) {
+      const [{ n }] = await tx
+        .select({ n: count() })
+        .from(signInFailures)
+        .where(and(eq(signInFailures.ip, ip), gt(signInFailures.createdAt, since)));
+      if (n >= AUTH_LIMITS.passwordFailuresPerIp) throw tooManyTries(AUTH_LIMITS.passwordFailureWindowMs);
+    }
+  }
+
+  /**
+   * Sets the password of [userId] (slice 1b §4.6), proven by the current
+   * password or by the token a correct code gave.
+   */
+  async setPassword(userId: string, body: { password: string; currentPassword?: string; passwordToken?: string }) {
+    const problem = passwordProblem(body.password);
+    if (problem) throw passwordError(problem);
+    const hash = await hashPassword(body.password);
+
+    const outcome = await this.db.anonymous(async (tx) => {
+      const now = new Date();
+      const [user] = await tx.select().from(users).where(eq(users.id, userId)).for('update');
+      if (!user) return 'invalid_credentials' as const;
+
+      if (body.passwordToken !== undefined) {
+        const [spent] = await tx
+          .update(emailCodes)
+          .set({ passwordTokenUsedAt: now })
+          .where(
+            and(
+              eq(emailCodes.passwordTokenHash, hashToken(body.passwordToken)),
+              eq(emailCodes.userId, userId),
+              isNull(emailCodes.passwordTokenUsedAt),
+              gt(emailCodes.passwordTokenExpiresAt, now),
+            ),
+          )
+          .returning({ id: emailCodes.id });
+        if (!spent) return 'password_token_invalid' as const;
+      } else {
+        // Wrong current passwords count like wrong sign-ins (§4.3).
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'password:' + user.email}))`);
+        await this.enforcePasswordLimits(tx, user.email, undefined, now.getTime());
+        const matches = await verifyPassword(body.currentPassword ?? '', user.passwordHash ?? DUMMY_HASH);
+        if (!user.passwordHash || !matches) {
+          await tx.insert(signInFailures).values({ id: uuid(), identifier: user.email });
+          return 'invalid_credentials' as const;
+        }
+      }
+      await tx.update(users).set({ passwordHash: hash, passwordChangedAt: now }).where(eq(users.id, userId));
+      return 'ok' as const;
+    });
+    if (outcome === 'invalid_credentials') throw invalidCredentials('The current password is not correct.');
+    if (outcome === 'password_token_invalid') {
+      throw new AppError(HttpStatus.BAD_REQUEST, 'password_token_invalid', 'This step has expired. Request a new code and start again.');
+    }
   }
 
   private async findOrCreateUser(tx: Tx, userId: string | null, email: string, language: Language, now: Date) {
@@ -266,8 +386,8 @@ export class AuthService {
     return token;
   }
 
-  private async issueAccess(userId: string, deviceId: string) {
-    const { accessToken, expiresIn } = await this.tokens.issue(userId, { claims: { did: deviceId }, method: 'otp' });
+  private async issueAccess(userId: string, deviceId: string, method: 'otp' | 'pwd' = 'otp') {
+    const { accessToken, expiresIn } = await this.tokens.issue(userId, { claims: { did: deviceId }, method });
     return { accessToken, expiresIn };
   }
 }
@@ -281,4 +401,28 @@ function tooMany(retryAfterMs: number) {
     { retryAfter: seconds },
     { 'Retry-After': String(seconds) },
   );
+}
+
+function tooManyTries(retryAfterMs: number) {
+  const seconds = Math.max(1, Math.ceil(retryAfterMs / 1000));
+  return new AppError(
+    HttpStatus.TOO_MANY_REQUESTS,
+    'too_many_requests',
+    'Too many wrong passwords. Try again later, or use Forgot password.',
+    { retryAfter: seconds },
+    { 'Retry-After': String(seconds) },
+  );
+}
+
+function invalidCredentials(message = 'The email, phone or password is not correct.') {
+  return new AppError(HttpStatus.UNAUTHORIZED, 'invalid_credentials', message);
+}
+
+function passwordError(code: 'password_too_short' | 'password_too_long' | 'password_too_common') {
+  const messages = {
+    password_too_short: 'Use at least 6 characters.',
+    password_too_long: 'Use at most 128 characters.',
+    password_too_common: 'This password is too easy to guess.',
+  };
+  return new AppError(HttpStatus.BAD_REQUEST, code, messages[code]);
 }
