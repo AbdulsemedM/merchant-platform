@@ -91,7 +91,10 @@ class AccountsController extends Notifier<DeviceAccounts> {
     // onboarding (no PIN yet): they continue where they left off.
     final withoutPin = sessions.keys.where((id) => !startup.withPin.contains(id)).toList();
     final resume = sessions.length == 1 && withoutPin.length == 1 ? withoutPin.single : null;
-    if (resume != null) _api.session = sessions[resume];
+    for (final s in sessions.values) {
+      _api.remember(s);
+    }
+    if (resume != null) _api.activate(resume);
     return DeviceAccounts(sessions: sessions, withPin: startup.withPin, activeUserId: resume);
   }
 
@@ -102,10 +105,12 @@ class AccountsController extends Notifier<DeviceAccounts> {
     _activate(session, {...state.sessions, session.user.id: session});
   }
 
-  /// After the right PIN on the lock screen.
+  /// After the right PIN on the lock screen. The client keeps the newest tokens; ours may be older.
   void unlock(String userId) {
     final session = state.sessions[userId];
-    if (session != null) _activate(session, state.sessions);
+    if (session == null) return;
+    _api.activate(userId, fallback: session);
+    state = state.copyWith(activeUserId: () => userId);
   }
 
   void lock() {
@@ -147,7 +152,7 @@ class AccountsController extends Notifier<DeviceAccounts> {
     await _pins.remove(userId);
     await clearUserPrefs(ref, userId);
     await ref.read(identityCacheProvider).forgetUser(userId);
-    if (state.activeUserId == userId) _api.session = null;
+    _api.forgetSession(userId);
     state = DeviceAccounts(
       sessions: {...state.sessions}..remove(userId),
       withPin: {...state.withPin}..remove(userId),
