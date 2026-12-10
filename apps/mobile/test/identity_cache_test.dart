@@ -39,7 +39,7 @@ void main() {
 
   test('saving the list again replaces it, and drops businesses nobody here belongs to', () async {
     await cache.saveBusinesses('u1', [trading, kiosk]);
-    await cache.saveLocations('u1', kiosk, [warehouse]);
+    await pullLocations(db, kiosk.id, [warehouse]);
     await cache.saveBusinesses('u1', [trading]);
     expect((await cache.businesses('u1')).map((b) => b.id), ['b1']);
     expect(await cache.locations('b2'), isEmpty, reason: "the dropped business's locations go with it");
@@ -55,12 +55,26 @@ void main() {
     expect((await cache.businesses('u1')).single.name, 'Almaz Trading');
   });
 
-  test('locations are replaced whole and keep the server order', () async {
-    await cache.saveLocations('u1', trading, [mainShop, warehouse]);
-    await cache.saveLocations('u1', trading, [warehouse, mainShop]);
-    expect((await cache.locations('b1')).map((l) => l.id), ['l2', 'l1']);
-    final store = (await cache.locations('b1')).first;
-    expect((store.kind, store.canSell, store.version), (LocationKind.warehouse, false, 2));
+  test('pulled locations keep the order they arrived in; later changes update them in place', () async {
+    await cache.saveBusinesses('u1', [trading]);
+    await pullLocations(db, trading.id, [mainShop, warehouse]);
+    const renamed = Location(id: 'l2', kind: LocationKind.warehouse, name: 'Back store', code: 'ST', canSell: false, active: true, version: 3);
+    await pullLocations(db, trading.id, [renamed]);
+    expect((await cache.locations('b1')).map((l) => l.id), ['l1', 'l2']);
+    final store = (await cache.locations('b1')).last;
+    expect((store.name, store.kind, store.canSell, store.version), ('Back store', LocationKind.warehouse, false, 3));
+  });
+
+  test('a pulled location of a business nobody here belongs to is not kept', () async {
+    await pullLocations(db, kiosk.id, [warehouse]);
+    expect(await cache.locations('b2'), isEmpty);
+  });
+
+  test('peopleIn lists who on this phone belongs to a business', () async {
+    await cache.saveBusinesses('u1', [trading, kiosk]);
+    await cache.saveBusinesses('u2', [trading]);
+    expect(await cache.peopleIn('b1'), ['u1', 'u2']);
+    expect(await cache.peopleIn('b2'), ['u1']);
   });
 
   test("a person's access removed: their rows go; the business stays for others on the phone", () async {
@@ -68,7 +82,7 @@ void main() {
     await cache.saveBusinesses('u2', [trading]);
     await cache.saveAccess('u1', trading, access);
     await cache.saveAccess('u2', trading, access);
-    await cache.saveLocations('u1', trading, [mainShop]);
+    await pullLocations(db, trading.id, [mainShop]);
 
     await cache.removeMembership('u1', 'b1');
     expect(await cache.businesses('u1'), isEmpty);
@@ -83,7 +97,7 @@ void main() {
   test('forgetting a person removes only what nobody else on the phone needs', () async {
     await cache.saveBusinesses('u1', [trading, kiosk]);
     await cache.saveBusinesses('u2', [trading]);
-    await cache.saveLocations('u1', kiosk, [warehouse]);
+    await pullLocations(db, kiosk.id, [warehouse]);
     await cache.saveAccess('u1', trading, access);
 
     await cache.forgetUser('u1');
@@ -96,7 +110,7 @@ void main() {
     await cache.saveBusinesses('u1', [trading, kiosk]);
     await cache.saveBusinesses('u2', [trading]);
     await cache.saveAccess('u2', trading, access);
-    await cache.saveLocations('u1', trading, [mainShop]);
+    await pullLocations(db, trading.id, [mainShop]);
 
     await cache.wipeBusiness('b1');
     expect((await cache.businesses('u1')).map((b) => b.id), ['b2']);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/sync/sync_widgets.dart';
 import '../l10n/app_localizations.dart';
 import 'localization/app_settings.dart';
 import 'localization/oromo_fallback.dart';
@@ -24,7 +25,9 @@ class StockApp extends ConsumerWidget {
         ...oromoFallbackDelegates,
       ],
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) => AutoLock(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => SyncLifecycle(
+        child: SyncNotices(child: AutoLock(child: child ?? const SizedBox.shrink())),
+      ),
       debugShowCheckedModeBanner: false,
     );
   }

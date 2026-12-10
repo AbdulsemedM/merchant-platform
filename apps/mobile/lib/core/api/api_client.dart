@@ -148,48 +148,6 @@ class ApiClient {
   Future<void> setLockAfter(String businessId, int minutes) =>
       _send('PATCH', '/businesses/$businessId', {'lockAfterMinutes': minutes});
 
-  // ---- Locations ----
-
-  Future<List<Location>> locations(String businessId) async =>
-      [for (final l in await _getList('/businesses/$businessId/locations')) Location.fromJson(l)];
-
-  /// [code] is suggested by the server from the name when omitted.
-  Future<Location> createLocation(
-    String businessId, {
-    required String id,
-    required LocationKind kind,
-    required String name,
-    String? code,
-    bool? canSell,
-  }) async => Location.fromJson(
-    await _post('/businesses/$businessId/locations', {
-      'id': id,
-      'kind': kind.name,
-      'name': name,
-      if (code != null && code.isNotEmpty) 'code': code,
-      'canSell': ?canSell,
-    }),
-  );
-
-  /// Only the given fields change; refused with `version_conflict` if someone changed it since [version].
-  Future<Location> updateLocation(
-    String businessId,
-    String locationId, {
-    required int version,
-    String? name,
-    String? code,
-    bool? canSell,
-    bool? active,
-  }) async => Location.fromJson(
-    await _send('PATCH', '/businesses/$businessId/locations/$locationId', {
-      'version': version,
-      'name': ?name,
-      'code': ?code,
-      'canSell': ?canSell,
-      'active': ?active,
-    }),
-  );
-
   // ---- Members ----
 
   Future<List<Member>> members(String businessId) async =>

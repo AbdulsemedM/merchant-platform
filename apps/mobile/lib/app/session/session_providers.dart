@@ -13,6 +13,7 @@ import '../../core/auth/session_store.dart';
 import '../../core/db/app_database.dart';
 import '../../core/db/identity_cache.dart';
 import '../localization/app_settings.dart';
+import 'sync_providers.dart';
 
 final sessionStoreProvider = Provider<SessionStore>((ref) => SecureSessionStore());
 final pinVaultProvider = Provider<PinVault>((ref) => PinVault());
@@ -227,38 +228,26 @@ class BusinessNotice extends Notifier<({String business, String code})?> {
 }
 
 /// The active person's access in the selected business: fresh from the API
-/// when online, the cached copy when not. Each time a business opens online,
-/// its locations are refreshed in the cache too. If the server says the
-/// person or this device no longer belongs, that local data is dropped
-/// (slice 1 spec §4.9–4.10).
+/// when online, the cached copy when not. If the server says the person or
+/// this device no longer belongs, that local data is dropped (slice 1 spec
+/// §4.9–4.10). Locations are not fetched here: they arrive through sync.
 final accessProvider = FutureProvider<BusinessAccess?>((ref) async {
   final userId = ref.watch(accountsProvider.select((a) => a.activeUserId));
   final business = ref.watch(selectedBusinessProvider);
   if (userId == null || business == null) return null;
-  final api = ref.read(apiClientProvider);
   final cache = ref.read(identityCacheProvider);
-
-  // Fetched alongside access. A failure here doesn't matter: the locations refresh next time.
-  Future<List<Location>?> fetchLocations() async {
-    try {
-      return await api.locations(business.id);
-    } on Exception {
-      return null;
-    }
-  }
-
   try {
-    final locations = fetchLocations();
-    final access = await api.access(business.id);
+    final access = await ref.read(apiClientProvider).access(business.id);
     await cache.saveAccess(userId, business, access);
-    if (await locations case final fresh?) await cache.saveLocations(userId, business, fresh);
     return access;
   } on NetworkException {
     return cache.access(userId, business.id);
   } on ApiException catch (e) {
     switch (e.code) {
       case 'device_revoked':
-        await cache.wipeBusiness(business.id);
+        // Its unsent changes go too (slice 2 spec §4.14).
+        await removedFromBusiness(ref, business.id);
+        return null;
       case 'access_removed' || 'business_not_found':
         await cache.removeMembership(userId, business.id);
       default:

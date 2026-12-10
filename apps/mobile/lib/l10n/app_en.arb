@@ -320,5 +320,111 @@
         "type": "int"
       }
     }
-  }
+  },
+  "syncTitle": "Sync",
+  "syncStateSynced": "All changes sent",
+  "syncStateSyncing": "Sending…",
+  "syncStateOffline": "Offline. Changes are sent when the phone is back online.",
+  "syncSignInToSend": "{count, plural, =1{Sign in to send the change waiting for {business}} other{Sign in to send the {count} changes waiting for {business}}}",
+  "@syncSignInToSend": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "syncLastSynced": "Last synced {time}",
+  "@syncLastSynced": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNever": "Not synced yet",
+  "syncWaiting": "{count, plural, =1{1 change waiting to be sent} other{{count} changes waiting to be sent}}",
+  "@syncWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncFailedCount": "{count, plural, =1{1 change was not accepted} other{{count} changes were not accepted}}",
+  "@syncFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncWaitingTitle": "Waiting to be sent",
+  "syncFailedTitle": "Not accepted",
+  "syncNowAction": "Sync now",
+  "syncDiscardAction": "Discard",
+  "syncDiscardConfirm": "Discard this change? It will not be sent, and it is undone on this phone.",
+  "syncAddLocation": "Add location {name}",
+  "@syncAddLocation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncChangeLocation": "Change location {name}",
+  "@syncChangeLocation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncOtherChange": "A change",
+  "syncMadeBy": "{person} · {time}",
+  "@syncMadeBy": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "syncSomeoneSignedOut": "Someone who signed out",
+  "syncConflictNotice": "{name} was changed on another phone. Your change was not saved.",
+  "@syncConflictNotice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unsentWarningTitle": "Changes not sent yet",
+  "unsentWarning": "{count, plural, =1{1 change made on this phone hasn't been sent yet. If you continue, it will still be sent when someone from {business} signs in.} other{{count} changes made on this phone haven't been sent yet. If you continue, they will still be sent when someone from {business} signs in.}}",
+  "@unsentWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "switcherUnsent": "{count, plural, =1{1 not sent} other{{count} not sent}}",
+  "@switcherUnsent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorAccessRemoved": "This person no longer has access to this business.",
+  "errorActorNotOnDevice": "The person who made this change has not signed in on this phone.",
+  "settingsSync": "Sync",
+  "locationCodeInUse": "Another location uses this code."
 }

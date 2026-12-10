@@ -11,8 +11,9 @@ void main() {
 
   Set<String> messageKeys(Map<String, dynamic> arb) => arb.keys.where((k) => !k.startsWith('@')).toSet();
 
+  // `{name}`, or `{count, plural, …}`; not the text of a plural case (`=1{Sign in…}`).
   Set<String> placeholders(String message) =>
-      RegExp(r'\{(\w+)').allMatches(message).map((m) => m.group(1)!).toSet();
+      RegExp(r'\{(\w+)[,}]').allMatches(message).map((m) => m.group(1)!).toSet();
 
   final en = load('en');
 

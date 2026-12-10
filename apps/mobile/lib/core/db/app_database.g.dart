@@ -1186,6 +1186,19 @@ class $CachedLocationsTable extends CachedLocations
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _staleMeta = const VerificationMeta('stale');
+  @override
+  late final GeneratedColumn<bool> stale = GeneratedColumn<bool>(
+    'stale',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("stale" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1197,6 +1210,7 @@ class $CachedLocationsTable extends CachedLocations
     active,
     version,
     position,
+    stale,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1279,6 +1293,12 @@ class $CachedLocationsTable extends CachedLocations
     } else if (isInserting) {
       context.missing(_positionMeta);
     }
+    if (data.containsKey('stale')) {
+      context.handle(
+        _staleMeta,
+        stale.isAcceptableOrUnknown(data['stale']!, _staleMeta),
+      );
+    }
     return context;
   }
 
@@ -1324,6 +1344,10 @@ class $CachedLocationsTable extends CachedLocations
         DriftSqlType.int,
         data['${effectivePrefix}position'],
       )!,
+      stale: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}stale'],
+      )!,
     );
   }
 
@@ -1341,10 +1365,16 @@ class LocationRow extends DataClass implements Insertable<LocationRow> {
   final String code;
   final bool canSell;
   final bool active;
+
+  /// The server's version; 0 for a location added on this phone and not sent yet.
   final int version;
 
-  /// The server's order.
+  /// The server's order. Locations added on this phone go last.
   final int position;
+
+  /// Set while a full resync runs (schema 3): rows the server no longer
+  /// sends are deleted when it finishes.
+  final bool stale;
   const LocationRow({
     required this.id,
     required this.businessId,
@@ -1355,6 +1385,7 @@ class LocationRow extends DataClass implements Insertable<LocationRow> {
     required this.active,
     required this.version,
     required this.position,
+    required this.stale,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1368,6 +1399,7 @@ class LocationRow extends DataClass implements Insertable<LocationRow> {
     map['active'] = Variable<bool>(active);
     map['version'] = Variable<int>(version);
     map['position'] = Variable<int>(position);
+    map['stale'] = Variable<bool>(stale);
     return map;
   }
 
@@ -1382,6 +1414,7 @@ class LocationRow extends DataClass implements Insertable<LocationRow> {
       active: Value(active),
       version: Value(version),
       position: Value(position),
+      stale: Value(stale),
     );
   }
 
@@ -1400,6 +1433,7 @@ class LocationRow extends DataClass implements Insertable<LocationRow> {
       active: serializer.fromJson<bool>(json['active']),
       version: serializer.fromJson<int>(json['version']),
       position: serializer.fromJson<int>(json['position']),
+      stale: serializer.fromJson<bool>(json['stale']),
     );
   }
   @override
@@ -1415,6 +1449,7 @@ class LocationRow extends DataClass implements Insertable<LocationRow> {
       'active': serializer.toJson<bool>(active),
       'version': serializer.toJson<int>(version),
       'position': serializer.toJson<int>(position),
+      'stale': serializer.toJson<bool>(stale),
     };
   }
 
@@ -1428,6 +1463,7 @@ class LocationRow extends DataClass implements Insertable<LocationRow> {
     bool? active,
     int? version,
     int? position,
+    bool? stale,
   }) => LocationRow(
     id: id ?? this.id,
     businessId: businessId ?? this.businessId,
@@ -1438,6 +1474,7 @@ class LocationRow extends DataClass implements Insertable<LocationRow> {
     active: active ?? this.active,
     version: version ?? this.version,
     position: position ?? this.position,
+    stale: stale ?? this.stale,
   );
   LocationRow copyWithCompanion(CachedLocationsCompanion data) {
     return LocationRow(
@@ -1452,6 +1489,7 @@ class LocationRow extends DataClass implements Insertable<LocationRow> {
       active: data.active.present ? data.active.value : this.active,
       version: data.version.present ? data.version.value : this.version,
       position: data.position.present ? data.position.value : this.position,
+      stale: data.stale.present ? data.stale.value : this.stale,
     );
   }
 
@@ -1466,7 +1504,8 @@ class LocationRow extends DataClass implements Insertable<LocationRow> {
           ..write('canSell: $canSell, ')
           ..write('active: $active, ')
           ..write('version: $version, ')
-          ..write('position: $position')
+          ..write('position: $position, ')
+          ..write('stale: $stale')
           ..write(')'))
         .toString();
   }
@@ -1482,6 +1521,7 @@ class LocationRow extends DataClass implements Insertable<LocationRow> {
     active,
     version,
     position,
+    stale,
   );
   @override
   bool operator ==(Object other) =>
@@ -1495,7 +1535,8 @@ class LocationRow extends DataClass implements Insertable<LocationRow> {
           other.canSell == this.canSell &&
           other.active == this.active &&
           other.version == this.version &&
-          other.position == this.position);
+          other.position == this.position &&
+          other.stale == this.stale);
 }
 
 class CachedLocationsCompanion extends UpdateCompanion<LocationRow> {
@@ -1508,6 +1549,7 @@ class CachedLocationsCompanion extends UpdateCompanion<LocationRow> {
   final Value<bool> active;
   final Value<int> version;
   final Value<int> position;
+  final Value<bool> stale;
   final Value<int> rowid;
   const CachedLocationsCompanion({
     this.id = const Value.absent(),
@@ -1519,6 +1561,7 @@ class CachedLocationsCompanion extends UpdateCompanion<LocationRow> {
     this.active = const Value.absent(),
     this.version = const Value.absent(),
     this.position = const Value.absent(),
+    this.stale = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CachedLocationsCompanion.insert({
@@ -1531,6 +1574,7 @@ class CachedLocationsCompanion extends UpdateCompanion<LocationRow> {
     required bool active,
     required int version,
     required int position,
+    this.stale = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        businessId = Value(businessId),
@@ -1551,6 +1595,7 @@ class CachedLocationsCompanion extends UpdateCompanion<LocationRow> {
     Expression<bool>? active,
     Expression<int>? version,
     Expression<int>? position,
+    Expression<bool>? stale,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1563,6 +1608,7 @@ class CachedLocationsCompanion extends UpdateCompanion<LocationRow> {
       if (active != null) 'active': active,
       if (version != null) 'version': version,
       if (position != null) 'position': position,
+      if (stale != null) 'stale': stale,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1577,6 +1623,7 @@ class CachedLocationsCompanion extends UpdateCompanion<LocationRow> {
     Value<bool>? active,
     Value<int>? version,
     Value<int>? position,
+    Value<bool>? stale,
     Value<int>? rowid,
   }) {
     return CachedLocationsCompanion(
@@ -1589,6 +1636,7 @@ class CachedLocationsCompanion extends UpdateCompanion<LocationRow> {
       active: active ?? this.active,
       version: version ?? this.version,
       position: position ?? this.position,
+      stale: stale ?? this.stale,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1623,6 +1671,9 @@ class CachedLocationsCompanion extends UpdateCompanion<LocationRow> {
     if (position.present) {
       map['position'] = Variable<int>(position.value);
     }
+    if (stale.present) {
+      map['stale'] = Variable<bool>(stale.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1641,6 +1692,7 @@ class CachedLocationsCompanion extends UpdateCompanion<LocationRow> {
           ..write('active: $active, ')
           ..write('version: $version, ')
           ..write('position: $position, ')
+          ..write('stale: $stale, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2877,6 +2929,7 @@ typedef $$CachedLocationsTableCreateCompanionBuilder =
       required bool active,
       required int version,
       required int position,
+      Value<bool> stale,
       Value<int> rowid,
     });
 typedef $$CachedLocationsTableUpdateCompanionBuilder =
@@ -2890,6 +2943,7 @@ typedef $$CachedLocationsTableUpdateCompanionBuilder =
       Value<bool> active,
       Value<int> version,
       Value<int> position,
+      Value<bool> stale,
       Value<int> rowid,
     });
 
@@ -2973,6 +3027,11 @@ class $$CachedLocationsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get stale => $composableBuilder(
+    column: $table.stale,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$CachedBusinessesTableFilterComposer get businessId {
     final $$CachedBusinessesTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -3046,6 +3105,11 @@ class $$CachedLocationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get stale => $composableBuilder(
+    column: $table.stale,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CachedBusinessesTableOrderingComposer get businessId {
     final $$CachedBusinessesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3102,6 +3166,9 @@ class $$CachedLocationsTableAnnotationComposer
 
   GeneratedColumn<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<bool> get stale =>
+      $composableBuilder(column: $table.stale, builder: (column) => column);
 
   $$CachedBusinessesTableAnnotationComposer get businessId {
     final $$CachedBusinessesTableAnnotationComposer composer = $composerBuilder(
@@ -3166,6 +3233,7 @@ class $$CachedLocationsTableTableManager
                 Value<bool> active = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<int> position = const Value.absent(),
+                Value<bool> stale = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CachedLocationsCompanion(
                 id: id,
@@ -3177,6 +3245,7 @@ class $$CachedLocationsTableTableManager
                 active: active,
                 version: version,
                 position: position,
+                stale: stale,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3190,6 +3259,7 @@ class $$CachedLocationsTableTableManager
                 required bool active,
                 required int version,
                 required int position,
+                Value<bool> stale = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CachedLocationsCompanion.insert(
                 id: id,
@@ -3201,6 +3271,7 @@ class $$CachedLocationsTableTableManager
                 active: active,
                 version: version,
                 position: position,
+                stale: stale,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

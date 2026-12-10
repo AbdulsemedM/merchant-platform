@@ -577,4 +577,141 @@ class AppLocalizationsEn extends AppLocalizations {
   String lockAfterMinutes(int count) {
     return 'After $count min without a touch';
   }
+
+  @override
+  String get syncTitle => 'Sync';
+
+  @override
+  String get syncStateSynced => 'All changes sent';
+
+  @override
+  String get syncStateSyncing => 'Sending…';
+
+  @override
+  String get syncStateOffline =>
+      'Offline. Changes are sent when the phone is back online.';
+
+  @override
+  String syncSignInToSend(int count, String business) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sign in to send the $count changes waiting for $business',
+      one: 'Sign in to send the change waiting for $business',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncLastSynced(String time) {
+    return 'Last synced $time';
+  }
+
+  @override
+  String get syncNever => 'Not synced yet';
+
+  @override
+  String syncWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes waiting to be sent',
+      one: '1 change waiting to be sent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncFailedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes were not accepted',
+      one: '1 change was not accepted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncWaitingTitle => 'Waiting to be sent';
+
+  @override
+  String get syncFailedTitle => 'Not accepted';
+
+  @override
+  String get syncNowAction => 'Sync now';
+
+  @override
+  String get syncDiscardAction => 'Discard';
+
+  @override
+  String get syncDiscardConfirm =>
+      'Discard this change? It will not be sent, and it is undone on this phone.';
+
+  @override
+  String syncAddLocation(String name) {
+    return 'Add location $name';
+  }
+
+  @override
+  String syncChangeLocation(String name) {
+    return 'Change location $name';
+  }
+
+  @override
+  String get syncOtherChange => 'A change';
+
+  @override
+  String syncMadeBy(String person, String time) {
+    return '$person · $time';
+  }
+
+  @override
+  String get syncSomeoneSignedOut => 'Someone who signed out';
+
+  @override
+  String syncConflictNotice(String name) {
+    return '$name was changed on another phone. Your change was not saved.';
+  }
+
+  @override
+  String get unsentWarningTitle => 'Changes not sent yet';
+
+  @override
+  String unsentWarning(int count, String business) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count changes made on this phone haven\'t been sent yet. If you continue, they will still be sent when someone from $business signs in.',
+      one:
+          '1 change made on this phone hasn\'t been sent yet. If you continue, it will still be sent when someone from $business signs in.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String switcherUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count not sent',
+      one: '1 not sent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get errorAccessRemoved =>
+      'This person no longer has access to this business.';
+
+  @override
+  String get errorActorNotOnDevice =>
+      'The person who made this change has not signed in on this phone.';
+
+  @override
+  String get settingsSync => 'Sync';
+
+  @override
+  String get locationCodeInUse => 'Another location uses this code.';
 }

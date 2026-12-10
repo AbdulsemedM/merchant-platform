@@ -8,6 +8,7 @@ import '../../app/session/session_providers.dart';
 import '../../core/api/error_text.dart';
 import '../../core/utils/date_display.dart';
 import '../../l10n/app_localizations.dart';
+import '../sync/sync_widgets.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -77,6 +78,7 @@ class SettingsScreen extends ConsumerWidget {
               if (access.isOwner) _LockAfterTile(minutes: access.lockAfterMinutes),
             ],
             const Divider(),
+            _Link(key: const ValueKey('settings-sync'), icon: Icons.sync, label: l10n.settingsSync, route: Routes.sync),
             _Link(key: const ValueKey('settings-change-pin'), icon: Icons.pin, label: l10n.changePinAction, route: Routes.changePin),
             const _BiometricSwitch(),
             ListTile(
@@ -90,7 +92,7 @@ class SettingsScreen extends ConsumerWidget {
               key: const ValueKey('sign-out'),
               leading: const Icon(Icons.logout),
               title: Text(l10n.signOutAction),
-              onTap: () => ref.read(accountsProvider.notifier).signOut(),
+              onTap: () => signOutAfterWarning(context, ref),
             ),
           ],
         ],

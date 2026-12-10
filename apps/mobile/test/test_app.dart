@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stock_mobile/app/app.dart';
 import 'package:stock_mobile/app/localization/app_settings.dart';
 import 'package:stock_mobile/app/session/session_providers.dart';
+import 'package:stock_mobile/app/session/sync_providers.dart';
 import 'package:stock_mobile/core/api/api_client.dart';
 import 'package:stock_mobile/core/api/api_error.dart';
 import 'package:stock_mobile/core/api/models.dart';
@@ -16,6 +17,8 @@ import 'package:stock_mobile/core/auth/biometrics.dart';
 import 'package:stock_mobile/core/auth/pin_vault.dart';
 import 'package:stock_mobile/core/auth/session_store.dart';
 import 'package:stock_mobile/core/db/app_database.dart';
+import 'package:stock_mobile/core/sync/entities.dart';
+import 'package:synclane/synclane.dart';
 
 /// Stands in for the API in widget tests. Set the fields to shape answers.
 class FakeApi extends ApiClient {
@@ -112,7 +115,11 @@ class FakeApi extends ApiClient {
 
   // ---- Administration ----
 
+  /// The server's locations of [shop], served to the phone through [sync].
   List<Location> locationList = [mainShop];
+
+  /// The sync endpoints of this fake server.
+  late final sync = FakeSyncServer(this);
   List<Member> memberList = [];
   List<Device> deviceList = [];
 
@@ -126,42 +133,6 @@ class FakeApi extends ApiClient {
       writeError = null;
       throw e;
     }
-  }
-
-  @override
-  Future<List<Location>> locations(String businessId) async {
-    if (offline) throw const NetworkException();
-    // Location ids are unique across businesses, as on the server.
-    return businessId == shop.id ? locationList : const [];
-  }
-
-  @override
-  Future<Location> createLocation(
-    String businessId, {
-    required String id,
-    required LocationKind kind,
-    required String name,
-    String? code,
-    bool? canSell,
-  }) async {
-    await _write({'op': 'createLocation', 'id': id, 'kind': kind, 'name': name, 'code': code, 'canSell': canSell});
-    final location = Location(id: id, kind: kind, name: name, code: code ?? 'XX', canSell: canSell ?? true, active: true, version: 1);
-    locationList = [...locationList, location];
-    return location;
-  }
-
-  @override
-  Future<Location> updateLocation(
-    String businessId,
-    String locationId, {
-    required int version,
-    String? name,
-    String? code,
-    bool? canSell,
-    bool? active,
-  }) async {
-    await _write({'op': 'updateLocation', 'id': locationId, 'version': version, 'name': name, 'code': code, 'canSell': canSell, 'active': active});
-    return locationList.firstWhere((l) => l.id == locationId);
   }
 
   @override
@@ -293,6 +264,10 @@ Future<FakeApi> pumpApp(
       apiClientProvider.overrideWith((ref) => fake),
       appDatabaseProvider.overrideWithValue(db ?? memoryDatabase()),
       biometricsProvider.overrideWithValue(biometrics ?? FakeBiometrics()),
+      syncTransportProvider.overrideWithValue(fake.sync),
+      connectivityProvider.overrideWithValue(null),
+      // No timers left behind: no periodic sync, and triggers run on the next pump.
+      syncTimingProvider.overrideWithValue(const SyncTiming(interval: null, debounce: Duration.zero)),
     ],
   );
   addTearDown(container.dispose);
@@ -315,6 +290,7 @@ Future<void> tap(WidgetTester tester, String key) async {
     await tester.scrollUntilVisible(find.byKey(ValueKey(key)), 200, scrollable: find.byType(Scrollable).hitTestable().first);
   }
   await tester.ensureVisible(find.byKey(ValueKey(key)));
+  await tester.pump();
   await tester.tap(find.byKey(ValueKey(key)));
   await tester.pumpAndSettle();
 }
@@ -356,3 +332,147 @@ class FakeBiometrics implements Biometrics {
     return passes;
   }
 }
+
+/// The API's sync side (slice 2 spec §7) for [shop]: location writes with
+/// idempotency keys and versions, and the change feeds. Every pull sends
+/// the server's current locations whole, which upserts the same rows.
+class FakeSyncServer implements SyncTransport {
+  FakeSyncServer(this.api);
+
+  final FakeApi api;
+
+  /// No connection: every request fails as a network error.
+  bool offline = false;
+
+  /// Every request that reached the server, as the phone sent it.
+  final List<SyncRequest> requests = [];
+
+  /// The next write answers with this error instead, then clears.
+  ({int status, String code})? writeError;
+
+  /// The next locations pull answers 410: what the phone may see changed (spec §4.8).
+  bool expireCursor = false;
+
+  /// The next pull of a business answers `403 device_revoked`.
+  final Set<String> revoked = {};
+
+  final Map<String, SyncResponse> _answered = {};
+
+  List<SyncRequest> get writes => [for (final r in requests) if (r.method != SyncHttpMethod.get) r];
+
+  @override
+  Future<SyncResponse> send(SyncRequest request) async {
+    if (offline) throw const SyncTransportException('offline', category: SyncErrorCategory.network);
+    requests.add(request);
+    final segments = request.path.split('/').where((s) => s.isNotEmpty).toList();
+    final businessId = segments[1];
+    if (revoked.contains(businessId)) return _error(403, 'device_revoked');
+    final rest = segments.skip(2).join('/');
+    if (request.method == SyncHttpMethod.get) return _pull(businessId, rest);
+    // Exactly once: a repeat of an applied change gets the first answer. A
+    // refusal is not stored (its transaction rolled back), so a retry runs again.
+    final key = request.idempotencyKey!;
+    if (_answered[key] case final answer?) return answer;
+    final answer = _write(request, rest);
+    if (answer.isSuccessful) _answered[key] = answer;
+    return answer;
+  }
+
+  SyncResponse _pull(String businessId, String path) {
+    if (expireCursor && path == 'sync/locations/changes') {
+      expireCursor = false;
+      return _error(410, 'cursor_expired');
+    }
+    final changes = switch (path) {
+      'sync/locations/changes' when businessId == shop.id => [
+        for (final l in api.locationList) {'entityId': l.id, 'type': 'upsert', 'data': locationJson(l), 'version': l.version},
+      ],
+      _ => const <Map<String, Object?>>[],
+    };
+    return SyncResponse(statusCode: 200, body: {'changes': changes, 'nextCursor': '1.000000000000', 'hasMore': false});
+  }
+
+  SyncResponse _write(SyncRequest request, String path) {
+    if (writeError case final e?) {
+      writeError = null;
+      return _error(e.status, e.code);
+    }
+    final body = request.body! as Map<String, Object?>;
+    if (request.method == SyncHttpMethod.post && path == 'locations') {
+      final created = Location(
+        id: body['id']! as String,
+        kind: LocationKind.values.byName(body['kind']! as String),
+        name: body['name']! as String,
+        code: (body['code'] as String?) ?? 'BA',
+        canSell: body['canSell']! as bool,
+        active: true,
+        version: 1,
+      );
+      api.locationList = [...api.locationList, created];
+      return _ok(201, created);
+    }
+    final id = path.split('/').last;
+    final current = api.locationList.firstWhere((l) => l.id == id);
+    final base = int.tryParse((request.headers['If-Match'] ?? '').replaceAll('"', ''));
+    if (base != null && base != current.version) {
+      return SyncResponse(
+        statusCode: 412,
+        body: {'code': 'version_conflict', 'message': '', 'details': {'current': locationJson(current)}},
+      );
+    }
+    final updated = Location(
+      id: id,
+      kind: current.kind,
+      name: (body['name'] as String?) ?? current.name,
+      code: (body['code'] as String?) ?? current.code,
+      canSell: (body['canSell'] as bool?) ?? current.canSell,
+      active: (body['active'] as bool?) ?? current.active,
+      version: current.version + 1,
+    );
+    api.locationList = [for (final l in api.locationList) l.id == id ? updated : l];
+    return _ok(200, updated);
+  }
+
+  /// Someone else changed [id] on the server.
+  void changeElsewhere(String id, {required String name}) {
+    api.locationList = [
+      for (final l in api.locationList)
+        l.id == id
+            ? Location(id: l.id, kind: l.kind, name: name, code: l.code, canSell: l.canSell, active: l.active, version: l.version + 1)
+            : l,
+    ];
+  }
+
+  SyncResponse _ok(int status, Location l) =>
+      SyncResponse(statusCode: status, headers: {'etag': '"${l.version}"'}, body: locationJson(l), serverVersion: '"${l.version}"');
+
+  SyncResponse _error(int status, String code) =>
+      SyncResponse(statusCode: status, body: {'code': code, 'message': '', 'details': <String, Object?>{}});
+
+  @override
+  Future<void> close() async {}
+}
+
+/// Saves [locations] of [businessId] as a pull from the server would. The
+/// business must be on the phone already.
+Future<void> pullLocations(AppDatabase db, String businessId, List<Location> locations) => LocationsAdapter(db).applyRemoteChanges([
+  for (final l in locations)
+    RemoteChange(
+      accountId: businessId,
+      entityName: 'locations',
+      entityId: l.id,
+      type: RemoteChangeType.upsert,
+      data: locationJson(l),
+      version: '${l.version}',
+    ),
+]);
+
+Map<String, Object?> locationJson(Location l) => {
+  'id': l.id,
+  'kind': l.kind.name,
+  'name': l.name,
+  'code': l.code,
+  'canSell': l.canSell,
+  'active': l.active,
+  'version': l.version,
+};

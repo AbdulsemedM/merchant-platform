@@ -131,7 +131,8 @@ The OpenAPI contract documents both headers and every status in §5.
 - **Storage:** `DriftSyncStorage(appDatabase)` in shared mode, so a local write and its queued operation commit together (ADR 0001). synclane's own tables (`synclane_*`) live next to ours and have their own migrations.
 - **Entities:** `locations` (push and pull) and `business` (pull only), each with an adapter that writes the slice 1 `cached_locations` and `cached_businesses` tables. These tables become the synced copies: the app writes to them directly, then enqueues the operation.
 - **Transport:** `DioSyncTransport` on the app's API base URL. `SyncAuthentication.accessToken(businessId)` picks the carrier (§4.1): the person using the app, if they are a member, else another signed-in member. A request builder puts `X-Actor-Id` from the operation's payload into the header.
-- **Triggers:** `SyncLaneFlutter` with `connectivity_plus` as the connectivity hint and a 5-minute interval (§4.10).
+- **Triggers:** `SyncLaneFlutter` with `connectivity_plus` as the connectivity hint and a 5-minute interval (§4.10). **Sync now** and the connection coming back send at once what was waiting for the network, rather than when its retry delay ends (up to 5 minutes): synclane 1.3 `syncNow(retryNow: true)`. While the app is locked, the business selected last keeps syncing, carried by whoever in it is signed in on the phone.
+- **Versions offline:** a location added on the phone and not sent yet has version 0. A change to it waits for the create, and synclane moves it to the version the create gets, so it is still checked against the server's version.
 - **Status:** a sync indicator on Home (nothing when everything is sent; a count when changes are waiting; a warning when something failed), the sync screen (§3.3), and pending counts in the business switcher.
 - **Writes offline:** the location form in slice 1 currently needs a connection. In this slice it saves locally and queues the change, so an owner can add or rename a location offline.
 - **Strings** in en, am and om for every state and error above.
@@ -161,10 +162,25 @@ The OpenAPI contract documents both headers and every status in §5.
 9. The sync indicator, the sync screen and the switcher's pending counts are correct in am, om and en, offline and online.
 10. The OpenAPI contract is regenerated; CI's drift check, unit tests and e2e tests pass.
 
+### Where each criterion is proven
+
+| # | Status | Evidence |
+|---|---|---|
+| 1 | Met | Phone: `sync_flow_test.dart` (criterion 1) adds and renames a location offline; both show at once; back online, the create and the rename each reach the server once, the rename based on the version the create got, and the code the server chose replaces the empty one. Another phone's change shows after the next sync (same file). API: `sync.e2e-spec.ts` idempotency. |
+| 2 | Met | `sync.e2e-spec.ts`: a repeated create gives one record, one audit row and the same answer; concurrent repeats wait for the first; the same key with another body is `422`. |
+| 3 | Met | API: `sync.e2e-spec.ts` records the actor from `X-Actor-Id`, refuses one who never signed in on the phone (`403 actor_not_on_device`), and checks the actor's permissions, not the carrier's. Phone: `sync_flow_test.dart` (criterion 3): two owners on one phone, each change sent with its own `X-Actor-Id`. |
+| 4 | Met | `sync.e2e-spec.ts` quarantine: `202`, nothing else changes, and work queued after it goes through. |
+| 5 | Met | API: `sync.e2e-spec.ts` versions (`412` with the current state, new version in `ETag`). Phone: `sync_flow_test.dart` (criterion 5): the server's version is kept and the person is told. |
+| 6 | Met | API: `sync.e2e-spec.ts` pull filtering, `410` when visibility changes, and the pull for everyone signed in together. Phone: `sync_flow_test.dart` (criterion 6): after a `410`, locations the server no longer sends are removed; `sync_unit_test.dart`: locations not sent yet are kept. |
+| 7 | Met | `sync.e2e-spec.ts` feed order: two open transactions, numbers in commit order. |
+| 8 | Met | `sync_flow_test.dart` (criterion 8): `device_revoked` wipes the business and its queued work, and another business's queued work stays. |
+| 9 | Met | `sync_flow_test.dart` (criterion 9) in am, om and en: the Home indicator, the sync screen offline and after syncing. The switcher's counts, the warning before signing out, and refused changes (reason, Try again, Discard) are in the same file, in English. |
+| 10 | Met | API CI passes. The mobile job resolves synclane 1.3.0 and synclane_flutter 1.2.0 from pub.dev; analysis, unit and widget tests pass. |
+
 ## 11. Open items (need a decision before or during build)
 
 1. **Members and permissions stay online in this slice.** Syncing them would let an owner manage staff offline. But member rows hold email addresses, which a phone shared with a cashier would then store. Proposal: keep slice 1's online admin with its read-only cache, and revisit in slice 10.
-2. **synclane: delete one account's operations.** Needed for §4.14. Proposal: add `OperationQueue.purgeAccount(accountId)` to synclane (storage contract, Drift and in-memory storage, contract tests), released as synclane 1.1, then pin it here. This is a change to the synclane repository, so it needs your go-ahead (ADR 0001: gaps are fixed upstream).
+2. **synclane: delete one account's operations.** Decided: `SyncEngine.purgeAccount(accountId)`, merged as synclane 1.2.0 (PR #12). Released on pub.dev. A second gap, found while building: **Sync now** didn't send what was waiting for its retry delay. Fixed by synclane PR #14 (`retryNow`), released as synclane 1.3.0 and synclane_flutter 1.2.0.
 3. **New dependency:** `connectivity_plus`, used only as the "back online" trigger. synclane works without it, but then retries wait for the next app resume or the 5-minute interval.
 4. **Background sync** (WorkManager) is left out (§4.10). If interviews show shop phones stay closed for long stretches with work queued, it can be added without changing anything else here.
 5. **Slice 1 criterion 4** (`403` on another shop's routes) still waits for the first route limited to one shop, which is slice 3 or 4. §4.7's pull filter is the same rule applied to reads.

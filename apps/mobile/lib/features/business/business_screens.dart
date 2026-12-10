@@ -9,6 +9,7 @@ import '../../core/api/api_error.dart';
 import '../../core/api/error_text.dart';
 import '../../core/api/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../sync/sync_widgets.dart';
 
 /// The active person's businesses and invitations. Offline, the businesses
 /// they last saw (invitations need the server, so none are shown).
@@ -71,7 +72,7 @@ class _BusinessesScreenState extends ConsumerState<BusinessesScreen> {
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: l10n.signOutAction,
-            onPressed: () => ref.read(accountsProvider.notifier).signOut(),
+            onPressed: () => signOutAfterWarning(context, ref),
           ),
         ],
       ),

@@ -9,6 +9,7 @@ import '../../app/session/session_providers.dart';
 import '../../core/auth/pin_vault.dart';
 import '../../core/auth/session_store.dart';
 import '../../l10n/app_localizations.dart';
+import '../sync/sync_widgets.dart';
 
 /// Dots for the digits typed, and a big 3×4 keypad.
 class PinPad extends StatelessWidget {
@@ -244,7 +245,9 @@ class _LockScreenState extends ConsumerState<LockScreen> {
   }
 
   Future<void> _forgot() async {
-    await ref.read(accountsProvider.notifier).forget(_chosen!.user.id);
+    final userId = _chosen!.user.id;
+    if (!await confirmUnsentWork(context, ref, userId)) return;
+    await ref.read(accountsProvider.notifier).forget(userId);
     if (mounted) context.go(Routes.signIn);
   }
 

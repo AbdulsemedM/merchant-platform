@@ -1119,6 +1119,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'After {count} min without a touch'**
   String lockAfterMinutes(int count);
+
+  /// No description provided for @syncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncTitle;
+
+  /// No description provided for @syncStateSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'All changes sent'**
+  String get syncStateSynced;
+
+  /// No description provided for @syncStateSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get syncStateSyncing;
+
+  /// No description provided for @syncStateOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline. Changes are sent when the phone is back online.'**
+  String get syncStateOffline;
+
+  /// No description provided for @syncSignInToSend.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Sign in to send the change waiting for {business}} other{Sign in to send the {count} changes waiting for {business}}}'**
+  String syncSignInToSend(int count, String business);
+
+  /// No description provided for @syncLastSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {time}'**
+  String syncLastSynced(String time);
+
+  /// No description provided for @syncNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get syncNever;
+
+  /// No description provided for @syncWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waiting to be sent} other{{count} changes waiting to be sent}}'**
+  String syncWaiting(int count);
+
+  /// No description provided for @syncFailedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change was not accepted} other{{count} changes were not accepted}}'**
+  String syncFailedCount(int count);
+
+  /// No description provided for @syncWaitingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to be sent'**
+  String get syncWaitingTitle;
+
+  /// No description provided for @syncFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted'**
+  String get syncFailedTitle;
+
+  /// No description provided for @syncNowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNowAction;
+
+  /// No description provided for @syncDiscardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get syncDiscardAction;
+
+  /// No description provided for @syncDiscardConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this change? It will not be sent, and it is undone on this phone.'**
+  String get syncDiscardConfirm;
+
+  /// No description provided for @syncAddLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Add location {name}'**
+  String syncAddLocation(String name);
+
+  /// No description provided for @syncChangeLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Change location {name}'**
+  String syncChangeLocation(String name);
+
+  /// No description provided for @syncOtherChange.
+  ///
+  /// In en, this message translates to:
+  /// **'A change'**
+  String get syncOtherChange;
+
+  /// No description provided for @syncMadeBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{person} · {time}'**
+  String syncMadeBy(String person, String time);
+
+  /// No description provided for @syncSomeoneSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone who signed out'**
+  String get syncSomeoneSignedOut;
+
+  /// No description provided for @syncConflictNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was changed on another phone. Your change was not saved.'**
+  String syncConflictNotice(String name);
+
+  /// No description provided for @unsentWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes not sent yet'**
+  String get unsentWarningTitle;
+
+  /// No description provided for @unsentWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change made on this phone hasn\'t been sent yet. If you continue, it will still be sent when someone from {business} signs in.} other{{count} changes made on this phone haven\'t been sent yet. If you continue, they will still be sent when someone from {business} signs in.}}'**
+  String unsentWarning(int count, String business);
+
+  /// No description provided for @switcherUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 not sent} other{{count} not sent}}'**
+  String switcherUnsent(int count);
+
+  /// No description provided for @errorAccessRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'This person no longer has access to this business.'**
+  String get errorAccessRemoved;
+
+  /// No description provided for @errorActorNotOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'The person who made this change has not signed in on this phone.'**
+  String get errorActorNotOnDevice;
+
+  /// No description provided for @settingsSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get settingsSync;
+
+  /// No description provided for @locationCodeInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Another location uses this code.'**
+  String get locationCodeInUse;
 }
 
 class _AppLocalizationsDelegate
