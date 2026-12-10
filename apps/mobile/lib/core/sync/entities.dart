@@ -1,7 +1,9 @@
 import 'package:drift/drift.dart';
 import 'package:synclane/synclane.dart';
 
+import '../catalog/name_search.dart';
 import '../db/app_database.dart';
+import 'business_transport.dart';
 
 // The synced entities (slice 2 spec §8). The account of every change is a
 // business (ADR 0001), so each adapter writes the rows of the business the
@@ -12,6 +14,10 @@ import '../db/app_database.dart';
 abstract final class SyncedEntity {
   static const business = 'business';
   static const locations = 'locations';
+  static const categories = 'categories';
+  static const priceLevels = 'price-levels';
+  static const products = 'products';
+  static const prices = 'prices';
 }
 
 /// The registry, in pull order: the business row first, then its locations.
@@ -34,6 +40,58 @@ SyncEntityRegistry syncEntities(AppDatabase db) => SyncEntityRegistry([
     remoteStateFrom: remoteStateFromApi,
     pull: const PullEndpoint('/sync/locations/changes'),
     adapter: LocationsAdapter(db),
+  ),
+  // The catalog (slice 3 spec §7). The server's version wins every conflict,
+  // and the person is told (§3.5, ADR 0001).
+  SyncEntity(
+    name: SyncedEntity.categories,
+    endpoint: const RestEndpoint(create: '/categories', update: '/categories/{id}'),
+    serverIdFrom: null,
+    conflictResolver: ConflictStrategy.serverWins.resolver(),
+    remoteStateFrom: remoteStateFromApi,
+    pull: const PullEndpoint('/sync/categories/changes'),
+    adapter: CategoriesAdapter(db),
+  ),
+  SyncEntity(
+    name: SyncedEntity.priceLevels,
+    endpoint: const RestEndpoint(create: '/price-levels', update: '/price-levels/{id}'),
+    serverIdFrom: null,
+    conflictResolver: ConflictStrategy.serverWins.resolver(),
+    remoteStateFrom: remoteStateFromApi,
+    pull: const PullEndpoint('/sync/price-levels/changes'),
+    adapter: PriceLevelsAdapter(db),
+  ),
+  SyncEntity(
+    name: SyncedEntity.products,
+    endpoint: const RestEndpoint(create: '/products', update: '/products/{id}'),
+    // A product filed under a category made offline waits for it.
+    references: const {'categoryId': SyncedEntity.categories},
+    serverIdFrom: null,
+    conflictResolver: ConflictStrategy.serverWins.resolver(),
+    remoteStateFrom: remoteStateFromApi,
+    pull: const PullEndpoint('/sync/products/changes'),
+    adapter: ProductsAdapter(db),
+  ),
+  SyncEntity(
+    name: SyncedEntity.prices,
+    // One record per unit, level and location, its id derived from them:
+    // every write is a PUT, "no price yet" being version 0 (§4.5).
+    endpoint: const RestEndpoint(
+      create: '/prices/{id}',
+      update: '/prices/{id}',
+      createMethod: SyncHttpMethod.put,
+      updateMethod: SyncHttpMethod.put,
+    ),
+    references: const {
+      productKey: SyncedEntity.products,
+      'priceLevelId': SyncedEntity.priceLevels,
+      'locationId': SyncedEntity.locations,
+    },
+    serverIdFrom: null,
+    conflictResolver: ConflictStrategy.serverWins.resolver(),
+    remoteStateFrom: remoteStateFromApi,
+    pull: const PullEndpoint('/sync/prices/changes'),
+    adapter: PricesAdapter(db),
   ),
 ]);
 
@@ -173,6 +231,16 @@ class BusinessAdapter extends SyncEntityAdapter {
       await (_db.update(_db.cachedBusinesses)..where((b) => b.id.equals(id))).write(
         CachedBusinessesCompanion(name: Value(data['name']! as String), phone: Value(data['phone'] as String?)),
       );
+      // Older feed rows have no price or tax settings: they mean the defaults.
+      final tax = data['tax'];
+      await (_db.update(_db.cachedBusinesses)..where((b) => b.id.equals(id))).write(
+        CachedBusinessesCompanion(
+          pricesPerLocation: Value((data['pricesPerLocation'] as bool?) ?? false),
+          taxName: Value(tax is Map<String, Object?> ? tax['name'] as String? : null),
+          taxRateBp: Value(tax is Map<String, Object?> ? tax['rateBp'] as int? : null),
+          taxIncluded: Value(tax is Map<String, Object?> ? (tax['included'] as bool?) ?? true : true),
+        ),
+      );
       if (data['lockAfterMinutes'] case final int minutes) {
         await (_db.update(_db.cachedAccess)..where((a) => a.businessId.equals(id))).write(
           CachedAccessCompanion(lockAfterMinutes: Value(minutes)),
@@ -180,4 +248,236 @@ class BusinessAdapter extends SyncEntityAdapter {
       }
     }
   }
+}
+
+
+// ---- Catalog (slice 3 spec §8) ----
+
+/// What the catalog adapters share with [LocationsAdapter]: a change made
+/// here and not settled yet keeps the person's version; an acknowledgement
+/// stores the server's version; a full resync deletes what the server no
+/// longer sends, except records made here and not sent yet (version 0).
+abstract class _CatalogAdapter extends SyncEntityAdapter {
+  const _CatalogAdapter(this.db);
+
+  final AppDatabase db;
+
+  Future<void> upsert(String businessId, String id, Map<String, Object?> data);
+  Future<void> setVersion(String id, int version);
+  Future<void> clearStale(String id);
+  Future<void> markStale(String businessId);
+  Future<void> deleteStale(String businessId);
+
+  @override
+  Future<void> applyRemoteChanges(List<RemoteChange> changes) async {
+    if (changes.isEmpty) return;
+    final businessId = changes.first.accountId!;
+    if (!await _hasBusiness(db, businessId)) return;
+    for (final change in changes) {
+      switch (change.type) {
+        case RemoteChangeType.delete:
+          // The catalog is archived, never deleted (§4.7).
+          continue;
+        case RemoteChangeType.upsert when change.hasPendingLocalChanges:
+          await clearStale(change.entityId);
+        case RemoteChangeType.upsert:
+          await upsert(businessId, change.entityId, change.data!);
+      }
+    }
+  }
+
+  @override
+  Future<void> applyAcknowledgement(SyncAcknowledgement acknowledgement) async {
+    final version = switch (acknowledgement.data?['version']) {
+      final int v => v,
+      _ => parseVersion(acknowledgement.serverVersion),
+    };
+    if (version != null) await setVersion(acknowledgement.entityId, version);
+  }
+
+  @override
+  Future<void> prepareFullResyncFor(String accountId) => markStale(accountId);
+
+  @override
+  Future<void> completeFullResyncFor(String accountId) => deleteStale(accountId);
+}
+
+class CategoriesAdapter extends _CatalogAdapter {
+  const CategoriesAdapter(super.db);
+
+  $CachedCategoriesTable get _t => db.cachedCategories;
+
+  @override
+  Future<void> upsert(String businessId, String id, Map<String, Object?> data) => db
+      .into(_t)
+      .insertOnConflictUpdate(
+        CachedCategoriesCompanion.insert(
+          id: id,
+          businessId: businessId,
+          name: data['name']! as String,
+          sort: Value((data['sort'] as int?) ?? 0),
+          archived: Value((data['archived'] as bool?) ?? false),
+          version: data['version']! as int,
+          stale: const Value(false),
+        ),
+      );
+
+  @override
+  Future<void> setVersion(String id, int version) =>
+      (db.update(_t)..where((r) => r.id.equals(id))).write(CachedCategoriesCompanion(version: Value(version)));
+
+  @override
+  Future<void> clearStale(String id) =>
+      (db.update(_t)..where((r) => r.id.equals(id))).write(const CachedCategoriesCompanion(stale: Value(false)));
+
+  @override
+  Future<void> markStale(String businessId) => (db.update(_t)
+        ..where((r) => r.businessId.equals(businessId) & r.version.isBiggerThanValue(0)))
+      .write(const CachedCategoriesCompanion(stale: Value(true)));
+
+  @override
+  Future<void> deleteStale(String businessId) =>
+      (db.delete(_t)..where((r) => r.businessId.equals(businessId) & r.stale.equals(true))).go();
+}
+
+class PriceLevelsAdapter extends _CatalogAdapter {
+  const PriceLevelsAdapter(super.db);
+
+  $CachedPriceLevelsTable get _t => db.cachedPriceLevels;
+
+  @override
+  Future<void> upsert(String businessId, String id, Map<String, Object?> data) => db
+      .into(_t)
+      .insertOnConflictUpdate(
+        CachedPriceLevelsCompanion.insert(
+          id: id,
+          businessId: businessId,
+          levelKey: Value(data['key'] as String?),
+          name: Value(data['name'] as String?),
+          sort: Value((data['sort'] as int?) ?? 0),
+          archived: Value((data['archived'] as bool?) ?? false),
+          version: data['version']! as int,
+          stale: const Value(false),
+        ),
+      );
+
+  @override
+  Future<void> setVersion(String id, int version) =>
+      (db.update(_t)..where((r) => r.id.equals(id))).write(CachedPriceLevelsCompanion(version: Value(version)));
+
+  @override
+  Future<void> clearStale(String id) =>
+      (db.update(_t)..where((r) => r.id.equals(id))).write(const CachedPriceLevelsCompanion(stale: Value(false)));
+
+  @override
+  Future<void> markStale(String businessId) => (db.update(_t)
+        ..where((r) => r.businessId.equals(businessId) & r.version.isBiggerThanValue(0)))
+      .write(const CachedPriceLevelsCompanion(stale: Value(true)));
+
+  @override
+  Future<void> deleteStale(String businessId) =>
+      (db.delete(_t)..where((r) => r.businessId.equals(businessId) & r.stale.equals(true))).go();
+}
+
+/// A product and its units, written together: they share one version.
+class ProductsAdapter extends _CatalogAdapter {
+  const ProductsAdapter(super.db);
+
+  $CachedProductsTable get _t => db.cachedProducts;
+
+  @override
+  Future<void> upsert(String businessId, String id, Map<String, Object?> data) async {
+    final name = data['name']! as String;
+    await db
+        .into(_t)
+        .insertOnConflictUpdate(
+          CachedProductsCompanion.insert(
+            id: id,
+            businessId: businessId,
+            name: name,
+            nameNorm: normalizeName(name),
+            categoryId: Value(data['categoryId'] as String?),
+            code: Value(data['code'] as String?),
+            taxExempt: Value((data['taxExempt'] as bool?) ?? false),
+            archived: Value((data['archived'] as bool?) ?? false),
+            version: data['version']! as int,
+            stale: const Value(false),
+          ),
+        );
+    for (final raw in (data['units'] as List<Object?>?) ?? const []) {
+      final u = raw! as Map<String, Object?>;
+      await db
+          .into(db.cachedProductUnits)
+          .insertOnConflictUpdate(
+            CachedProductUnitsCompanion.insert(
+              id: u['id']! as String,
+              businessId: businessId,
+              productId: id,
+              unitKey: Value(u['key'] as String?),
+              name: Value(u['name'] as String?),
+              factorMilli: u['factorMilli']! as int,
+              isBase: u['isBase']! as bool,
+              sort: Value((u['sort'] as int?) ?? 0),
+              archived: Value((u['archived'] as bool?) ?? false),
+            ),
+          );
+    }
+  }
+
+  @override
+  Future<void> setVersion(String id, int version) =>
+      (db.update(_t)..where((r) => r.id.equals(id))).write(CachedProductsCompanion(version: Value(version)));
+
+  @override
+  Future<void> clearStale(String id) =>
+      (db.update(_t)..where((r) => r.id.equals(id))).write(const CachedProductsCompanion(stale: Value(false)));
+
+  @override
+  Future<void> markStale(String businessId) => (db.update(_t)
+        ..where((r) => r.businessId.equals(businessId) & r.version.isBiggerThanValue(0)))
+      .write(const CachedProductsCompanion(stale: Value(true)));
+
+  @override
+  Future<void> deleteStale(String businessId) =>
+      (db.delete(_t)..where((r) => r.businessId.equals(businessId) & r.stale.equals(true))).go();
+}
+
+class PricesAdapter extends _CatalogAdapter {
+  const PricesAdapter(super.db);
+
+  $CachedPricesTable get _t => db.cachedPrices;
+
+  @override
+  Future<void> upsert(String businessId, String id, Map<String, Object?> data) => db
+      .into(_t)
+      .insertOnConflictUpdate(
+        CachedPricesCompanion.insert(
+          id: id,
+          businessId: businessId,
+          productUnitId: data['productUnitId']! as String,
+          priceLevelId: data['priceLevelId']! as String,
+          locationId: Value(data['locationId'] as String?),
+          priceSantim: Value(data['priceSantim'] as int?),
+          version: data['version']! as int,
+          stale: const Value(false),
+        ),
+      );
+
+  @override
+  Future<void> setVersion(String id, int version) =>
+      (db.update(_t)..where((r) => r.id.equals(id))).write(CachedPricesCompanion(version: Value(version)));
+
+  @override
+  Future<void> clearStale(String id) =>
+      (db.update(_t)..where((r) => r.id.equals(id))).write(const CachedPricesCompanion(stale: Value(false)));
+
+  /// A location's prices leave the phone with the location (slice 2 spec §4.8).
+  @override
+  Future<void> markStale(String businessId) => (db.update(_t)
+        ..where((r) => r.businessId.equals(businessId) & r.version.isBiggerThanValue(0)))
+      .write(const CachedPricesCompanion(stale: Value(true)));
+
+  @override
+  Future<void> deleteStale(String businessId) =>
+      (db.delete(_t)..where((r) => r.businessId.equals(businessId) & r.stale.equals(true))).go();
 }

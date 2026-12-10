@@ -113,6 +113,20 @@ class FakeApi extends ApiClient {
     );
   }
 
+  @override
+  Future<Map<String, dynamic>> setPricing(
+    String businessId, {
+    required bool pricesPerLocation,
+    required ({String name, int rateBp, bool included})? tax,
+  }) async {
+    await _write({'op': 'setPricing', 'pricesPerLocation': pricesPerLocation, 'tax': tax});
+    sync.business = {
+      'pricesPerLocation': pricesPerLocation,
+      'tax': tax == null ? null : {'name': tax.name, 'rateBp': tax.rateBp, 'included': tax.included},
+    };
+    return {'id': businessId, 'name': shop.name, ...sync.business!};
+  }
+
   // ---- Administration ----
 
   /// The server's locations of [shop], served to the phone through [sync].
@@ -280,16 +294,26 @@ Future<FakeApi> pumpApp(
 const signedIn = Session(tokens: Tokens(accessToken: 'a', refreshToken: 'r'), user: signedInUser);
 
 Future<void> enter(WidgetTester tester, String key, String text) async {
+  await reveal(tester, key);
   await tester.enterText(find.byKey(ValueKey(key)), text);
   await tester.pumpAndSettle();
 }
 
-Future<void> tap(WidgetTester tester, String key) async {
-  // Lists build only what's on screen: scroll the page down until it exists.
+/// Lists build only what's on screen: scrolls the page down until [key]
+/// exists, or up when coming back left the page scrolled past it.
+Future<void> reveal(WidgetTester tester, String key) async {
   if (find.byKey(ValueKey(key)).evaluate().isEmpty) {
-    await tester.scrollUntilVisible(find.byKey(ValueKey(key)), 200, scrollable: find.byType(Scrollable).hitTestable().first);
+    try {
+      await tester.scrollUntilVisible(find.byKey(ValueKey(key)), 200, scrollable: find.byType(Scrollable).hitTestable().first);
+    } on StateError {
+      await tester.scrollUntilVisible(find.byKey(ValueKey(key)), -200, scrollable: find.byType(Scrollable).hitTestable().first);
+    }
   }
   await tester.ensureVisible(find.byKey(ValueKey(key)));
+}
+
+Future<void> tap(WidgetTester tester, String key) async {
+  await reveal(tester, key);
   await tester.pump();
   await tester.tap(find.byKey(ValueKey(key)));
   await tester.pumpAndSettle();
@@ -358,6 +382,21 @@ class FakeSyncServer implements SyncTransport {
 
   final Map<String, SyncResponse> _answered = {};
 
+  /// The server's catalog of [shop] (slice 3), by entity, then id: each
+  /// record as the API returns it, with its version.
+  final Map<String, Map<String, Map<String, Object?>>> catalog = {
+    SyncedEntity.categories: {},
+    SyncedEntity.priceLevels: {
+      'pl-retail': {'id': 'pl-retail', 'key': 'retail', 'name': null, 'sort': 0, 'archived': false, 'version': 1},
+      'pl-wholesale': {'id': 'pl-wholesale', 'key': 'wholesale', 'name': null, 'sort': 1, 'archived': false, 'version': 1},
+    },
+    SyncedEntity.products: {},
+    SyncedEntity.prices: {},
+  };
+
+  /// The business's price and tax settings once the owner set them.
+  Map<String, Object?>? business;
+
   List<SyncRequest> get writes => [for (final r in requests) if (r.method != SyncHttpMethod.get) r];
 
   @override
@@ -387,6 +426,12 @@ class FakeSyncServer implements SyncTransport {
       'sync/locations/changes' when businessId == shop.id => [
         for (final l in api.locationList) {'entityId': l.id, 'type': 'upsert', 'data': locationJson(l), 'version': l.version},
       ],
+      'sync/business/changes' when businessId == shop.id && business != null => [
+        {'entityId': shop.id, 'type': 'upsert', 'data': {'name': shop.name, ...business!}, 'version': 1},
+      ],
+      final p when businessId == shop.id && catalog.containsKey(_feedEntity(p)) => [
+        for (final r in catalog[_feedEntity(p)]!.values) {'entityId': r['id'], 'type': 'upsert', 'data': r, 'version': r['version']},
+      ],
       _ => const <Map<String, Object?>>[],
     };
     return SyncResponse(statusCode: 200, body: {'changes': changes, 'nextCursor': '1.000000000000', 'hasMore': false});
@@ -397,7 +442,10 @@ class FakeSyncServer implements SyncTransport {
       writeError = null;
       return _error(e.status, e.code);
     }
-    final body = request.body! as Map<String, Object?>;
+    // Keys starting with `_` are the phone's own and never sent (BusinessTransport).
+    final body = {for (final e in (request.body! as Map<String, Object?>).entries) if (!e.key.startsWith('_')) e.key: e.value};
+    final entity = path.split('/').first;
+    if (catalog.containsKey(entity)) return _writeCatalog(request, entity, body);
     if (request.method == SyncHttpMethod.post && path == 'locations') {
       final created = Location(
         id: body['id']! as String,
@@ -431,6 +479,49 @@ class FakeSyncServer implements SyncTransport {
     );
     api.locationList = [for (final l in api.locationList) l.id == id ? updated : l];
     return _ok(200, updated);
+  }
+
+  static String? _feedEntity(String path) =>
+      path.startsWith('sync/') && path.endsWith('/changes') ? path.substring(5, path.length - 8) : null;
+
+  SyncResponse _writeCatalog(SyncRequest request, String entity, Map<String, Object?> body) {
+    final records = catalog[entity]!;
+    final id = request.method == SyncHttpMethod.post ? body['id']! as String : request.path.split('/').last;
+    final current = records[id];
+    final base = int.tryParse((request.headers['If-Match'] ?? '').replaceAll('"', ''));
+    // A price is put: `If-Match: 0` says the phone knew of none (slice 3 §4.5).
+    final known = current == null ? 0 : current['version']! as int;
+    if (request.method != SyncHttpMethod.post && base != null && base != known) {
+      return SyncResponse(
+        statusCode: 412,
+        body: {'code': 'version_conflict', 'message': '', 'details': {'current': ?current}},
+      );
+    }
+    final next = <String, Object?>{
+      if (entity == SyncedEntity.prices) ...{'id': id, 'locationId': null},
+      ...?current,
+      ...body,
+      'id': id,
+      'version': known + 1,
+    };
+    if (entity == SyncedEntity.products) {
+      next['units'] = [for (final u in next['units']! as List<Object?>) {'archived': false, ...u! as Map<String, Object?>}];
+      next.putIfAbsent('archived', () => false);
+    }
+    records[id] = next;
+    final version = next['version']! as int;
+    return SyncResponse(
+      statusCode: current == null ? 201 : 200,
+      headers: {'etag': '"$version"'},
+      body: next,
+      serverVersion: '"$version"',
+    );
+  }
+
+  /// Someone else changed a catalog record on the server.
+  void changeCatalogElsewhere(String entity, String id, Map<String, Object?> changes) {
+    final current = catalog[entity]![id]!;
+    catalog[entity]![id] = {...current, ...changes, 'version': (current['version']! as int) + 1};
   }
 
   /// Someone else changed [id] on the server.

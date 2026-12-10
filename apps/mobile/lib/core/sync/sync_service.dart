@@ -7,6 +7,7 @@ import 'package:synclane_flutter/synclane_flutter.dart';
 
 import '../db/app_database.dart';
 import 'business_transport.dart';
+import 'catalog_writes.dart';
 import 'classifier.dart';
 import 'entities.dart';
 import 'location_writes.dart';
@@ -38,6 +39,7 @@ class SyncService {
       classifier: const ApiResponseClassifier(),
     );
     locations = LocationWrites(db, queue);
+    catalog = CatalogWrites(db, queue);
     ready = _initialize();
   }
 
@@ -49,6 +51,7 @@ class SyncService {
   late final OperationQueue queue;
   late final SyncEngine engine;
   late final LocationWrites locations;
+  late final CatalogWrites catalog;
 
   /// Completes once the storage is ready: wait for it before queueing.
   late final Future<void> ready;
@@ -153,6 +156,7 @@ class SyncService {
     }
     await queue.cancel(operation.id);
     await locations.undo(operation);
+    await catalog.undo(operation);
   });
 
   Future<void> dispose() async {

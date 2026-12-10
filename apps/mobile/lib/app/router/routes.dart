@@ -15,4 +15,9 @@ abstract final class Routes {
   static const employees = '/settings/employees';
   static const devices = '/settings/devices';
   static const sync = '/settings/sync';
+  static const products = '/products';
+  static const prices = '/products/prices';
+  static const categories = '/settings/categories';
+  static const priceLevels = '/settings/price-levels';
+  static const pricesTax = '/settings/prices-tax';
 }

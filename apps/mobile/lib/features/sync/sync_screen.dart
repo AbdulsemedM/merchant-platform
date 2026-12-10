@@ -7,11 +7,13 @@ import '../../app/session/session_providers.dart';
 import '../../app/session/sync_providers.dart';
 import '../../core/api/api_error.dart';
 import '../../core/api/error_text.dart';
+import '../../core/catalog/catalog.dart';
 import '../../core/sync/business_transport.dart';
 import '../../core/sync/classifier.dart';
 import '../../core/sync/entities.dart';
 import '../../l10n/app_localizations.dart';
 import '../admin/admin_common.dart';
+import '../catalog/catalog_providers.dart';
 
 /// Settings → Sync (slice 2 spec §3.3): the state, when the business last
 /// synced, what is waiting, what was not accepted (try again or discard),
@@ -159,12 +161,30 @@ class _OperationTile extends ConsumerWidget {
 
   /// "Add location Merkato shop", in plain words.
   String _describe(WidgetRef ref, AppLocalizations l10n) {
-    if (operation.entityName != SyncedEntity.locations) return l10n.syncOtherChange;
-    final locations = ref.watch(locationsProvider).value ?? const [];
-    final name = (operation.payload['name'] as String?) ??
-        locations.where((l) => l.id == operation.entityId).firstOrNull?.name ??
-        '';
-    return operation.operationType == SyncOperationType.create ? l10n.syncAddLocation(name) : l10n.syncChangeLocation(name);
+    final create = operation.operationType == SyncOperationType.create;
+    final typed = operation.payload['name'] as String?;
+    switch (operation.entityName) {
+      case SyncedEntity.locations:
+        final locations = ref.watch(locationsProvider).value ?? const [];
+        final name = typed ?? locations.where((l) => l.id == operation.entityId).firstOrNull?.name ?? '';
+        return create ? l10n.syncAddLocation(name) : l10n.syncChangeLocation(name);
+      case SyncedEntity.products:
+        final name = typed ?? ref.watch(_catalogNameProvider((SyncedEntity.products, operation.entityId))).value?.name ?? '';
+        return create ? l10n.syncAddProduct(name) : l10n.syncChangeProduct(name);
+      case SyncedEntity.categories:
+        final name = typed ?? ref.watch(_catalogNameProvider((SyncedEntity.categories, operation.entityId))).value?.name ?? '';
+        return create ? l10n.syncAddCategory(name) : l10n.syncChangeCategory(name);
+      case SyncedEntity.priceLevels:
+        final level = ref.watch(_catalogNameProvider((SyncedEntity.priceLevels, operation.entityId))).value?.level;
+        final name = typed ?? (level == null ? '' : levelLabel(level, l10n));
+        return create ? l10n.syncAddPriceLevel(name) : l10n.syncChangePriceLevel(name);
+      case SyncedEntity.prices:
+        final productId = operation.payload[productKey] as String?;
+        final name = productId == null ? '' : ref.watch(_catalogNameProvider((SyncedEntity.products, productId))).value?.name ?? '';
+        return l10n.syncSetPrice(name);
+      default:
+        return l10n.syncOtherChange;
+    }
   }
 
   Future<bool> _confirmDiscard(BuildContext context, AppLocalizations l10n) async =>
@@ -184,3 +204,22 @@ class _OperationTile extends ConsumerWidget {
       ) ??
       false;
 }
+
+/// The name of a catalog record on this phone, for describing a waiting change.
+final _catalogNameProvider = FutureProvider.autoDispose.family<({String? name, PriceLevel? level}), (String, String)>((ref, key) async {
+  final db = ref.watch(appDatabaseProvider);
+  final (entity, id) = key;
+  switch (entity) {
+    case SyncedEntity.products:
+      final row = await (db.select(db.cachedProducts)..where((p) => p.id.equals(id))).getSingleOrNull();
+      return (name: row?.name, level: null);
+    case SyncedEntity.categories:
+      final row = await (db.select(db.cachedCategories)..where((c) => c.id.equals(id))).getSingleOrNull();
+      return (name: row?.name, level: null);
+    case SyncedEntity.priceLevels:
+      final row = await (db.select(db.cachedPriceLevels)..where((l) => l.id.equals(id))).getSingleOrNull();
+      return (name: row?.name, level: row == null ? null : PriceLevel(id: row.id, key: row.levelKey, name: row.name, version: row.version));
+    default:
+      return (name: null, level: null);
+  }
+});

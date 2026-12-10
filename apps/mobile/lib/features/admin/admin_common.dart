@@ -34,6 +34,7 @@ String permissionLabel(String permission, AppLocalizations l10n) => switch (perm
   'sales.create' => l10n.permSalesCreate,
   'sales.discount' => l10n.permSalesDiscount,
   'prices.change' => l10n.permPricesChange,
+  'products.manage' => l10n.permProductsManage,
   'costs.view' => l10n.permCostsView,
   'payments.customer_collect' => l10n.permPaymentsCustomerCollect,
   'payments.supplier_pay' => l10n.permPaymentsSupplierPay,

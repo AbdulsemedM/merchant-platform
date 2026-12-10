@@ -1,4 +1,5 @@
 import '../../l10n/app_localizations.dart';
+import '../catalog/catalog.dart' show maxActivePriceLevels;
 import 'api_error.dart';
 
 /// A message for the person, in their language, for a failed API call
@@ -18,6 +19,10 @@ String errorText(Object error, AppLocalizations l10n) {
       final String suggestion when suggestion.isNotEmpty => l10n.locationCodeTaken(suggestion),
       _ => l10n.locationCodeInUse,
     },
+    'product_code_taken' => l10n.productCodeInUse,
+    'unit_rules' => l10n.errorUnitRules,
+    'last_price_level' => l10n.errorLastPriceLevel,
+    'price_level_limit' => l10n.priceLevelLimit(maxActivePriceLevels),
     'version_conflict' => l10n.errorVersionConflict,
     'permission_denied' => l10n.errorPermissionDenied,
     'access_removed' => l10n.errorAccessRemoved,

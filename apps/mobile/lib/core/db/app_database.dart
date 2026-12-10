@@ -11,7 +11,8 @@ part 'app_database.g.dart';
 // shares this database with synclane's storage (synclane_* tables), so a
 // local write and its queued operation commit together. From slice 2 the
 // locations and the business rows are synced copies (sync adapters write
-// them; the location form writes them offline).
+// them; the location form writes them offline). Slice 3 adds the catalog,
+// synced the same way.
 
 /// Businesses someone on this phone belongs to.
 @DataClassName('BusinessRow')
@@ -22,6 +23,15 @@ class CachedBusinesses extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
   TextColumn get phone => text().nullable()();
+
+  /// Locations may have their own prices (schema 4, slice 3 spec §4.5).
+  BoolColumn get pricesPerLocation => boolean().withDefault(const Constant(false))();
+
+  /// The business's sales tax, if any: its name, its rate in basis points
+  /// (15% = 1500), and whether prices include it (schema 4, §4.11).
+  TextColumn get taxName => text().nullable()();
+  IntColumn get taxRateBp => integer().nullable()();
+  BoolColumn get taxIncluded => boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -92,7 +102,134 @@ class CachedLocations extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [CachedBusinesses, CachedMemberships, CachedAccess, CachedLocations])
+// ---- Catalog (schema 4, slice 3 spec §8) ----
+//
+// Synced copies of the business's catalog. The app writes them and queues
+// the change in one transaction; sync adapters write what the server sends.
+// `version` is the server's, 0 for a record made here and not sent yet.
+// `stale` marks rows during a full resync, as for locations.
+
+@DataClassName('CategoryRow')
+class CachedCategories extends Table {
+  @override
+  String get tableName => 'cached_categories';
+
+  TextColumn get id => text()();
+  TextColumn get businessId => text().references(CachedBusinesses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+  IntColumn get sort => integer().withDefault(const Constant(0))();
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
+  IntColumn get version => integer()();
+  BoolColumn get stale => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('ProductRow')
+@TableIndex(name: 'cached_products_search', columns: {#businessId, #nameNorm})
+class CachedProducts extends Table {
+  @override
+  String get tableName => 'cached_products';
+
+  TextColumn get id => text()();
+  TextColumn get businessId => text().references(CachedBusinesses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+
+  /// [name] normalized for search (`normalizeName`, §4.8).
+  TextColumn get nameNorm => text()();
+  TextColumn get categoryId => text().nullable()();
+  TextColumn get code => text().nullable()();
+  BoolColumn get taxExempt => boolean().withDefault(const Constant(false))();
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
+  IntColumn get version => integer()();
+  BoolColumn get stale => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// A product's units, written with their product: they share its version.
+@DataClassName('ProductUnitRow')
+@TableIndex(name: 'cached_product_units_product', columns: {#productId})
+class CachedProductUnits extends Table {
+  @override
+  String get tableName => 'cached_product_units';
+
+  TextColumn get id => text()();
+  TextColumn get businessId => text().references(CachedBusinesses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get productId => text().references(CachedProducts, #id, onDelete: KeyAction.cascade)();
+
+  /// A unit from the app's list (`carton`), or null with [name] set.
+  TextColumn get unitKey => text().nullable()();
+  TextColumn get name => text().nullable()();
+
+  /// Thousandths of the base unit per unit (ADR 0002): 1000 for the base unit.
+  IntColumn get factorMilli => integer()();
+  BoolColumn get isBase => boolean()();
+  IntColumn get sort => integer().withDefault(const Constant(0))();
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('PriceLevelRow')
+class CachedPriceLevels extends Table {
+  @override
+  String get tableName => 'cached_price_levels';
+
+  TextColumn get id => text()();
+  TextColumn get businessId => text().references(CachedBusinesses, #id, onDelete: KeyAction.cascade)();
+
+  /// `retail` or `wholesale` until renamed, shown in each person's language.
+  TextColumn get levelKey => text().nullable()();
+  TextColumn get name => text().nullable()();
+  IntColumn get sort => integer().withDefault(const Constant(0))();
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
+  IntColumn get version => integer()();
+  BoolColumn get stale => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// One price per unit, level and location (null: the business price). The
+/// id is derived from those three (`priceId`).
+@DataClassName('PriceRow')
+@TableIndex(name: 'cached_prices_unit', columns: {#productUnitId})
+class CachedPrices extends Table {
+  @override
+  String get tableName => 'cached_prices';
+
+  TextColumn get id => text()();
+  TextColumn get businessId => text().references(CachedBusinesses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get productUnitId => text()();
+  TextColumn get priceLevelId => text()();
+  TextColumn get locationId => text().nullable()();
+
+  /// Santim (ADR 0002); null when cleared.
+  IntColumn get priceSantim => integer().nullable()();
+  IntColumn get version => integer()();
+  BoolColumn get stale => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(
+  tables: [
+    CachedBusinesses,
+    CachedMemberships,
+    CachedAccess,
+    CachedLocations,
+    CachedCategories,
+    CachedProducts,
+    CachedProductUnits,
+    CachedPriceLevels,
+    CachedPrices,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -100,13 +237,29 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.onDevice() => AppDatabase(driftDatabase(name: 'stock'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.addColumn(cachedAccess, cachedAccess.lockAfterMinutes);
       if (from < 3) await m.addColumn(cachedLocations, cachedLocations.stale);
+      if (from < 4) {
+        for (final column in [
+          cachedBusinesses.pricesPerLocation,
+          cachedBusinesses.taxName,
+          cachedBusinesses.taxRateBp,
+          cachedBusinesses.taxIncluded,
+        ]) {
+          await m.addColumn(cachedBusinesses, column);
+        }
+        for (final TableInfo<Table, Object?> table in [cachedCategories, cachedProducts, cachedProductUnits, cachedPriceLevels, cachedPrices]) {
+          await m.createTable(table);
+        }
+        await m.createIndex(cachedProductsSearch);
+        await m.createIndex(cachedProductUnitsProduct);
+        await m.createIndex(cachedPricesUnit);
+      }
     },
     // Deleting a business removes its rows in the other tables.
     beforeOpen: (details) async => customStatement('PRAGMA foreign_keys = ON'),

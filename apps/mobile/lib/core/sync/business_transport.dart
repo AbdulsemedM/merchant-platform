@@ -8,6 +8,11 @@ const actorKey = '_actor';
 /// the row back. Payload keys starting with `_` stay on the phone.
 const beforeKey = '_before';
 
+/// The payload key naming the product a price belongs to. Declared in the
+/// prices entity's `references`, so a price waits for its product's create
+/// (and fails with it); never sent.
+const productKey = '_product';
+
 /// Sends sync requests to the business they belong to (ADR 0001: account =
 /// business). synclane's paths are the same for every business
 /// (`/locations`, `/sync/locations/changes`); this puts each request under

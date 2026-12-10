@@ -685,4 +685,294 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get locationCodeInUse => 'Iddoon biraa koodii kana fayyadama.';
+
+  @override
+  String get homeProducts => 'Meeshaalee';
+
+  @override
+  String get productsTitle => 'Meeshaalee';
+
+  @override
+  String get productsSearchHint => 'Maqaa ykn koodiin barbaadi';
+
+  @override
+  String get productsEmpty => 'Ammaaf meeshaan hin jiru.';
+
+  @override
+  String get productsNoMatch => 'Meeshaan wal fakkaatu hin jiru.';
+
+  @override
+  String get productsShowArchived => 'Kan kaa\'aman';
+
+  @override
+  String get categoryAll => 'Hunda';
+
+  @override
+  String get addProductAction => 'Meeshaa dabali';
+
+  @override
+  String get newProductTitle => 'Meeshaa haaraa';
+
+  @override
+  String get editProductTitle => 'Meeshaa';
+
+  @override
+  String get productNameLabel => 'Maqaa';
+
+  @override
+  String get productCategoryLabel => 'Ramaddii';
+
+  @override
+  String get productNoCategory => 'Ramaddii malee';
+
+  @override
+  String get productCodeLabel => 'Koodii (filannoo)';
+
+  @override
+  String get productCodeInvalid => 'Hanga qubee, lakkoofsa ykn sarara 20.';
+
+  @override
+  String get productCodeInUse => 'Meeshaan biraa koodii kana fayyadama.';
+
+  @override
+  String get productTaxExempt => 'Gibira irraa bilisa';
+
+  @override
+  String productSameName(String name) {
+    return 'Meeshaan $name jedhamu duraan jira.';
+  }
+
+  @override
+  String get saveAnywayAction => 'Haa ta\'u malee olkaa\'i';
+
+  @override
+  String get saveAndAddAction => 'Olkaa\'iitii kan biraa dabali';
+
+  @override
+  String get archiveAction => 'Kaa\'i (hin gurguramu)';
+
+  @override
+  String get restoreAction => 'Deebisi';
+
+  @override
+  String get archivedLabel => 'Kaa\'ameera';
+
+  @override
+  String get unitsLabel => 'Safartuuwwan';
+
+  @override
+  String get baseUnitLabel => 'Safartuu bu\'uuraa';
+
+  @override
+  String get baseUnitHelper =>
+      'Kuusaan safartuu kanaan lakkaa\'ama. Booda jijjiiramuu hin danda\'u.';
+
+  @override
+  String get addUnitAction => 'Safartuu dabali';
+
+  @override
+  String get unitOther => 'Kan biraa';
+
+  @override
+  String get unitNameLabel => 'Maqaa safartuu';
+
+  @override
+  String unitFactorLabel(String base) {
+    return '$base meeqatu tokko keessa jira?';
+  }
+
+  @override
+  String get unitFactorInvalid => 'Lakkoofsa 0 ol galchi, hanga desimaala 3.';
+
+  @override
+  String unitEquation(String unit, String factor, String base) {
+    return '$unit 1 = $base $factor';
+  }
+
+  @override
+  String get unitDuplicate => 'Meeshaan kun safartuu kana qaba.';
+
+  @override
+  String get unitPiece => 'firii';
+
+  @override
+  String get unitBottle => 'qaruuraa';
+
+  @override
+  String get unitPacket => 'paakeetii';
+
+  @override
+  String get unitCarton => 'kartoonii';
+
+  @override
+  String get unitSack => 'kuntaala';
+
+  @override
+  String get unitKg => 'kiiloo';
+
+  @override
+  String get unitGram => 'giraamii';
+
+  @override
+  String get unitLitre => 'liitira';
+
+  @override
+  String get unitMetre => 'meetira';
+
+  @override
+  String get unitDozen => 'darzana';
+
+  @override
+  String get unitBundle => 'hidhaa';
+
+  @override
+  String get pricesTitle => 'Gatiiwwan';
+
+  @override
+  String get priceInvalid => 'Hamma galchi, hanga desimaala 2.';
+
+  @override
+  String get priceNone => 'Gatii hin qabu';
+
+  @override
+  String priceTaxIncluded(String tax) {
+    return '$tax dabalatee';
+  }
+
+  @override
+  String priceTaxAdded(String tax) {
+    return '+ $tax';
+  }
+
+  @override
+  String get levelRetail => 'Daldala xiqqaa';
+
+  @override
+  String get levelWholesale => 'Daldala guddaa';
+
+  @override
+  String get pricesAllLocations => 'Bakkeewwan hunda';
+
+  @override
+  String get pricesLocationHelper =>
+      'Bakki gatii mataa isaa hin qabne, gatiin bakkeewwan hundaa hojjeta (halluu daalachaan).';
+
+  @override
+  String priceDialogTitle(String product, String unit, String level) {
+    return '$product · $unit · $level';
+  }
+
+  @override
+  String get clearPriceAction => 'Haqi';
+
+  @override
+  String get categoriesTitle => 'Ramaddiiwwan';
+
+  @override
+  String get addCategoryAction => 'Ramaddii dabali';
+
+  @override
+  String get categoryNameLabel => 'Maqaa ramaddii';
+
+  @override
+  String get priceLevelsTitle => 'Sadarkaalee gatii';
+
+  @override
+  String get addPriceLevelAction => 'Sadarkaa gatii dabali';
+
+  @override
+  String get priceLevelNameLabel => 'Maqaa sadarkaa gatii';
+
+  @override
+  String priceLevelLimit(int max) {
+    return 'Sadarkaalee gatii $max qofatu hojii irra ooluu danda\'a.';
+  }
+
+  @override
+  String get errorLastPriceLevel =>
+      'Daldalli yoo xiqqaate sadarkaa gatii tokko qabaachuu qaba.';
+
+  @override
+  String get errorUnitRules =>
+      'Safartuuwwan kun seera cabsu. Safartuu bu\'uuraa fi safartuun lama akka hin jirre mirkaneessi.';
+
+  @override
+  String get pricesTaxTitle => 'Gatiiwwanii fi gibira';
+
+  @override
+  String get pricesPerLocationLabel => 'Gatiin bakkaan adda adda';
+
+  @override
+  String get pricesPerLocationHelper =>
+      'Suuqni ykn kuusaan hundi gatii mataa isaa qabaachuu danda\'a. Yoo hin qabne, gatiin bakkeewwan hundaa hojjeta.';
+
+  @override
+  String get taxLabel => 'Gibira gurgurtaa';
+
+  @override
+  String get taxOff => 'Gibirri hin jiru';
+
+  @override
+  String get taxNameLabel => 'Maqaa gibiraa, akka nagahee irratti';
+
+  @override
+  String get taxRateLabel => 'Safara (%)';
+
+  @override
+  String get taxRateInvalid => 'Safara 0 hanga 100 galchi, hanga desimaala 2.';
+
+  @override
+  String get taxIncludedLabel => 'Gatiiwwan gibira of keessaa qabu';
+
+  @override
+  String get taxIncludedHelper =>
+      'Yoo dhaame: gibirri yeroo gurgurtaa ni dabalama.';
+
+  @override
+  String taxSummary(String name, String rate) {
+    return '$name $rate%';
+  }
+
+  @override
+  String syncAddProduct(String name) {
+    return 'Meeshaa $name dabaluu';
+  }
+
+  @override
+  String syncChangeProduct(String name) {
+    return 'Meeshaa $name jijjiiruu';
+  }
+
+  @override
+  String syncSetPrice(String name) {
+    return 'Gatii $name';
+  }
+
+  @override
+  String syncAddCategory(String name) {
+    return 'Ramaddii $name dabaluu';
+  }
+
+  @override
+  String syncChangeCategory(String name) {
+    return 'Ramaddii $name jijjiiruu';
+  }
+
+  @override
+  String syncAddPriceLevel(String name) {
+    return 'Sadarkaa gatii $name dabaluu';
+  }
+
+  @override
+  String syncChangePriceLevel(String name) {
+    return 'Sadarkaa gatii $name jijjiiruu';
+  }
+
+  @override
+  String syncPriceConflictNotice(String product, String unit, String level) {
+    return 'Gatiin $product ($unit, $level) bilbila biraa irratti jijjiirameera. Jijjiiramni kee hin olkaa\'amne.';
+  }
+
+  @override
+  String get permProductsManage => 'Meeshaalee bulchuu';
 }

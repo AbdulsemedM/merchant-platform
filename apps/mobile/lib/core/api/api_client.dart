@@ -148,6 +148,17 @@ class ApiClient {
   Future<void> setLockAfter(String businessId, int minutes) =>
       _send('PATCH', '/businesses/$businessId', {'lockAfterMinutes': minutes});
 
+  /// Owners only: prices by location and the sales tax (slice 3 spec §4.5,
+  /// §4.11). A null [tax] turns the tax off. Answers the business.
+  Future<Map<String, dynamic>> setPricing(
+    String businessId, {
+    required bool pricesPerLocation,
+    required ({String name, int rateBp, bool included})? tax,
+  }) => _send('PATCH', '/businesses/$businessId', {
+    'pricesPerLocation': pricesPerLocation,
+    'tax': tax == null ? null : {'name': tax.name, 'rateBp': tax.rateBp, 'included': tax.included},
+  });
+
   // ---- Members ----
 
   Future<List<Member>> members(String businessId) async =>
