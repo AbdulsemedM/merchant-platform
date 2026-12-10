@@ -74,21 +74,36 @@ bool isValidPin(String pin) => RegExp(r'^\d{4,6}$').hasMatch(pin);
 
 /// Stores and checks PINs. Storage is abstract so tests can run in memory.
 class PinVault {
-  PinVault({PinStorage? storage, this.iterations = 120000, DateTime Function()? clock})
+  PinVault({PinStorage? storage, this.iterations, DateTime Function()? clock})
     : _storage = storage ?? SecurePinStorage(),
       _clock = clock ?? DateTime.now;
 
-  /// PBKDF2-HMAC-SHA256 rounds. Tuned to ~300 ms on a 2 GB Android 8 phone
-  /// (slice 1 spec §8; to confirm on the pilot devices).
-  final int iterations;
+  /// PBKDF2-HMAC-SHA256 rounds for new PINs. When null (the app), each new
+  /// PIN is calibrated on this phone to take about [targetCheckTime] to check;
+  /// tests pass a small fixed number. Each record keeps its own count, so
+  /// PINs made with another count still check.
+  final int? iterations;
   final PinStorage _storage;
   final DateTime Function() _clock;
+
+  /// Slow enough to make guessing from a copied record costly, quick enough
+  /// not to annoy at every unlock (slice 1 spec §8).
+  static const targetCheckTime = Duration(milliseconds: 300);
+
+  /// Bounds for calibration. The floor is for phones without native PBKDF2
+  /// (pure Dart, ~25 µs per round on a desktop CPU), where a check would
+  /// otherwise take seconds; the ceiling keeps the hash tolerable if timing
+  /// is misread.
+  static const minIterations = 10000;
+  static const maxIterations = 1000000;
+  static const _probeIterations = 10000;
 
   Future<bool> hasPin(String userId) async => (await _storage.read(userId)) != null;
 
   Future<void> setPin(String userId, String pin) async {
     if (!isValidPin(pin)) throw ArgumentError('A PIN is 4 to 6 digits');
     final salt = List<int>.generate(16, (_) => Random.secure().nextInt(256));
+    final iterations = this.iterations ?? await calibrate();
     final hash = await _derive(pin, salt, iterations);
     await _storage.write(userId, PinRecord(salt: base64Encode(salt), hash: base64Encode(hash), iterations: iterations));
   }
@@ -118,6 +133,28 @@ class PinVault {
   }
 
   Future<void> remove(String userId) => _storage.remove(userId);
+
+  /// The rounds that take about [targetCheckTime] on this phone, from the
+  /// faster of two short timed runs (the first may include warm-up), rounded
+  /// down to thousands and kept within [minIterations]..[maxIterations].
+  static Future<int> calibrate() async {
+    final salt = List<int>.filled(16, 0);
+    var fastest = const Duration(days: 1);
+    for (var i = 0; i < 2; i++) {
+      final watch = Stopwatch()..start();
+      await _derive('000000', salt, _probeIterations);
+      if (watch.elapsed < fastest) fastest = watch.elapsed;
+    }
+    return iterationsFor(fastest);
+  }
+
+  /// See [calibrate]; [probe] is the time [_probeIterations] rounds took.
+  @visibleForTesting
+  static int iterationsFor(Duration probe) {
+    final micros = max(probe.inMicroseconds, 1);
+    final ideal = _probeIterations * targetCheckTime.inMicroseconds ~/ micros;
+    return (ideal ~/ 1000 * 1000).clamp(minIterations, maxIterations);
+  }
 
   static Future<List<int>> _derive(String pin, List<int> salt, int iterations) async {
     final kdf = Pbkdf2(macAlgorithm: Hmac.sha256(), iterations: iterations, bits: 256);

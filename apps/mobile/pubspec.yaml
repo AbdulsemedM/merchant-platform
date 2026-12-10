@@ -8,6 +8,7 @@ environment:
 
 dependencies:
   cryptography: ^2.9.0
+  cryptography_flutter: 2.3.4
   dio: ^5.11.1
   drift: ^2.29.0
   drift_flutter: ^0.2.7
