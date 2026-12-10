@@ -14,4 +14,5 @@ abstract final class Routes {
   static const locations = '/settings/locations';
   static const employees = '/settings/employees';
   static const devices = '/settings/devices';
+  static const sync = '/settings/sync';
 }

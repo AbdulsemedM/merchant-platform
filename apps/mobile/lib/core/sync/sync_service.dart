@@ -1,0 +1,166 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:synclane/synclane.dart';
+import 'package:synclane_drift/synclane_drift.dart';
+import 'package:synclane_flutter/synclane_flutter.dart';
+
+import '../db/app_database.dart';
+import 'business_transport.dart';
+import 'classifier.dart';
+import 'entities.dart';
+import 'location_writes.dart';
+
+/// synclane wired into the app (slice 2 spec §8): its tables in the app's
+/// database, one queue per business on this phone, and sync while the app
+/// is open (§4.10): the app's widget tree calls [start] and [stop].
+class SyncService {
+  SyncService({
+    required AppDatabase db,
+    required SyncTransport transport,
+    required String? Function() activeBusiness,
+    ConnectivitySource? connectivity,
+    Duration? periodicInterval = const Duration(minutes: 5),
+    Duration debounce = const Duration(milliseconds: 500),
+  }) : storage = DriftSyncStorage(db),
+       _transport = transport,
+       _connectivity = connectivity,
+       _periodicInterval = periodicInterval,
+       _debounce = debounce {
+    queue = OperationQueue(storage: storage);
+    final entities = syncEntities(db);
+    engine = SyncEngine(
+      storage: storage,
+      transport: BusinessTransport(transport),
+      requestBuilder: RestRequestBuilder(entities: entities, storage: storage).build,
+      activeAccount: activeBusiness,
+      entities: entities,
+      classifier: const ApiResponseClassifier(),
+    );
+    locations = LocationWrites(db, queue);
+    ready = _initialize();
+  }
+
+  final DriftSyncStorage storage;
+  final SyncTransport _transport;
+  final ConnectivitySource? _connectivity;
+  final Duration? _periodicInterval;
+  final Duration _debounce;
+  late final OperationQueue queue;
+  late final SyncEngine engine;
+  late final LocationWrites locations;
+
+  /// Completes once the storage is ready: wait for it before queueing.
+  late final Future<void> ready;
+
+  SyncLaneFlutter? _lane;
+  bool _wanted = false;
+  bool _disposed = false;
+  final _status = ValueNotifier(const SyncStatus());
+
+  /// The sync status of the business that syncs.
+  ValueListenable<SyncStatus> get status => _status;
+
+  Future<void> _initialize() async {
+    await storage.initialize();
+    await engine.initialize();
+  }
+
+  /// Starts syncing on its own: now, on resume, when the network returns,
+  /// when a retry is due and every [periodicInterval].
+  Future<void> start() async {
+    _wanted = true;
+    await ready;
+    if (!_wanted || _disposed || _lane != null) return;
+    final lane = _lane = SyncLaneFlutter(
+      engine: engine,
+      queue: queue,
+      connectivity: _connectivity,
+      periodicInterval: _periodicInterval,
+      debounce: _debounce,
+    );
+    void mirror() => _status.value = lane.status.value;
+    lane.status.addListener(mirror);
+    lane.start();
+    mirror();
+  }
+
+  /// Stops the triggers (the app's widgets are gone). Queued work stays.
+  Future<void> stop() async {
+    _wanted = false;
+    final lane = _lane;
+    _lane = null;
+    await lane?.dispose();
+  }
+
+  /// Syncs now, sending at once what waited for the network (the person
+  /// asked). Failures are already recorded in the status.
+  Future<void> syncNow() async {
+    await ready;
+    if (_disposed) return;
+    try {
+      if (_lane case final lane?) {
+        await lane.syncNow();
+      } else {
+        await engine.syncNow(retryNow: true);
+      }
+    } on Object {
+      // In status.lastError.
+    }
+  }
+
+  /// Operations of [businessId] not sent yet, failed ones included.
+  Future<int> unsent(String businessId) async {
+    await ready;
+    final counts = await storage.countOperations(accountId: businessId);
+    return counts.entries
+        .where((e) => e.key != SyncOperationStatus.acknowledged && e.key != SyncOperationStatus.cancelled)
+        .fold<int>(0, (sum, e) => sum + e.value);
+  }
+
+  /// [businessId]'s changes not sent yet, newest first.
+  Future<List<SyncOperation>> waiting(String businessId) async {
+    await ready;
+    return storage.listOperations(
+      accountId: businessId,
+      limit: 200,
+      statuses: {
+        SyncOperationStatus.pending,
+        SyncOperationStatus.leased,
+        SyncOperationStatus.sending,
+        SyncOperationStatus.retryScheduled,
+        SyncOperationStatus.rejected,
+        SyncOperationStatus.conflict,
+      },
+    );
+  }
+
+  /// Sends a failed change again (and what waited on it).
+  Future<void> retry(String operationId) async {
+    await queue.retry(operationId);
+    unawaited(syncNow());
+  }
+
+  /// Drops a change that was not sent, and undoes it on the phone. Dropping
+  /// a new record drops the later changes to it too: they have nothing to change.
+  Future<void> discard(SyncOperation operation) => storage.runInTransaction(() async {
+    if (operation.operationType == SyncOperationType.create) {
+      for (final later in await waiting(operation.accountId)) {
+        if (later.id != operation.id && later.entityName == operation.entityName && later.entityId == operation.entityId) {
+          if (!later.status.isInFlight) await queue.cancel(later.id);
+        }
+      }
+    }
+    await queue.cancel(operation.id);
+    await locations.undo(operation);
+  });
+
+  Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
+    await stop();
+    await ready.catchError((Object _) {});
+    await engine.close();
+    await _transport.close();
+  }
+}

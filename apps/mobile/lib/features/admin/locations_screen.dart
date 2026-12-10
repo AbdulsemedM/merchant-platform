@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/session/session_providers.dart';
+import '../../app/session/sync_providers.dart';
 import '../../core/api/api_error.dart';
 import '../../core/api/error_text.dart';
 import '../../core/api/models.dart';
@@ -34,7 +37,7 @@ class LocationsScreen extends ConsumerWidget {
         value: ref.watch(locationsProvider),
         onRetry: () => ref.invalidate(locationsProvider),
         data: (locations) => RefreshIndicator(
-          onRefresh: () => ref.refresh(locationsProvider.future),
+          onRefresh: () => ref.read(syncServiceProvider).syncNow(),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             children: [
@@ -49,7 +52,7 @@ class LocationsScreen extends ConsumerWidget {
                     title: Text(l.name, style: theme.textTheme.titleMedium),
                     subtitle: Text(
                       [
-                        l.code,
+                        if (l.code.isNotEmpty) l.code,
                         l.kind == LocationKind.shop ? l10n.locationKindShop : l10n.locationKindWarehouse,
                         if (l.canSell) l10n.locationCanSellShort,
                         if (!l.active) l10n.locationInactive,
@@ -78,7 +81,7 @@ class LocationFormScreen extends ConsumerStatefulWidget {
 }
 
 class _LocationFormScreenState extends ConsumerState<LocationFormScreen> {
-  // Made once, so retrying after a dropped connection doesn't add a second location.
+  // Made once: the location keeps this id on the phone and on the server.
   final _id = const Uuid().v7();
   late final _name = TextEditingController(text: widget.location?.name);
   late final _code = TextEditingController(text: widget.location?.code);
@@ -106,41 +109,53 @@ class _LocationFormScreenState extends ConsumerState<LocationFormScreen> {
     final code = _code.text.trim().toUpperCase();
     setState(() {
       _nameError = name.isEmpty ? l10n.errorRequired : null;
-      _codeError = (code.isEmpty && _isNew) || RegExp(r'^[A-Z0-9]{2,4}$').hasMatch(code) ? null : l10n.locationCodeInvalid;
+      // Empty: the server picks one, for a new location or one it hasn't received yet.
+      final mayBeEmpty = _isNew || widget.location!.code.isEmpty;
+      _codeError = (code.isEmpty && mayBeEmpty) || RegExp(r'^[A-Z0-9]{2,4}$').hasMatch(code) ? null : l10n.locationCodeInvalid;
       _error = null;
     });
     if (_nameError != null || _codeError != null) return;
 
+    // Codes are unique in a business (slice 1 §4.6). Checked here against
+    // the locations on this phone; the server checks again when it arrives.
+    final others = ref.read(locationsProvider).value ?? const <Location>[];
+    if (code.isNotEmpty && others.any((l) => l.code == code && l.id != widget.location?.id)) {
+      setState(() => _codeError = errorText(const ApiException(422, 'location_code_taken', ''), l10n));
+      return;
+    }
+
     setState(() => _busy = true);
-    final api = ref.read(apiClientProvider);
+    final sync = ref.read(syncServiceProvider);
     final businessId = ref.read(selectedBusinessProvider)!.id;
+    final actorId = ref.read(accountsProvider).activeUserId!;
     final before = widget.location;
     try {
+      // Saved on the phone and queued; sent now if there is a connection,
+      // else when there is one (slice 2 spec §3.1).
+      await sync.ready;
       if (before == null) {
-        await api.createLocation(businessId, id: _id, kind: _kind, name: name, code: code, canSell: _canSell);
+        await sync.locations.create(
+          businessId,
+          actorId: actorId,
+          id: _id,
+          kind: _kind,
+          name: name,
+          code: code.isEmpty ? null : code,
+          canSell: _canSell,
+        );
       } else {
-        await api.updateLocation(
+        await sync.locations.update(
           businessId,
           before.id,
-          version: before.version,
-          name: name == before.name ? null : name,
-          code: code == before.code ? null : code,
-          canSell: _canSell == before.canSell ? null : _canSell,
-          active: _active == before.active ? null : _active,
+          actorId: actorId,
+          name: name,
+          code: code,
+          canSell: _canSell,
+          active: _active,
         );
       }
-      ref.invalidate(locationsProvider);
-      // Selling rights and the location list feed the person's own access.
-      ref.invalidate(accessProvider);
+      unawaited(sync.syncNow());
       if (mounted) Navigator.of(context).pop();
-    } on ApiException catch (e) {
-      setState(() {
-        if (e.code == 'location_code_taken') {
-          _codeError = errorText(e, l10n);
-        } else {
-          _error = errorText(e, l10n);
-        }
-      });
     } on Exception catch (e) {
       setState(() => _error = errorText(e, l10n));
     } finally {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/session/session_providers.dart';
-import '../../core/api/api_error.dart';
 import '../../core/api/error_text.dart';
 import '../../core/api/models.dart';
 import '../../l10n/app_localizations.dart';
@@ -10,21 +9,11 @@ import '../../l10n/app_localizations.dart';
 /// The selected business's id; the admin screens are only reachable with one.
 String _businessId(Ref ref) => ref.watch(selectedBusinessProvider)!.id;
 
-/// Fresh from the server and saved; offline, the saved copy (if there is one).
-final locationsProvider = FutureProvider.autoDispose<List<Location>>((ref) async {
-  final business = ref.watch(selectedBusinessProvider)!;
-  final userId = ref.watch(accountsProvider.select((a) => a.activeUserId));
-  final cache = ref.read(identityCacheProvider);
-  try {
-    final locations = await ref.read(apiClientProvider).locations(business.id);
-    if (userId != null) await cache.saveLocations(userId, business, locations);
-    return locations;
-  } on NetworkException {
-    final cached = await cache.locations(business.id);
-    if (cached.isEmpty) rethrow;
-    return cached;
-  }
-});
+/// The selected business's locations on this phone: the synced copy, with
+/// changes made here shown at once, before they are sent (slice 2 spec §3.1).
+final locationsProvider = StreamProvider.autoDispose<List<Location>>(
+  (ref) => ref.read(identityCacheProvider).watchLocations(_businessId(ref)),
+);
 
 final membersProvider = FutureProvider.autoDispose<List<Member>>(
   (ref) => ref.read(apiClientProvider).members(_businessId(ref)),

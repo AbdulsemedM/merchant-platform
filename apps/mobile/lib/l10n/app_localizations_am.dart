@@ -565,4 +565,105 @@ class AppLocalizationsAm extends AppLocalizations {
   String lockAfterMinutes(int count) {
     return 'ሳይነካ $count ደቂቃ ሲቆይ';
   }
+
+  @override
+  String get syncTitle => 'ማመሳሰል';
+
+  @override
+  String get syncStateSynced => 'ሁሉም ለውጦች ተልከዋል';
+
+  @override
+  String get syncStateSyncing => 'በመላክ ላይ…';
+
+  @override
+  String get syncStateOffline => 'ከመስመር ውጪ። ስልኩ ወደ መስመር ሲመለስ ለውጦቹ ይላካሉ።';
+
+  @override
+  String syncSignInToSend(int count, String business) {
+    return 'ለ$business የሚጠብቁትን $count ለውጦች ለመላክ ይግቡ';
+  }
+
+  @override
+  String syncLastSynced(String time) {
+    return 'መጨረሻ የተመሳሰለው $time';
+  }
+
+  @override
+  String get syncNever => 'ገና አልተመሳሰለም';
+
+  @override
+  String syncWaiting(int count) {
+    return '$count ለውጦች ለመላክ እየጠበቁ ነው';
+  }
+
+  @override
+  String syncFailedCount(int count) {
+    return '$count ለውጦች ተቀባይነት አላገኙም';
+  }
+
+  @override
+  String get syncWaitingTitle => 'ለመላክ የሚጠብቁ';
+
+  @override
+  String get syncFailedTitle => 'ተቀባይነት ያላገኙ';
+
+  @override
+  String get syncNowAction => 'አሁን አመሳስል';
+
+  @override
+  String get syncDiscardAction => 'ሰርዝ';
+
+  @override
+  String get syncDiscardConfirm => 'ይህ ለውጥ ይሰረዝ? አይላክም፣ በዚህ ስልክ ላይም ይቀለበሳል።';
+
+  @override
+  String syncAddLocation(String name) {
+    return 'ቦታ $name መጨመር';
+  }
+
+  @override
+  String syncChangeLocation(String name) {
+    return 'ቦታ $name መቀየር';
+  }
+
+  @override
+  String get syncOtherChange => 'ለውጥ';
+
+  @override
+  String syncMadeBy(String person, String time) {
+    return '$person · $time';
+  }
+
+  @override
+  String get syncSomeoneSignedOut => 'የወጣ ሰው';
+
+  @override
+  String syncConflictNotice(String name) {
+    return '$name በሌላ ስልክ ተቀይሯል። የእርስዎ ለውጥ አልተቀመጠም።';
+  }
+
+  @override
+  String get unsentWarningTitle => 'ያልተላኩ ለውጦች';
+
+  @override
+  String unsentWarning(int count, String business) {
+    return 'በዚህ ስልክ የተደረጉ $count ለውጦች ገና አልተላኩም። ከቀጠሉ ከ$business አንድ ሰው ሲገባ ይላካሉ።';
+  }
+
+  @override
+  String switcherUnsent(int count) {
+    return '$count ያልተላኩ';
+  }
+
+  @override
+  String get errorAccessRemoved => 'ይህ ሰው ከዚህ ንግድ ፈቃዱ ተነስቷል።';
+
+  @override
+  String get errorActorNotOnDevice => 'ይህን ለውጥ ያደረገው ሰው በዚህ ስልክ አልገባም።';
+
+  @override
+  String get settingsSync => 'ማመሳሰል';
+
+  @override
+  String get locationCodeInUse => 'ሌላ ቦታ ይህን ኮድ ይጠቀማል።';
 }

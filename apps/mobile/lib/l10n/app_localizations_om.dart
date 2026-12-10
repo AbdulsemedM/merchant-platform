@@ -580,4 +580,109 @@ class AppLocalizationsOm extends AppLocalizations {
   String lockAfterMinutes(int count) {
     return 'Daqiiqaa $count osoo hin tuqamin booda';
   }
+
+  @override
+  String get syncTitle => 'Walsimsiisuu';
+
+  @override
+  String get syncStateSynced => 'Jijjiiramni hundi ergameera';
+
+  @override
+  String get syncStateSyncing => 'Ergamaa jira…';
+
+  @override
+  String get syncStateOffline =>
+      'Interneetii hin qabu. Jijjiiramni yeroo bilbilli interneetii argatu ni ergama.';
+
+  @override
+  String syncSignInToSend(int count, String business) {
+    return 'Jijjiirama $count ${business}f eegaa jiru erguuf seeni';
+  }
+
+  @override
+  String syncLastSynced(String time) {
+    return 'Yeroo dhumaa kan walsimsiifame $time';
+  }
+
+  @override
+  String get syncNever => 'Ammallee hin walsimsiifamne';
+
+  @override
+  String syncWaiting(int count) {
+    return 'Jijjiiramni $count erguuf eegaa jira';
+  }
+
+  @override
+  String syncFailedCount(int count) {
+    return 'Jijjiiramni $count hin fudhatamne';
+  }
+
+  @override
+  String get syncWaitingTitle => 'Erguuf kan eegaa jiru';
+
+  @override
+  String get syncFailedTitle => 'Kan hin fudhatamne';
+
+  @override
+  String get syncNowAction => 'Amma walsimsiisi';
+
+  @override
+  String get syncDiscardAction => 'Haqi';
+
+  @override
+  String get syncDiscardConfirm =>
+      'Jijjiiramni kun haqamuu? Hin ergamu, bilbila kana irrattis ni deebi\'a.';
+
+  @override
+  String syncAddLocation(String name) {
+    return 'Iddoo $name dabaluu';
+  }
+
+  @override
+  String syncChangeLocation(String name) {
+    return 'Iddoo $name jijjiiruu';
+  }
+
+  @override
+  String get syncOtherChange => 'Jijjiirama';
+
+  @override
+  String syncMadeBy(String person, String time) {
+    return '$person · $time';
+  }
+
+  @override
+  String get syncSomeoneSignedOut => 'Nama ba\'e';
+
+  @override
+  String syncConflictNotice(String name) {
+    return '$name bilbila biraa irratti jijjiirameera. Jijjiiramni kee hin olkaa\'amne.';
+  }
+
+  @override
+  String get unsentWarningTitle => 'Jijjiirama hin ergamne';
+
+  @override
+  String unsentWarning(int count, String business) {
+    return 'Jijjiiramni $count bilbila kana irratti godhame ammallee hin ergamne. Yoo itti fufte, yeroo namni $business keessaa seenu ni ergama.';
+  }
+
+  @override
+  String switcherUnsent(int count) {
+    return '$count hin ergamne';
+  }
+
+  @override
+  String get errorAccessRemoved =>
+      'Namni kun daldala kana keessatti hayyama hin qabu.';
+
+  @override
+  String get errorActorNotOnDevice =>
+      'Namni jijjiirama kana godhe bilbila kana irratti hin seenne.';
+
+  @override
+  String get settingsSync => 'Walsimsiisuu';
+
+  @override
+  String get locationCodeInUse => 'Iddoon biraa koodii kana fayyadama.';
 }

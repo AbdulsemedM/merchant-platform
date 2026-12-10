@@ -81,7 +81,7 @@ void main() {
     expect(find.byKey(const ValueKey('settings-lock-after')), findsNothing);
   });
 
-  test('the cache keeps the lock time, and a version 1 database gains the column', () async {
+  test('the cache keeps the lock time, and a version 1 database gains the columns of schemas 2 and 3', () async {
     final db = memoryDatabase();
     await IdentityCache(db).saveAccess('u1', shop, withLockAfter(ownerAccess, 15));
     expect((await IdentityCache(db).access('u1', 'b1'))!.lockAfterMinutes, 15);
@@ -99,8 +99,15 @@ void main() {
               'fetched_at INTEGER NOT NULL, PRIMARY KEY (user_id, business_id))',
             );
             raw.execute(
+              'CREATE TABLE cached_locations (id TEXT NOT NULL PRIMARY KEY, business_id TEXT NOT NULL, kind TEXT NOT NULL, '
+              'name TEXT NOT NULL, code TEXT NOT NULL, can_sell INTEGER NOT NULL, active INTEGER NOT NULL, '
+              'version INTEGER NOT NULL, position INTEGER NOT NULL)',
+            );
+            raw.execute(
               "INSERT INTO cached_access VALUES ('u1', 'b1', 'm1', 'owner', 'D01', '{}', 0)",
             );
+            raw.execute("INSERT INTO cached_businesses VALUES ('b1', 'Almaz Trading', NULL)");
+            raw.execute("INSERT INTO cached_locations VALUES ('l1', 'b1', 'shop', 'Merkato shop', 'ME', 1, 1, 1, 0)");
             raw.userVersion = 1;
           },
         ),
@@ -108,6 +115,7 @@ void main() {
       ),
     );
     expect((await IdentityCache(old).access('u1', 'b1'))!.lockAfterMinutes, 5, reason: 'old rows get the default');
+    expect((await IdentityCache(old).locations('b1')).single.name, 'Merkato shop', reason: 'schema 3 keeps the locations');
     await old.close();
   });
 }

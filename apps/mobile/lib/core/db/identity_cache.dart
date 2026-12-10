@@ -7,7 +7,8 @@ import 'app_database.dart';
 
 /// The offline copy of who belongs where (slice 1 spec §8). The server is
 /// the authority: every method that saves replaces what it covers with the
-/// server's latest answer. Nothing here is edited locally.
+/// server's latest answer. Locations are the exception from slice 2: sync
+/// keeps them, and the location form changes them here first.
 ///
 /// A business stays on the phone while at least one person signed in here
 /// belongs to it; its locations and access rows go with it.
@@ -46,6 +47,16 @@ class IdentityCache {
           phone: row.readTable(_db.cachedBusinesses).phone,
         ),
     ];
+  }
+
+  /// People signed in on this phone who belong to [businessId], in the
+  /// order they joined this phone's list.
+  Future<List<String>> peopleIn(String businessId) async {
+    final rows = await (_db.select(_db.cachedMemberships)
+          ..where((m) => m.businessId.equals(businessId))
+          ..orderBy([(m) => OrderingTerm.asc(m.rowId)]))
+        .get();
+    return [for (final r in rows) r.userId];
   }
 
   // ---- Access ----
@@ -96,47 +107,28 @@ class IdentityCache {
 
   // ---- Locations ----
 
-  /// Replaces [business]'s locations; [userId] is the person who fetched them.
-  Future<void> saveLocations(String userId, BusinessSummary business, List<Location> locations) => _db.transaction(() async {
-    await _remember(userId, business);
-    await (_db.delete(_db.cachedLocations)..where((l) => l.businessId.equals(business.id))).go();
-    await _db.batch(
-      (batch) => batch.insertAll(_db.cachedLocations, [
-        for (final (i, l) in locations.indexed)
-          CachedLocationsCompanion.insert(
-            position: i,
-            id: l.id,
-            businessId: business.id,
-            kind: l.kind.name,
-            name: l.name,
-            code: l.code,
-            canSell: l.canSell,
-            active: l.active,
-            version: l.version,
-          ),
-      ]),
-    );
-  });
+  /// [businessId]'s locations, in the server's order, then those added on
+  /// this phone. Sync writes them (slice 2 spec §8).
+  Future<List<Location>> locations(String businessId) => _locationsQuery(businessId).get();
 
-  /// In the order the server listed them.
-  Future<List<Location>> locations(String businessId) async {
-    final rows = await (_db.select(_db.cachedLocations)
-          ..where((l) => l.businessId.equals(businessId))
-          ..orderBy([(l) => OrderingTerm.asc(l.position)]))
-        .get();
-    return [
-      for (final r in rows)
-        Location(
-          id: r.id,
-          kind: LocationKind.values.byName(r.kind),
-          name: r.name,
-          code: r.code,
-          canSell: r.canSell,
-          active: r.active,
-          version: r.version,
-        ),
-    ];
-  }
+  /// [locations], again each time they change.
+  Stream<List<Location>> watchLocations(String businessId) => _locationsQuery(businessId).watch();
+
+  Selectable<Location> _locationsQuery(String businessId) =>
+      (_db.select(_db.cachedLocations)
+            ..where((l) => l.businessId.equals(businessId))
+            ..orderBy([(l) => OrderingTerm.asc(l.position)]))
+          .map(
+            (r) => Location(
+              id: r.id,
+              kind: LocationKind.values.byName(r.kind),
+              name: r.name,
+              code: r.code,
+              canSell: r.canSell,
+              active: r.active,
+              version: r.version,
+            ),
+          );
 
   // ---- Removal ----
 

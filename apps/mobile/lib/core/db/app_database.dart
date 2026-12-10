@@ -8,7 +8,10 @@ part 'app_database.g.dart';
 // people signed in on this phone: their businesses, each business's
 // locations, and each person's access there (slice 1 spec §8). It lets the
 // switcher, permission checks and location pickers work offline. Slice 2
-// shares this database with synclane's storage (synclane_* tables).
+// shares this database with synclane's storage (synclane_* tables), so a
+// local write and its queued operation commit together. From slice 2 the
+// locations and the business rows are synced copies (sync adapters write
+// them; the location form writes them offline).
 
 /// Businesses someone on this phone belongs to.
 @DataClassName('BusinessRow')
@@ -74,10 +77,16 @@ class CachedLocations extends Table {
   TextColumn get code => text()();
   BoolColumn get canSell => boolean()();
   BoolColumn get active => boolean()();
+
+  /// The server's version; 0 for a location added on this phone and not sent yet.
   IntColumn get version => integer()();
 
-  /// The server's order.
+  /// The server's order. Locations added on this phone go last.
   IntColumn get position => integer()();
+
+  /// Set while a full resync runs (schema 3): rows the server no longer
+  /// sends are deleted when it finishes.
+  BoolColumn get stale => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -91,12 +100,13 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.onDevice() => AppDatabase(driftDatabase(name: 'stock'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (m, from, to) async {
       if (from < 2) await m.addColumn(cachedAccess, cachedAccess.lockAfterMinutes);
+      if (from < 3) await m.addColumn(cachedLocations, cachedLocations.stale);
     },
     // Deleting a business removes its rows in the other tables.
     beforeOpen: (details) async => customStatement('PRAGMA foreign_keys = ON'),

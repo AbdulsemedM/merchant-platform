@@ -5,10 +5,12 @@ import 'package:go_router/go_router.dart';
 import '../../app/localization/app_settings.dart';
 import '../../app/router/app_router.dart';
 import '../../app/session/session_providers.dart';
+import '../../app/session/sync_providers.dart';
 import '../../core/api/models.dart';
 import '../../core/utils/money.dart';
 import '../business/business_screens.dart';
 import '../../l10n/app_localizations.dart';
+import '../sync/sync_widgets.dart';
 
 /// Placeholder home: the selected business, today's date in the chosen
 /// calendar, a sample money figure, and the main action tiles (icon + short
@@ -63,6 +65,7 @@ class HomeScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const SyncIndicator(),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -158,6 +161,11 @@ class _BusinessSwitcher extends ConsumerWidget {
                 key: ValueKey('switch-to-${b.id}'),
                 leading: const Icon(Icons.storefront),
                 title: Text(b.name),
+                // Work queued for a business sends only while it is selected (slice 2 spec §4.12).
+                subtitle: switch (ref.watch(unsentCountProvider(b.id)).value) {
+                  final count? when count > 0 => Text(l10n.switcherUnsent(count), key: ValueKey('unsent-${b.id}')),
+                  _ => null,
+                },
                 trailing: b.id == current?.id ? const Icon(Icons.check) : null,
                 onTap: () => pick(b),
               ),

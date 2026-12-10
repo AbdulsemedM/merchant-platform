@@ -30,7 +30,7 @@ class IdentityCacheHarness {
 }
 
 void main() {
-  testWidgets('opening a business online saves access and locations for later', (tester) async {
+  testWidgets('opening a business online saves access, and sync saves its locations, for later', (tester) async {
     final h = IdentityCacheHarness();
     final api = FakeApi();
     await pumpAlmaz(tester, api, h);
@@ -60,7 +60,7 @@ void main() {
     final h = IdentityCacheHarness();
     await h.run(tester, (cache) async {
       await cache.saveAccess('u1', shop, ownerAccess);
-      await cache.saveLocations('u1', shop, [mainShop]);
+      await pullLocations(h.db, shop.id, [mainShop]);
     });
     final api = FakeApi()..offline = true;
     await pumpAlmaz(tester, api, h);
@@ -86,7 +86,7 @@ void main() {
     await h.run(tester, (cache) async {
       await cache.saveBusinesses('u1', [shop, kiosk]);
       await cache.saveBusinesses('u2', [shop]);
-      await cache.saveLocations('u1', shop, [mainShop]);
+      await pullLocations(h.db, shop.id, [mainShop]);
     });
     final api = FakeApi()
       ..accessError = const ApiException(403, 'device_revoked', '')

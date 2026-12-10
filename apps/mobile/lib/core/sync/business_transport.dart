@@ -4,6 +4,10 @@ import 'package:synclane/synclane.dart';
 /// in the body: [BusinessTransport] moves it to `X-Actor-Id`.
 const actorKey = '_actor';
 
+/// The payload key holding what a change replaced, so discarding it can put
+/// the row back. Payload keys starting with `_` stay on the phone.
+const beforeKey = '_before';
+
 /// Sends sync requests to the business they belong to (ADR 0001: account =
 /// business). synclane's paths are the same for every business
 /// (`/locations`, `/sync/locations/changes`); this puts each request under
@@ -18,9 +22,9 @@ class BusinessTransport implements SyncTransport {
   Future<SyncResponse> send(SyncRequest request) {
     var body = request.body;
     String? actor;
-    if (body is Map<String, Object?> && body.containsKey(actorKey)) {
+    if (body is Map<String, Object?> && body.keys.any((k) => k.startsWith('_'))) {
       actor = body[actorKey] as String?;
-      body = Map.of(body)..remove(actorKey);
+      body = {...body}..removeWhere((k, _) => k.startsWith('_'));
     }
     return _inner.send(
       request.copyWith(

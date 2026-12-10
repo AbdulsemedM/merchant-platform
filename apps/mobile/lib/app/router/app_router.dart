@@ -12,6 +12,7 @@ import '../../features/home/home_screen.dart';
 import '../../features/lock/pin_screens.dart';
 import '../../features/onboarding/language_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../features/sync/sync_screen.dart';
 import '../localization/app_settings.dart';
 import '../session/session_providers.dart';
 import 'routes.dart';
@@ -93,6 +94,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.locations, builder: (_, _) => const LocationsScreen()),
       GoRoute(path: Routes.employees, builder: (_, _) => const EmployeesScreen()),
       GoRoute(path: Routes.devices, builder: (_, _) => const DevicesScreen()),
+      GoRoute(path: Routes.sync, builder: (_, _) => const SyncScreen()),
     ],
   );
 });

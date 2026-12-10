@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stock_mobile/core/api/api_error.dart';
 import 'package:stock_mobile/core/api/models.dart';
+import 'package:synclane/synclane.dart';
 
 import 'test_app.dart';
 
@@ -116,7 +117,7 @@ void main() {
   });
 
   group('locations', () {
-    testWidgets('adding a warehouse: selling is off by default, a taken code shows a suggestion', (tester) async {
+    testWidgets('adding a warehouse: selling is off by default; a code in use is refused on the phone', (tester) async {
       final api = await pumpOwner(tester);
       await openSettings(tester);
       await tap(tester, 'settings-locations');
@@ -129,20 +130,21 @@ void main() {
       await enter(tester, 'location-code', 'm');
       await tap(tester, 'location-save');
       expect(find.text('Use 2 to 4 letters or digits.'), findsOneWidget);
-      expect(api.writes, isEmpty);
 
       await enter(tester, 'location-code', 'me');
-      api.writeError = const ApiException(409, 'location_code_taken', '', {'suggestion': 'BA'});
       await tap(tester, 'location-save');
-      expect(find.text('Another location uses this code. Try BA.'), findsOneWidget);
-      expect(api.writes.single, containsPair('canSell', false));
-      expect(api.writes.single, containsPair('kind', LocationKind.warehouse));
-      expect(api.writes.single, containsPair('code', 'ME'), reason: 'codes are sent in capitals');
+      expect(find.text('Another location uses this code.'), findsOneWidget);
+      expect(api.sync.writes, isEmpty);
 
       await enter(tester, 'location-code', 'BA');
       await tap(tester, 'location-save');
-      expect(api.writes.last['id'], api.writes.first['id'], reason: 'a retry reuses the id, so it never makes two');
-      expect(find.text('Back store'), findsOneWidget, reason: 'back on the list, which reloaded');
+      expect(find.text('Back store'), findsOneWidget, reason: 'back on the list');
+      final create = api.sync.writes.single;
+      expect(create.path, '/businesses/b1/locations');
+      expect(create.body, {'id': isNotEmpty, 'kind': 'warehouse', 'name': 'Back store', 'code': 'BA', 'canSell': false});
+      expect(create.headers['X-Actor-Id'], 'u1');
+      expect(create.idempotencyKey, isNotEmpty);
+      expect(api.locationList.last.name, 'Back store');
     });
 
     testWidgets('editing sends only what changed, with the version it started from', (tester) async {
@@ -152,26 +154,12 @@ void main() {
       await tap(tester, 'location-l1');
       await tap(tester, 'location-active');
       await tap(tester, 'location-save');
-      expect(api.writes.single, {
-        'op': 'updateLocation',
-        'id': 'l1',
-        'version': 1,
-        'name': null,
-        'code': null,
-        'canSell': null,
-        'active': false,
-      });
-    });
-
-    testWidgets('someone else changed it meanwhile', (tester) async {
-      final api = await pumpOwner(tester);
-      await openSettings(tester);
-      await tap(tester, 'settings-locations');
-      await tap(tester, 'location-l1');
-      await enter(tester, 'location-name', 'Merkato');
-      api.writeError = const ApiException(412, 'version_conflict', '');
-      await tap(tester, 'location-save');
-      expect(find.text('Someone else changed this. Go back and try again.'), findsOneWidget);
+      final update = api.sync.writes.single;
+      expect(update.method, SyncHttpMethod.patch);
+      expect(update.path, '/businesses/b1/locations/l1');
+      expect(update.body, {'active': false});
+      expect(update.headers['If-Match'], '1');
+      expect(find.text('ME · Shop · Sells · Not in use'), findsOneWidget);
     });
   });
 
