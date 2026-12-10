@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +14,7 @@ import 'package:stock_mobile/core/api/api_error.dart';
 import 'package:stock_mobile/core/api/models.dart';
 import 'package:stock_mobile/core/auth/pin_vault.dart';
 import 'package:stock_mobile/core/auth/session_store.dart';
+import 'package:stock_mobile/core/db/app_database.dart';
 
 /// Stands in for the API in widget tests. Set the fields to shape answers.
 class FakeApi extends ApiClient {
@@ -54,8 +57,14 @@ class FakeApi extends ApiClient {
     return user = UserProfile(id: user.id, email: user.email, name: name ?? user.name, phone: phone, language: user.language);
   }
 
+  /// No connection: reads throw [NetworkException].
+  bool offline = false;
+
   @override
-  Future<MyBusinesses> myBusinesses() async => mine;
+  Future<MyBusinesses> myBusinesses() async {
+    if (offline) throw const NetworkException();
+    return mine;
+  }
 
   @override
   Future<BusinessSummary> createBusiness({
@@ -82,6 +91,7 @@ class FakeApi extends ApiClient {
   @override
   Future<BusinessAccess> access(String businessId) async {
     calls.add('access $businessId');
+    if (offline) throw const NetworkException();
     if (accessError case final e?) throw e;
     return accessResult;
   }
@@ -105,7 +115,11 @@ class FakeApi extends ApiClient {
   }
 
   @override
-  Future<List<Location>> locations(String businessId) async => locationList;
+  Future<List<Location>> locations(String businessId) async {
+    if (offline) throw const NetworkException();
+    // Location ids are unique across businesses, as on the server.
+    return businessId == shop.id ? locationList : const [];
+  }
 
   @override
   Future<Location> createLocation(
@@ -217,6 +231,14 @@ Map<String, Object> setUpPrefs(String language, {String userId = 'u1'}) => {
   'business.selected.$userId': jsonEncode(shop.toJson()),
 };
 
+/// A fresh database in memory. Streams close synchronously so widget tests
+/// end without pending timers.
+AppDatabase memoryDatabase() {
+  // Each test has its own database in memory; several at once are expected.
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  return AppDatabase(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
+}
+
 /// A fast vault for tests (the real iteration count takes ~seconds per check in debug).
 PinVault testVault([InMemoryPinStorage? storage]) => PinVault(storage: storage ?? InMemoryPinStorage(), iterations: 1000);
 
@@ -232,6 +254,7 @@ Future<FakeApi> pumpApp(
   String? unlocked,
   FakeApi? api,
   PinVault? vault,
+  AppDatabase? db,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final instance = await SharedPreferences.getInstance();
@@ -245,12 +268,15 @@ Future<FakeApi> pumpApp(
     }
   });
   final container = ProviderContainer(
+    // Failures surface at once instead of retrying on timers the test would have to wait out.
+    retry: (_, _) => null,
     overrides: [
       sharedPreferencesProvider.overrideWithValue(instance),
       sessionStoreProvider.overrideWithValue(store),
       pinVaultProvider.overrideWithValue(pinVault),
       startupAccountsProvider.overrideWithValue(StartupAccounts(sessions: all, withPin: pins.keys.toSet())),
       apiClientProvider.overrideWith((ref) => fake),
+      appDatabaseProvider.overrideWithValue(db ?? memoryDatabase()),
     ],
   );
   addTearDown(container.dispose);
@@ -284,4 +310,15 @@ Future<void> typePin(WidgetTester tester, String pin) async {
   }
   await tester.tap(find.byKey(const ValueKey('pin-ok')));
   await tester.pumpAndSettle();
+}
+
+Future<void> openSettings(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Settings'));
+  await tester.pumpAndSettle();
+}
+
+/// Scrolls the page until the widget with [key] is built.
+Future<void> scrollTo(WidgetTester tester, String key) async {
+  if (find.byKey(ValueKey(key)).evaluate().isNotEmpty) return;
+  await tester.scrollUntilVisible(find.byKey(ValueKey(key)), 200, scrollable: find.byType(Scrollable).hitTestable().first);
 }

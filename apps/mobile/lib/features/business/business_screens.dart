@@ -5,11 +5,26 @@ import 'package:uuid/uuid.dart';
 
 import '../../app/router/routes.dart';
 import '../../app/session/session_providers.dart';
+import '../../core/api/api_error.dart';
 import '../../core/api/error_text.dart';
 import '../../core/api/models.dart';
 import '../../l10n/app_localizations.dart';
 
-final myBusinessesProvider = FutureProvider.autoDispose<MyBusinesses>((ref) => ref.read(apiClientProvider).myBusinesses());
+/// The active person's businesses and invitations. Offline, the businesses
+/// they last saw (invitations need the server, so none are shown).
+final myBusinessesProvider = FutureProvider.autoDispose<MyBusinesses>((ref) async {
+  final userId = ref.watch(accountsProvider.select((a) => a.activeUserId));
+  final cache = ref.read(identityCacheProvider);
+  try {
+    final mine = await ref.read(apiClientProvider).myBusinesses();
+    if (userId != null) await cache.saveBusinesses(userId, mine.businesses);
+    return mine;
+  } on NetworkException {
+    final cached = userId == null ? const <BusinessSummary>[] : await cache.businesses(userId);
+    if (cached.isEmpty) rethrow;
+    return MyBusinesses(businesses: cached, invitations: const []);
+  }
+});
 
 /// Pick a business, accept an invitation, or create a business
 /// (slice 1 spec §3.1 step 5, §3.2 step 5).

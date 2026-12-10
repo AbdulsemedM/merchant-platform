@@ -15,17 +15,6 @@ Future<FakeApi> pumpOwner(WidgetTester tester, {FakeApi? api}) => pumpApp(
   api: api,
 );
 
-Future<void> openSettings(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Settings'));
-  await tester.pumpAndSettle();
-}
-
-/// Scrolls the page until the widget with [key] is built.
-Future<void> scrollTo(WidgetTester tester, String key) async {
-  if (find.byKey(ValueKey(key)).evaluate().isNotEmpty) return;
-  await tester.scrollUntilVisible(find.byKey(ValueKey(key)), 200, scrollable: find.byType(Scrollable).hitTestable().first);
-}
-
 /// Picks [item] from the dropdown with [key].
 Future<void> choose(WidgetTester tester, String key, String item) async {
   await tap(tester, key);
