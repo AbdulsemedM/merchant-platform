@@ -7,6 +7,7 @@ String? go(
   bool signedIn = true,
   bool canUnlock = false,
   bool name = true,
+  bool password = false,
   bool business = true,
   bool pin = true,
 }) => onboardingRedirect(
@@ -14,7 +15,8 @@ String? go(
   hasLanguage: language,
   signedIn: signedIn,
   canUnlock: canUnlock,
-  hasName: name,
+  hasProfile: name,
+  needsPassword: password,
   hasBusiness: business,
   hasPin: pin,
 );
@@ -27,6 +29,23 @@ void main() {
     expect(go(Routes.home, business: false), Routes.businesses);
     expect(go(Routes.home, pin: false), Routes.setPin);
     expect(go(Routes.home), isNull);
+  });
+
+  test('asks for a password after the profile, when a code asked for one', () {
+    expect(go(Routes.home, name: false, password: true, business: false), Routes.profile);
+    expect(go(Routes.home, password: true, business: false), Routes.setPassword);
+    expect(go(Routes.home, password: true), Routes.setPassword, reason: "can't be skipped");
+    expect(go(Routes.settings, password: true), Routes.setPassword);
+    expect(go(Routes.signInCode, password: true), isNull, reason: 'a new code for an expired step');
+    expect(go(Routes.setPassword), Routes.home);
+  });
+
+  test('signs in, creates an account or resets a password while signed out', () {
+    for (final r in [Routes.signIn, Routes.createAccount, Routes.forgotPassword, Routes.signInCode]) {
+      expect(go(r, signedIn: false, name: false, business: false), isNull, reason: r);
+      expect(go(r, signedIn: false, canUnlock: true), isNull, reason: r);
+      expect(go(r), Routes.home, reason: r);
+    }
   });
 
   test('allows the steps within a stage', () {

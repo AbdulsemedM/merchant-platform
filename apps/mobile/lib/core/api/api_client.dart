@@ -88,11 +88,27 @@ class ApiClient {
       'device': {'id': deviceId},
       'language': language,
     });
-    return SignInResult(
-      tokens: Tokens(accessToken: json['accessToken'] as String, refreshToken: json['refreshToken'] as String),
-      user: UserProfile.fromJson(json['user'] as Map<String, dynamic>),
-      isNewUser: json['isNewUser'] as bool,
-    );
+    return SignInResult.fromJson(json);
+  }
+
+  /// Email or phone, and password (slice 1b §3.1). No email is sent.
+  Future<SignInResult> signInWithPassword({required String identifier, required String password, required String deviceId}) async {
+    final json = await _post('/auth/password/sign-in', {
+      'identifier': identifier,
+      'password': password,
+      'device': {'id': deviceId},
+    });
+    return SignInResult.fromJson(json);
+  }
+
+  /// Sets the active person's password, proven by [currentPassword] or by the
+  /// [passwordToken] a correct code gave (slice 1b §4.6).
+  Future<void> setPassword({required String password, String? currentPassword, String? passwordToken}) async {
+    await _send('PUT', '/me/password', {
+      'password': password,
+      'currentPassword': ?currentPassword,
+      'passwordToken': ?passwordToken,
+    });
   }
 
   Future<void> logout() async {
@@ -104,7 +120,7 @@ class ApiClient {
 
   Future<UserProfile> me() async => UserProfile.fromJson(await _get('/me'));
 
-  /// Only the given fields change. Pass an empty [phone] to remove it.
+  /// Only the given fields change. The phone can be changed, not removed (slice 1b §4.7).
   Future<UserProfile> updateMe({String? name, String? phone, String? language}) async {
     final body = <String, dynamic>{
       'name': ?name,
@@ -247,7 +263,7 @@ class ApiClient {
 
   void _onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final token = session?.tokens.accessToken;
-    if (token != null && !options.path.startsWith('/auth/code/')) {
+    if (token != null && !options.path.startsWith('/auth/code/') && !options.path.startsWith('/auth/password/')) {
       options.headers['Authorization'] = 'Bearer $token';
     }
     handler.next(options);
@@ -255,7 +271,11 @@ class ApiClient {
 
   Future<void> _onError(DioException error, ErrorInterceptorHandler handler) async {
     final request = error.requestOptions;
-    final unauthorized = error.response?.statusCode == 401;
+    final body = error.response?.data;
+    // A wrong password is a 401 too, but the token was fine: refreshing and
+    // retrying would only count the wrong try twice (slice 1b §4.3).
+    final wrongPassword = body is Map && body['code'] == 'invalid_credentials';
+    final unauthorized = error.response?.statusCode == 401 && !wrongPassword;
     final current = session;
     if (!unauthorized || current == null || request.extra['retried'] == true || request.path.startsWith('/auth/')) {
       return handler.next(error);

@@ -226,12 +226,6 @@ abstract class AppLocalizations {
   /// **'name@example.com or 09…'**
   String get signInHint;
 
-  /// No description provided for @signInExplain.
-  ///
-  /// In en, this message translates to:
-  /// **'We\'ll send a 6-digit code to your email.'**
-  String get signInExplain;
-
   /// No description provided for @codeTitle.
   ///
   /// In en, this message translates to:
@@ -1785,6 +1779,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Manage products'**
   String get permProductsManage;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @passwordShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get passwordShow;
+
+  /// No description provided for @passwordHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get passwordHide;
+
+  /// No description provided for @signInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInAction;
+
+  /// No description provided for @forgotPasswordAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPasswordAction;
+
+  /// No description provided for @noAccountYet.
+  ///
+  /// In en, this message translates to:
+  /// **'New to Vexon?'**
+  String get noAccountYet;
+
+  /// No description provided for @createAccountAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccountAction;
+
+  /// No description provided for @createAccountPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email'**
+  String get createAccountPrompt;
+
+  /// No description provided for @createAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'name@example.com'**
+  String get createAccountHint;
+
+  /// No description provided for @createAccountExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send a 6-digit code to it, to check that it\'s yours. If you were invited, use the email the invitation came to.'**
+  String get createAccountExplain;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll send a 6-digit code to the account\'s email. Then you choose a new password.'**
+  String get forgotPasswordExplain;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPasswordLabel;
+
+  /// No description provided for @confirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the password again'**
+  String get confirmPasswordLabel;
+
+  /// No description provided for @passwordHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 6 characters.'**
+  String get passwordHelper;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @setPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a password'**
+  String get setPasswordTitle;
+
+  /// No description provided for @setPasswordExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll sign in with your email or phone number and this password. No code needed.'**
+  String get setPasswordExplain;
+
+  /// No description provided for @changePasswordAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePasswordAction;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed.'**
+  String get passwordChanged;
+
+  /// No description provided for @errorPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 6 characters.'**
+  String get errorPasswordTooShort;
+
+  /// No description provided for @errorPasswordTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 128 characters.'**
+  String get errorPasswordTooLong;
+
+  /// No description provided for @errorPasswordTooCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'This password is too easy to guess.'**
+  String get errorPasswordTooCommon;
+
+  /// No description provided for @errorPasswordsDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords don\'t match.'**
+  String get errorPasswordsDiffer;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'The email, phone or password is not correct.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorCurrentPasswordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The current password is not correct.'**
+  String get errorCurrentPasswordWrong;
+
+  /// No description provided for @errorTooManyPasswordTries.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Try again in {minutes} min, or use Forgot password?'**
+  String errorTooManyPasswordTries(int minutes);
+
+  /// No description provided for @errorPasswordTokenInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This step has expired. Start again: request a new code.'**
+  String get errorPasswordTokenInvalid;
 }
 
 class _AppLocalizationsDelegate

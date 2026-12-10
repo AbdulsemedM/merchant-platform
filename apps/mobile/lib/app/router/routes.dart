@@ -5,12 +5,16 @@ abstract final class Routes {
   static const settings = '/settings';
   static const signIn = '/sign-in';
   static const signInCode = '/sign-in/code';
+  static const createAccount = '/sign-in/create';
+  static const forgotPassword = '/sign-in/forgot';
+  static const setPassword = '/password';
   static const profile = '/profile';
   static const businesses = '/businesses';
   static const createBusiness = '/businesses/new';
   static const lock = '/lock';
   static const setPin = '/pin';
   static const changePin = '/settings/pin';
+  static const changePassword = '/settings/password';
   static const locations = '/settings/locations';
   static const employees = '/settings/employees';
   static const devices = '/settings/devices';

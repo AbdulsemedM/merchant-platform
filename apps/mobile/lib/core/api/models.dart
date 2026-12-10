@@ -47,11 +47,31 @@ class Tokens {
 
 @immutable
 class SignInResult {
-  const SignInResult({required this.tokens, required this.user, required this.isNewUser});
+  const SignInResult({
+    required this.tokens,
+    required this.user,
+    required this.isNewUser,
+    this.hasPassword = true,
+    this.passwordToken,
+  });
 
   final Tokens tokens;
   final UserProfile user;
   final bool isNewUser;
+
+  /// False for an account that has never set a password (slice 1b §3.4).
+  final bool hasPassword;
+
+  /// After a correct code: sets the password once, within 15 minutes (slice 1b §4.6).
+  final String? passwordToken;
+
+  factory SignInResult.fromJson(Map<String, dynamic> json) => SignInResult(
+    tokens: Tokens(accessToken: json['accessToken'] as String, refreshToken: json['refreshToken'] as String),
+    user: UserProfile.fromJson(json['user'] as Map<String, dynamic>),
+    isNewUser: json['isNewUser'] as bool,
+    hasPassword: json['hasPassword'] as bool? ?? true,
+    passwordToken: json['passwordToken'] as String?,
+  );
 }
 
 @immutable

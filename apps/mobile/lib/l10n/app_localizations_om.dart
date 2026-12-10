@@ -75,10 +75,6 @@ class AppLocalizationsOm extends AppLocalizations {
   String get signInHint => 'name@example.com ykn 09…';
 
   @override
-  String get signInExplain =>
-      'Koodii lakkoofsa 6 qabu imeelii keetti siif ergina.';
-
-  @override
   String get codeTitle => 'Koodii galchi';
 
   @override
@@ -975,4 +971,96 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get permProductsManage => 'Meeshaalee bulchuu';
+
+  @override
+  String get passwordLabel => 'Jecha icciitii';
+
+  @override
+  String get passwordShow => 'Jecha icciitii agarsiisi';
+
+  @override
+  String get passwordHide => 'Jecha icciitii dhoksi';
+
+  @override
+  String get signInAction => 'Seeni';
+
+  @override
+  String get forgotPasswordAction => 'Jecha icciitii irraanfattee?';
+
+  @override
+  String get noAccountYet => 'Vexon irratti haaraa dha?';
+
+  @override
+  String get createAccountAction => 'Herrega uumi';
+
+  @override
+  String get createAccountPrompt => 'Imeelii kee galchi';
+
+  @override
+  String get createAccountHint => 'name@example.com';
+
+  @override
+  String get createAccountExplain =>
+      'Kan kee ta\'uu isaa mirkaneessuuf koodii lakkoofsa 6 qabu itti ergina. Yoo affeeramte, imeelii affeerraan itti dhufe fayyadami.';
+
+  @override
+  String get forgotPasswordTitle => 'Jecha icciitii irraanfachuu';
+
+  @override
+  String get forgotPasswordExplain =>
+      'Koodii lakkoofsa 6 qabu imeelii herregichaatti ergina. Achiis jecha icciitii haaraa filatta.';
+
+  @override
+  String get newPasswordLabel => 'Jecha icciitii haaraa';
+
+  @override
+  String get confirmPasswordLabel => 'Jecha icciitii irra deebi\'ii barreessi';
+
+  @override
+  String get passwordHelper => 'Yoo xiqqaate qubee 6.';
+
+  @override
+  String get currentPasswordLabel => 'Jecha icciitii ammaa';
+
+  @override
+  String get setPasswordTitle => 'Jecha icciitii filadhu';
+
+  @override
+  String get setPasswordExplain =>
+      'Imeelii ykn lakkoofsa bilbilaa keetii fi jecha icciitii kanaan seenta. Koodiin hin barbaachisu.';
+
+  @override
+  String get changePasswordAction => 'Jecha icciitii jijjiiri';
+
+  @override
+  String get passwordChanged => 'Jechi icciitii jijjiirameera.';
+
+  @override
+  String get errorPasswordTooShort => 'Yoo xiqqaate qubee 6 fayyadami.';
+
+  @override
+  String get errorPasswordTooLong => 'Qubee 128 hin caalchisin.';
+
+  @override
+  String get errorPasswordTooCommon =>
+      'Jechi icciitii kun salphaatti tilmaamama.';
+
+  @override
+  String get errorPasswordsDiffer => 'Jechoonni icciitii wal hin simne.';
+
+  @override
+  String get errorInvalidCredentials =>
+      'Imeeliin, bilbilli ykn jechi icciitii sirrii miti.';
+
+  @override
+  String get errorCurrentPasswordWrong => 'Jechi icciitii ammaa sirrii miti.';
+
+  @override
+  String errorTooManyPasswordTries(int minutes) {
+    return 'Yaaliin baay\'ee ta\'eera. Daqiiqaa $minutes booda yaali, ykn «Jecha icciitii irraanfattee?» fayyadami.';
+  }
+
+  @override
+  String get errorPasswordTokenInvalid =>
+      'Tarkaanfiin kun yeroon isaa darbeera. Irra deebi\'ii jalqabi: koodii haaraa gaafadhu.';
 }

@@ -24,14 +24,16 @@ export 'routes.dart';
 
 /// Where a person belongs, in order: choose a language, sign in (or unlock
 /// with a PIN when people are already signed in on this phone), say who they
-/// are, pick or create a business, choose a PIN, then the app (slice 1 spec
-/// §3.1, §3.3).
+/// are, choose a password when a code asked for one, pick or create a
+/// business, choose a PIN, then the app (slice 1 spec §3.1, §3.3; slice 1b
+/// §3.2–3.4).
 String? onboardingRedirect({
   required String location,
   required bool hasLanguage,
   required bool signedIn,
   required bool canUnlock,
-  required bool hasName,
+  required bool hasProfile,
+  required bool needsPassword,
   required bool hasBusiness,
   required bool hasPin,
 }) {
@@ -39,12 +41,13 @@ String? onboardingRedirect({
 
   if (!hasLanguage) return stage(Routes.language, {Routes.language});
   if (!signedIn) {
+    const signingIn = {Routes.signIn, Routes.signInCode, Routes.createAccount, Routes.forgotPassword};
     // From the lock screen, "use another account" goes through sign-in.
-    return canUnlock
-        ? stage(Routes.lock, {Routes.lock, Routes.signIn, Routes.signInCode})
-        : stage(Routes.signIn, {Routes.signIn, Routes.signInCode});
+    return canUnlock ? stage(Routes.lock, {Routes.lock, ...signingIn}) : stage(Routes.signIn, signingIn);
   }
-  if (!hasName) return stage(Routes.profile, {Routes.profile});
+  // The code screen stays open for a new code when a password step expired.
+  if (!hasProfile) return stage(Routes.profile, {Routes.profile, Routes.signInCode});
+  if (needsPassword) return stage(Routes.setPassword, {Routes.setPassword, Routes.signInCode});
   if (!hasBusiness) return stage(Routes.businesses, {Routes.businesses, Routes.createBusiness});
   if (!hasPin) return stage(Routes.setPin, {Routes.setPin});
   const onboarding = {
@@ -52,7 +55,10 @@ String? onboardingRedirect({
     Routes.lock,
     Routes.signIn,
     Routes.signInCode,
+    Routes.createAccount,
+    Routes.forgotPassword,
     Routes.profile,
+    Routes.setPassword,
     Routes.businesses,
     Routes.setPin,
   };
@@ -64,6 +70,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(appSettingsProvider, (_, _) => refresh.value++);
   ref.listen(accountsProvider, (_, _) => refresh.value++);
   ref.listen(selectedBusinessProvider, (_, _) => refresh.value++);
+  ref.listen(passwordStepProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
@@ -77,7 +84,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         hasLanguage: ref.read(appSettingsProvider).hasChosenLanguage,
         signedIn: session != null,
         canUnlock: accounts.lockable.isNotEmpty,
-        hasName: session?.user.name?.isNotEmpty ?? false,
+        // A phone is required too (slice 1b §4.7).
+        hasProfile: (session?.user.name?.isNotEmpty ?? false) && (session?.user.phone?.isNotEmpty ?? false),
+        needsPassword: session != null && ref.read(passwordStepProvider)?.userId == session.user.id,
         hasBusiness: ref.read(selectedBusinessProvider) != null,
         hasPin: accounts.withPin.contains(accounts.activeUserId),
       );
@@ -88,6 +97,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),
       GoRoute(path: Routes.signIn, builder: (_, _) => const SignInScreen()),
       GoRoute(path: Routes.signInCode, builder: (_, _) => const CodeScreen()),
+      GoRoute(path: Routes.createAccount, builder: (_, _) => const CodeRequestScreen(purpose: CodePurpose.createAccount)),
+      GoRoute(
+        path: Routes.forgotPassword,
+        builder: (_, state) => CodeRequestScreen(purpose: CodePurpose.forgotPassword, initial: state.extra as String?),
+      ),
+      GoRoute(path: Routes.setPassword, builder: (_, _) => const SetPasswordScreen()),
+      GoRoute(path: Routes.changePassword, builder: (_, _) => const ChangePasswordScreen()),
       GoRoute(path: Routes.profile, builder: (_, _) => const ProfileScreen()),
       GoRoute(path: Routes.businesses, builder: (_, _) => const BusinessesScreen()),
       GoRoute(path: Routes.createBusiness, builder: (_, _) => const CreateBusinessScreen()),

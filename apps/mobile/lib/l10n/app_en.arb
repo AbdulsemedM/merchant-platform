@@ -35,7 +35,6 @@
   "signInTitle": "Sign in",
   "signInPrompt": "Enter your email or phone number",
   "signInHint": "name@example.com or 09…",
-  "signInExplain": "We'll send a 6-digit code to your email.",
   "codeTitle": "Enter the code",
   "codeSentTo": "We sent a code to the email linked to {identifier}.",
   "@codeSentTo": {
@@ -649,5 +648,40 @@
       }
     }
   },
-  "permProductsManage": "Manage products"
+  "permProductsManage": "Manage products",
+  "passwordLabel": "Password",
+  "passwordShow": "Show password",
+  "passwordHide": "Hide password",
+  "signInAction": "Sign in",
+  "forgotPasswordAction": "Forgot password?",
+  "noAccountYet": "New to Vexon?",
+  "createAccountAction": "Create account",
+  "createAccountPrompt": "Enter your email",
+  "createAccountHint": "name@example.com",
+  "createAccountExplain": "We'll send a 6-digit code to it, to check that it's yours. If you were invited, use the email the invitation came to.",
+  "forgotPasswordTitle": "Forgot password",
+  "forgotPasswordExplain": "We'll send a 6-digit code to the account's email. Then you choose a new password.",
+  "newPasswordLabel": "New password",
+  "confirmPasswordLabel": "Type the password again",
+  "passwordHelper": "At least 6 characters.",
+  "currentPasswordLabel": "Current password",
+  "setPasswordTitle": "Choose a password",
+  "setPasswordExplain": "You'll sign in with your email or phone number and this password. No code needed.",
+  "changePasswordAction": "Change password",
+  "passwordChanged": "Password changed.",
+  "errorPasswordTooShort": "Use at least 6 characters.",
+  "errorPasswordTooLong": "Use at most 128 characters.",
+  "errorPasswordTooCommon": "This password is too easy to guess.",
+  "errorPasswordsDiffer": "The passwords don't match.",
+  "errorInvalidCredentials": "The email, phone or password is not correct.",
+  "errorCurrentPasswordWrong": "The current password is not correct.",
+  "errorTooManyPasswordTries": "Too many tries. Try again in {minutes} min, or use Forgot password?",
+  "@errorTooManyPasswordTries": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "errorPasswordTokenInvalid": "This step has expired. Start again: request a new code."
 }

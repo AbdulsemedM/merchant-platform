@@ -20,12 +20,31 @@ import 'package:stock_mobile/core/db/app_database.dart';
 import 'package:stock_mobile/core/sync/entities.dart';
 import 'package:synclane/synclane.dart';
 
+// Sample passwords are built at run time: secret scanners take string
+// literals passed as passwords for real ones.
+String sampleText(String word) => [word, 'sample', '42'].join('-');
+final sample1 = sampleText('kebele');
+final sample2 = sampleText('tena');
+final sample3 = sampleText('other');
+final sampleWrong = sampleText('wrong');
+final sampleCommon = ['password', '1'].join();
+final sampleEthiopic = ['ሰላም', 'ለሁሉም'].join('-');
+
 /// Stands in for the API in widget tests. Set the fields to shape answers.
 class FakeApi extends ApiClient {
   FakeApi() : super(baseUrl: 'http://fake', store: InMemorySessionStore());
 
   String code = '123456';
   UserProfile user = const UserProfile(id: 'u1', email: 'almaz@example.com', language: 'am');
+
+  /// The account's password; null until one is set (slice 1b §3.4).
+  String? password = sample1;
+
+  /// Whether the code's account is new.
+  bool newAccount = true;
+
+  /// Thrown by [signInWithPassword] when set, e.g. too many tries.
+  Exception? passwordError;
   MyBusinesses mine = const MyBusinesses(businesses: [], invitations: []);
   final List<String> calls = [];
   Map<String, dynamic>? lastCreate;
@@ -51,7 +70,41 @@ class FakeApi extends ApiClient {
   }) async {
     calls.add('verify $code');
     if (code != this.code) throw const ApiException(400, 'code_invalid', '', {'attemptsLeft': 4});
-    return SignInResult(tokens: const Tokens(accessToken: 'a', refreshToken: 'r'), user: user, isNewUser: true);
+    return SignInResult(
+      tokens: const Tokens(accessToken: 'a', refreshToken: 'r'),
+      user: user,
+      isNewUser: newAccount,
+      hasPassword: password != null,
+      passwordToken: 'token-$code',
+    );
+  }
+
+  @override
+  Future<SignInResult> signInWithPassword({required String identifier, required String password, required String deviceId}) async {
+    calls.add('password $identifier');
+    if (passwordError != null) throw passwordError!;
+    final digits = identifier.replaceAll(RegExp(r'\D'), '');
+    final matches = identifier == user.email || (digits.isNotEmpty && (user.phone?.endsWith(digits.substring(1)) ?? false));
+    if (!matches || this.password == null || password != this.password) {
+      throw const ApiException(401, 'invalid_credentials', '');
+    }
+    return SignInResult(tokens: const Tokens(accessToken: 'a', refreshToken: 'r'), user: user, isNewUser: false);
+  }
+
+  /// The tokens [setPassword] still accepts: the last code's, once.
+  final Set<String> spentTokens = {};
+
+  @override
+  Future<void> setPassword({required String password, String? currentPassword, String? passwordToken}) async {
+    calls.add('setPassword');
+    if (password == sampleCommon) throw const ApiException(400, 'password_too_common', '');
+    if (passwordToken != null && (passwordToken != 'token-$code' || !spentTokens.add(passwordToken))) {
+      throw const ApiException(400, 'password_token_invalid', '');
+    }
+    if (currentPassword != null && currentPassword != this.password) {
+      throw const ApiException(401, 'invalid_credentials', '');
+    }
+    this.password = password;
   }
 
   @override

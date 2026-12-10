@@ -10,7 +10,7 @@ import 'test_app.dart';
 
 const kebede = Session(
   tokens: Tokens(accessToken: 'a2', refreshToken: 'r2'),
-  user: UserProfile(id: 'u2', email: 'kebede@example.com', name: 'Kebede', language: 'en'),
+  user: UserProfile(id: 'u2', email: 'kebede@example.com', name: 'Kebede', phone: '+251911000002', language: 'en'),
 );
 
 /// Two people share the shop phone; both have a PIN and a business.
@@ -109,14 +109,13 @@ void main() {
 
   testWidgets('another person can sign in from the lock screen', (tester) async {
     final api = FakeApi()
-      ..user = const UserProfile(id: 'u3', email: 'sara@example.com', name: 'Sara', language: 'en')
+      ..user = const UserProfile(id: 'u3', email: 'sara@example.com', name: 'Sara', phone: '+251911000003', language: 'en')
       ..mine = const MyBusinesses(businesses: [shop], invitations: []);
     await pumpSharedPhone(tester, api: api);
     await tap(tester, 'lock-another-account');
-    await tester.enterText(find.byKey(const ValueKey('sign-in-identifier')), 'sara@example.com');
-    await tap(tester, 'sign-in-continue');
-    await tester.enterText(find.byKey(const ValueKey('sign-in-code')), '123456');
-    await tester.pumpAndSettle();
+    await enter(tester, 'sign-in-identifier', 'sara@example.com');
+    await enter(tester, 'sign-in-password', sample1);
+    await tap(tester, 'sign-in-submit');
     await tap(tester, 'business-b1');
     await typePin(tester, '3333');
     await typePin(tester, '3333');

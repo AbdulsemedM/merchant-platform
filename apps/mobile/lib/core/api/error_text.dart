@@ -15,6 +15,11 @@ String errorText(Object error, AppLocalizations l10n) {
     'invalid_phone' => l10n.errorInvalidPhone,
     'phone_taken' => l10n.errorPhoneTaken,
     'phone_required' => l10n.errorPhoneRequired,
+    'invalid_credentials' => l10n.errorInvalidCredentials,
+    'password_too_short' => l10n.errorPasswordTooShort,
+    'password_too_long' => l10n.errorPasswordTooLong,
+    'password_too_common' => l10n.errorPasswordTooCommon,
+    'password_token_invalid' => l10n.errorPasswordTokenInvalid,
     'location_code_taken' => switch (error.details['suggestion']) {
       final String suggestion when suggestion.isNotEmpty => l10n.locationCodeTaken(suggestion),
       _ => l10n.locationCodeInUse,
