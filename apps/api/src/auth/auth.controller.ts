@@ -1,12 +1,17 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Ip, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Ip, Patch, Post, Put } from '@nestjs/common';
 import { CurrentUser, Public } from '@nestjs/authentication';
 import { ApiBearerAuth, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AppError } from '../common/app-error.js';
 import {
   errorBody,
+  type PasswordSignInBody,
+  passwordSignInSchema,
   publicUser,
   type RefreshBody,
   refreshSchema,
+  type SetPasswordBody,
+  setPasswordSchema,
+  signInResponse,
   type StartBody,
   startResponse,
   startSchema,
@@ -52,6 +57,26 @@ export class AuthController {
     return this.auth.verify(body.challengeId, body.code, body.device, body.language);
   }
 
+  /** Signs in with an email or phone and a password (slice 1b §3.1). No email is sent. */
+  @Public()
+  @Post('password/sign-in')
+  @HttpCode(HttpStatus.OK)
+  @ApiResponse({ status: 200, standardSchema: signInResponse })
+  @ApiResponse({ status: 400, standardSchema: errorBody, description: 'invalid_identifier' })
+  @ApiResponse({
+    status: 401,
+    standardSchema: errorBody,
+    description: 'invalid_credentials: unknown account, no password yet, or wrong password',
+  })
+  @ApiResponse({ status: 429, standardSchema: errorBody, description: 'too_many_requests (too many wrong passwords), with Retry-After' })
+  signIn(@Body({ schema: passwordSignInSchema }) body: PasswordSignInBody, @Ip() ip: string) {
+    const identifier = parseIdentifier(body.identifier);
+    if (!identifier) {
+      throw new AppError(HttpStatus.BAD_REQUEST, 'invalid_identifier', 'Enter an email address or an Ethiopian mobile number.');
+    }
+    return this.auth.signInWithPassword(identifier, body.password, body.device, ip);
+  }
+
   /** Rotates the refresh token. Reusing an old one signs every holder of that session out. */
   @Public()
   @Post('refresh')
@@ -75,7 +100,10 @@ export class AuthController {
 @ApiBearerAuth()
 @Controller('me')
 export class MeController {
-  constructor(private readonly users: UsersService) {}
+  constructor(
+    private readonly users: UsersService,
+    private readonly auth: AuthService,
+  ) {}
 
   @Get()
   @ApiResponse({ status: 200, standardSchema: publicUser })
@@ -87,7 +115,23 @@ export class MeController {
   @ApiResponse({ status: 200, standardSchema: publicUser })
   @ApiResponse({ status: 400, standardSchema: errorBody, description: 'invalid_phone' })
   @ApiResponse({ status: 409, standardSchema: errorBody, description: 'phone_taken' })
+  @ApiResponse({ status: 400, standardSchema: errorBody, description: 'phone_required: the phone can be changed, not removed' })
   update(@CurrentUser() user: AuthUser, @Body({ schema: updateMeSchema }) body: UpdateMeBody) {
     return this.users.update(user.id, body);
+  }
+
+  /** Sets the password, proven by the current one or by the token a correct code gave (slice 1b §4.6). */
+  @Put('password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiResponse({ status: 204 })
+  @ApiResponse({
+    status: 400,
+    standardSchema: errorBody,
+    description: 'password_too_short, password_too_long, password_too_common, password_token_invalid',
+  })
+  @ApiResponse({ status: 401, standardSchema: errorBody, description: 'invalid_credentials: wrong current password' })
+  @ApiResponse({ status: 429, standardSchema: errorBody, description: 'too_many_requests, with Retry-After' })
+  async setPassword(@CurrentUser('id') userId: string, @Body({ schema: setPasswordSchema }) body: SetPasswordBody) {
+    await this.auth.setPassword(userId, body);
   }
 }

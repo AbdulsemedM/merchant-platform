@@ -24,3 +24,29 @@ describe('envSchema', () => {
     expect(env.PORT).toBe(8080);
   });
 });
+
+describe('envSchema mail settings', () => {
+  const base = { DATABASE_URL: 'postgres://localhost/db', JWT_SECRET };
+
+  it('runs without mail outside production', () => {
+    const env = envSchema.parse(base);
+    expect(env.SMTP_HOST).toBeUndefined();
+    expect(env.SMTP_PORT).toBe(465);
+  });
+
+  it('needs a mail server in production', () => {
+    expect(envSchema.safeParse({ ...base, NODE_ENV: 'production' }).success).toBe(false);
+  });
+
+  it('needs a user and password with SMTP_HOST', () => {
+    expect(envSchema.safeParse({ ...base, SMTP_HOST: 'smtp.gmail.com' }).success).toBe(false);
+    const env = envSchema.parse({
+      ...base,
+      NODE_ENV: 'production',
+      SMTP_HOST: 'smtp.gmail.com',
+      SMTP_USER: 'mail@example.com',
+      SMTP_PASSWORD: 'app-password',
+    });
+    expect(env.SMTP_HOST).toBe('smtp.gmail.com');
+  });
+});
