@@ -465,6 +465,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch business'**
   String get switchBusinessAction;
+
+  /// No description provided for @pinSetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PIN'**
+  String get pinSetTitle;
+
+  /// No description provided for @pinConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the PIN again'**
+  String get pinConfirmTitle;
+
+  /// No description provided for @pinSetExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'4 to 6 digits. You\'ll use it to open the app on this phone, even without internet.'**
+  String get pinSetExplain;
+
+  /// No description provided for @pinMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The PINs don\'t match. Try again.'**
+  String get pinMismatch;
+
+  /// No description provided for @pinEnterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your PIN'**
+  String get pinEnterTitle;
+
+  /// No description provided for @pinWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN.'**
+  String get pinWrong;
+
+  /// No description provided for @pinLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong tries. Wait {seconds} s.'**
+  String pinLocked(int seconds);
+
+  /// No description provided for @pinDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong tries. Sign in with your email or phone again.'**
+  String get pinDisabled;
+
+  /// No description provided for @lockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who is using the app?'**
+  String get lockTitle;
+
+  /// No description provided for @useAnotherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another account'**
+  String get useAnotherAccount;
+
+  /// No description provided for @forgotPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot PIN? Sign in again'**
+  String get forgotPin;
+
+  /// No description provided for @lockAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get lockAction;
+
+  /// No description provided for @noticeAccessRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your access to {business} was removed.'**
+  String noticeAccessRemoved(String business);
+
+  /// No description provided for @noticeDeviceRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone was removed from {business}.'**
+  String noticeDeviceRevoked(String business);
 }
 
 class _AppLocalizationsDelegate

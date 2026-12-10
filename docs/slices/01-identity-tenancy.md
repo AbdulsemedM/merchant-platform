@@ -53,7 +53,7 @@ An owner can sign up with a verified email, sign in later with that email or the
 5. The employee signs in with that email (3.1, steps 1–4; afterwards they may use their phone number instead), sees the invitation, and taps **Accept**. They set a PIN.
 
 ### 3.3 Shared phone, quick-switch
-- The lock screen shows a tile for each person who has signed in on this device for the current business.
+- The lock screen shows a tile for each person who has signed in on this device and set a PIN. A PIN belongs to a person on a device, not to a business: after unlocking, the person goes to the business they last used.
 - A person taps their tile and enters their PIN. This works offline.
 - **Use another account** runs email sign-in, which needs a connection.
 - The app locks after inactivity (default 5 min, owner can change it) and on demand from the top bar.
@@ -61,7 +61,7 @@ An owner can sign up with a verified email, sign in later with that email or the
 ### 3.4 Switching business
 - The top bar shows the current business.
 - The switcher lists every business the user is an active member of, with each one's pending sync count (from slice 2).
-- Switching keeps the same user. If that user hasn't set a PIN in that business on this device, they must sign in to it.
+- Switching keeps the same user and needs no new sign-in or PIN. The server still checks their access to the business they switch to.
 
 ### 3.5 Owner administration
 - **Locations:** add, rename, toggle "can sell", deactivate. A location can't be deleted once it has activity.
@@ -91,6 +91,7 @@ An owner can sign up with a verified email, sign in later with that email or the
    - 5 wrong tries lock it for 30 s, doubling on each further failure
    - 10 wrong tries in a row disable the PIN, and email sign-in is required
    - a PIN never signs anyone in on the server
+   - one PIN per person per device, for all of that person's businesses (changed during build: a PIN per business added a step and no protection, because the server checks business access anyway)
 6. **Locations (D-029):**
    - kind is `shop` or `warehouse`; each has `can_sell` (default on for shops, off for warehouses)
    - only owners, and managers with `locations.manage`, add locations
@@ -195,7 +196,7 @@ Every request under `/businesses/:bid` checks for an active membership and sets 
 - **Storage:**
   - tokens in `flutter_secure_storage` (new dependency)
   - a read-only Drift cache of the user, memberships, locations and permissions
-  - PIN hashes per user and business
+  - PIN hashes per user on this device
 - **Hashing:** before choosing between Argon2id and PBKDF2, benchmark both on a 2 GB Android 8 device. The target is about 300 ms per check.
 - **Language:** every new string is in en, am and om, and the ARB parity test enforces it.
 
@@ -227,7 +228,7 @@ Every request under `/businesses/:bid` checks for an active membership and sets 
 6. Deactivating the last owner is rejected. Deactivating a cashier ends their API access immediately.
 7. Revoking a device makes its next refresh fail and its local business data get wiped.
 8. Every write in this slice produces an audit row in the same transaction. A test proves the rollback removes both.
-9. A user in two businesses can switch between them without signing in again, if they set a PIN in both on this device.
+9. A user in two businesses can switch between them without signing in again or setting a second PIN.
 10. The OpenAPI contract is regenerated; CI's drift check, unit tests and e2e tests pass.
 
 ## 11. Open items (need a decision before or during build)

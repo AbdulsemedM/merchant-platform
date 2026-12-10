@@ -108,3 +108,46 @@ extension BusinessTypeWire on BusinessType {
     BusinessType.other => 'other',
   };
 }
+
+/// What the signed-in person may do in a business (GET /businesses/:bid/access).
+/// Cached on the device so permission checks work offline.
+@immutable
+class BusinessAccess {
+  const BusinessAccess({
+    required this.membershipId,
+    required this.businessWideRole,
+    required this.permissionsByLocation,
+    required this.deviceCode,
+  });
+
+  final String membershipId;
+  final String? businessWideRole;
+  final Map<String, Set<String>> permissionsByLocation;
+
+  /// This device in transaction numbers, e.g. `D03`.
+  final String deviceCode;
+
+  bool get isOwner => businessWideRole == 'owner';
+
+  /// Whether the person has [permission] at [locationId], or anywhere when omitted.
+  bool can(String permission, [String? locationId]) => locationId != null
+      ? (permissionsByLocation[locationId]?.contains(permission) ?? false)
+      : permissionsByLocation.values.any((p) => p.contains(permission));
+
+  factory BusinessAccess.fromJson(Map<String, dynamic> json) => BusinessAccess(
+    membershipId: json['membershipId'] as String,
+    businessWideRole: json['businessWideRole'] as String?,
+    permissionsByLocation: {
+      for (final e in (json['permissionsByLocation'] as Map<String, dynamic>).entries)
+        e.key: {for (final p in e.value as List) p as String},
+    },
+    deviceCode: json['deviceCode'] as String,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'membershipId': membershipId,
+    'businessWideRole': businessWideRole,
+    'permissionsByLocation': {for (final e in permissionsByLocation.entries) e.key: e.value.toList()},
+    'deviceCode': deviceCode,
+  };
+}

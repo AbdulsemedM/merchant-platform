@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../app/localization/app_settings.dart';
 import '../../app/router/app_router.dart';
 import '../../app/session/session_providers.dart';
+import '../../core/api/models.dart';
 import '../../core/utils/money.dart';
+import '../business/business_screens.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Placeholder home: the selected business, today's date in the chosen
@@ -19,6 +21,9 @@ class HomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(appSettingsProvider);
     final business = ref.watch(selectedBusinessProvider);
+    // Checks the person still belongs (and this phone isn't revoked) each time
+    // a business opens; if not, the selection clears and the router moves on.
+    ref.watch(accessProvider);
     final theme = Theme.of(context);
 
     final actions = [
@@ -30,8 +35,24 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(business?.name ?? l10n.appTitle, key: const ValueKey('home-business-name')),
+        title: InkWell(
+          key: const ValueKey('home-switch-business'),
+          onTap: () => showBusinessSwitcher(context),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: Text(business?.name ?? l10n.appTitle, key: const ValueKey('home-business-name'))),
+              const Icon(Icons.arrow_drop_down),
+            ],
+          ),
+        ),
         actions: [
+          IconButton(
+            key: const ValueKey('home-lock'),
+            icon: const Icon(Icons.lock_outline),
+            tooltip: l10n.lockAction,
+            onPressed: () => ref.read(accountsProvider.notifier).lock(),
+          ),
           IconButton(
             icon: const Icon(Icons.settings),
             tooltip: l10n.settingsTitle,
@@ -91,6 +112,67 @@ class HomeScreen extends ConsumerWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A bottom sheet with the person's businesses; tapping one switches to it.
+Future<void> showBusinessSwitcher(BuildContext context) => showModalBottomSheet<void>(
+  context: context,
+  showDragHandle: true,
+  builder: (_) => const _BusinessSwitcher(),
+);
+
+class _BusinessSwitcher extends ConsumerWidget {
+  const _BusinessSwitcher();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final current = ref.watch(selectedBusinessProvider);
+    final mine = ref.watch(myBusinessesProvider);
+
+    void pick(BusinessSummary business) {
+      Navigator.of(context).pop();
+      ref.read(selectedBusinessProvider.notifier).select(business);
+    }
+
+    return SafeArea(
+      child: mine.when(
+        loading: () => const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
+        // Offline: switching needs the list; the full business screen explains the error.
+        error: (_, _) => ListTile(
+          leading: const Icon(Icons.swap_horiz),
+          title: Text(l10n.switchBusinessAction),
+          onTap: () {
+            Navigator.of(context).pop();
+            ref.read(selectedBusinessProvider.notifier).clear();
+          },
+        ),
+        data: (data) => ListView(
+          shrinkWrap: true,
+          children: [
+            for (final b in data.businesses)
+              ListTile(
+                key: ValueKey('switch-to-${b.id}'),
+                leading: const Icon(Icons.storefront),
+                title: Text(b.name),
+                trailing: b.id == current?.id ? const Icon(Icons.check) : null,
+                onTap: () => pick(b),
+              ),
+            const Divider(),
+            ListTile(
+              key: const ValueKey('switch-more'),
+              leading: const Icon(Icons.add_business),
+              title: Text(l10n.switchBusinessAction),
+              onTap: () {
+                Navigator.of(context).pop();
+                ref.read(selectedBusinessProvider.notifier).clear();
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

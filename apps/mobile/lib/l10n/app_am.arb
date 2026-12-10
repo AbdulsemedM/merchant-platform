@@ -60,5 +60,19 @@
   "firstLocationLabel": "የመጀመሪያ ሱቅዎ ስም",
   "mainShopDefault": "ዋና ሱቅ",
   "signOutAction": "ውጣ",
-  "switchBusinessAction": "ንግድ ቀይር"
+  "switchBusinessAction": "ንግድ ቀይር",
+  "pinSetTitle": "ፒን ይምረጡ",
+  "pinConfirmTitle": "ፒኑን እንደገና ያስገቡ",
+  "pinSetExplain": "ከ4 እስከ 6 አሃዝ። በዚህ ስልክ መተግበሪያውን ለመክፈት ይጠቀሙበታል፤ ያለ ኢንተርኔትም ይሰራል።",
+  "pinMismatch": "ፒኖቹ አይመሳሰሉም። እንደገና ይሞክሩ።",
+  "pinEnterTitle": "ፒንዎን ያስገቡ",
+  "pinWrong": "ፒኑ ትክክል አይደለም።",
+  "pinLocked": "ብዙ የተሳሳቱ ሙከራዎች። {seconds} ሰከንድ ይጠብቁ።",
+  "pinDisabled": "ብዙ የተሳሳቱ ሙከራዎች። በኢሜይል ወይም በስልክ ቁጥርዎ እንደገና ይግቡ።",
+  "lockTitle": "መተግበሪያውን ማን እየተጠቀመ ነው?",
+  "useAnotherAccount": "ሌላ መለያ ይጠቀሙ",
+  "forgotPin": "ፒን ረሱ? እንደገና ይግቡ",
+  "lockAction": "ቆልፍ",
+  "noticeAccessRemoved": "ወደ {business} ያለዎት መዳረሻ ተወግዷል።",
+  "noticeDeviceRevoked": "ይህ ስልክ ከ{business} ተወግዷል።"
 }

@@ -5,7 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../api/models.dart';
 
-/// A signed-in person on this device.
+/// A person signed in on this device.
 @immutable
 class Session {
   const Session({required this.tokens, required this.user});
@@ -27,51 +27,65 @@ class Session {
   );
 }
 
-/// Keeps the session across restarts. Tokens never go to SharedPreferences.
+/// The sessions of everyone signed in on this device (a shared shop phone has
+/// several, ADR 0004). Tokens never go to SharedPreferences.
 abstract class SessionStore {
-  Future<Session?> read();
+  Future<List<Session>> readAll();
+
+  /// Adds or replaces the session for `session.user.id`.
   Future<void> write(Session session);
-  Future<void> clear();
+
+  Future<void> remove(String userId);
 }
 
-/// Android Keystore-backed storage (ADR 0004).
+/// Android Keystore-backed storage.
 class SecureSessionStore implements SessionStore {
   SecureSessionStore([FlutterSecureStorage? storage]) : _storage = storage ?? const FlutterSecureStorage();
 
-  static const _key = 'auth.session';
+  static const _key = 'auth.sessions';
   final FlutterSecureStorage _storage;
 
-  @override
-  Future<Session?> read() async {
+  Future<Map<String, dynamic>> _read() async {
     final raw = await _storage.read(key: _key);
-    if (raw == null) return null;
+    if (raw == null) return {};
     try {
-      return Session.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      return jsonDecode(raw) as Map<String, dynamic>;
     } on Object {
-      await clear(); // unreadable after an app update: sign in again
-      return null;
+      await _storage.delete(key: _key); // unreadable after an app update: everyone signs in again
+      return {};
     }
   }
 
   @override
-  Future<void> write(Session session) => _storage.write(key: _key, value: jsonEncode(session.toJson()));
+  Future<List<Session>> readAll() async =>
+      [for (final v in (await _read()).values) Session.fromJson(v as Map<String, dynamic>)];
 
   @override
-  Future<void> clear() => _storage.delete(key: _key);
+  Future<void> write(Session session) async {
+    final all = await _read();
+    all[session.user.id] = session.toJson();
+    await _storage.write(key: _key, value: jsonEncode(all));
+  }
+
+  @override
+  Future<void> remove(String userId) async {
+    final all = await _read()..remove(userId);
+    await _storage.write(key: _key, value: jsonEncode(all));
+  }
 }
 
 /// For tests.
 class InMemorySessionStore implements SessionStore {
-  InMemorySessionStore([this.session]);
+  InMemorySessionStore([Iterable<Session> sessions = const []]) : sessions = {for (final s in sessions) s.user.id: s};
 
-  Session? session;
-
-  @override
-  Future<Session?> read() async => session;
+  final Map<String, Session> sessions;
 
   @override
-  Future<void> write(Session session) async => this.session = session;
+  Future<List<Session>> readAll() async => sessions.values.toList();
 
   @override
-  Future<void> clear() async => session = null;
+  Future<void> write(Session session) async => sessions[session.user.id] = session;
+
+  @override
+  Future<void> remove(String userId) async => sessions.remove(userId);
 }

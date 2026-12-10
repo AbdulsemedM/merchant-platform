@@ -5,17 +5,6 @@ import 'package:stock_mobile/core/api/models.dart';
 
 import 'test_app.dart';
 
-Future<void> enter(WidgetTester tester, String key, String text) async {
-  await tester.enterText(find.byKey(ValueKey(key)), text);
-  await tester.pumpAndSettle();
-}
-
-Future<void> tap(WidgetTester tester, String key) async {
-  await tester.ensureVisible(find.byKey(ValueKey(key)));
-  await tester.tap(find.byKey(ValueKey(key)));
-  await tester.pumpAndSettle();
-}
-
 void main() {
   testWidgets('a new owner signs up, says who they are, creates a business and lands on home', (tester) async {
     final api = await pumpApp(tester, {'settings.language': 'en'});
@@ -51,13 +40,20 @@ void main() {
     await enter(tester, 'business-name', 'Almaz Trading');
     await tap(tester, 'business-create');
 
+    expect(find.text('Choose a PIN'), findsOneWidget);
+    await typePin(tester, '1234');
+    await typePin(tester, '9999');
+    expect(find.text("The PINs don't match. Try again."), findsOneWidget);
+    await typePin(tester, '1234');
+    await typePin(tester, '1234');
+
     expect(find.byKey(const ValueKey('home-business-name')), findsOneWidget);
     expect(find.text('Almaz Trading'), findsOneWidget);
     expect(api.lastCreate, containsPair('firstLocationName', 'Main shop'));
     expect(api.calls, containsAllInOrder(['start almaz@example.com', 'verify 000000', 'verify 123456']));
 
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('business.selected'), contains('Almaz Trading'));
+    expect(prefs.getString('business.selected.u1'), contains('Almaz Trading'));
   });
 
   testWidgets('an invited cashier accepts and goes straight to the business', (tester) async {
@@ -70,12 +66,14 @@ void main() {
 
     expect(find.text('Kebede Shop invited you'), findsOneWidget);
     await tap(tester, 'accept-m1');
+    await typePin(tester, '2580');
+    await typePin(tester, '2580');
     expect(find.text('Kebede Shop'), findsOneWidget);
     expect(find.byKey(const ValueKey('home-business-name')), findsOneWidget);
   });
 
   testWidgets('signing out clears the business and returns to sign-in', (tester) async {
-    final api = await pumpApp(tester, setUpPrefs('en'), session: signedIn);
+    final api = await pumpApp(tester, setUpPrefs('en'), session: signedIn, pins: {'u1': '1234'}, unlocked: 'u1');
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await tap(tester, 'sign-out');
@@ -83,12 +81,12 @@ void main() {
     expect(find.text('Enter your email or phone number'), findsOneWidget);
     expect(api.calls, contains('logout'));
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('business.selected'), isNull);
+    expect(prefs.getString('business.selected.u1'), isNull);
   });
 
   testWidgets('switch business goes back to the list', (tester) async {
     final api = FakeApi()..mine = const MyBusinesses(businesses: [shop], invitations: []);
-    await pumpApp(tester, setUpPrefs('en'), session: signedIn, api: api);
+    await pumpApp(tester, setUpPrefs('en'), session: signedIn, pins: {'u1': '1234'}, unlocked: 'u1', api: api);
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await tap(tester, 'switch-business');

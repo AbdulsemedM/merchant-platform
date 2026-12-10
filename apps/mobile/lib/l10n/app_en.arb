@@ -110,5 +110,40 @@
   "firstLocationLabel": "Name of your first shop",
   "mainShopDefault": "Main shop",
   "signOutAction": "Sign out",
-  "switchBusinessAction": "Switch business"
+  "switchBusinessAction": "Switch business",
+  "pinSetTitle": "Choose a PIN",
+  "pinConfirmTitle": "Enter the PIN again",
+  "pinSetExplain": "4 to 6 digits. You'll use it to open the app on this phone, even without internet.",
+  "pinMismatch": "The PINs don't match. Try again.",
+  "pinEnterTitle": "Enter your PIN",
+  "pinWrong": "Wrong PIN.",
+  "pinLocked": "Too many wrong tries. Wait {seconds} s.",
+  "@pinLocked": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "pinDisabled": "Too many wrong tries. Sign in with your email or phone again.",
+  "lockTitle": "Who is using the app?",
+  "useAnotherAccount": "Use another account",
+  "forgotPin": "Forgot PIN? Sign in again",
+  "lockAction": "Lock",
+  "noticeAccessRemoved": "Your access to {business} was removed.",
+  "@noticeAccessRemoved": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeDeviceRevoked": "This phone was removed from {business}.",
+  "@noticeDeviceRevoked": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  }
 }

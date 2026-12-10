@@ -71,7 +71,7 @@ class SettingsScreen extends ConsumerWidget {
               key: const ValueKey('sign-out'),
               leading: const Icon(Icons.logout),
               title: Text(l10n.signOutAction),
-              onTap: () => ref.read(sessionProvider.notifier).signOut(),
+              onTap: () => ref.read(accountsProvider.notifier).signOut(),
             ),
           ],
         ],

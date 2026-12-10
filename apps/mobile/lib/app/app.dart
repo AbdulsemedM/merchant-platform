@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import 'localization/app_settings.dart';
 import 'localization/oromo_fallback.dart';
 import 'router/app_router.dart';
+import 'session/auto_lock.dart';
 import 'theme/app_theme.dart';
 
 class StockApp extends ConsumerWidget {
@@ -23,6 +24,7 @@ class StockApp extends ConsumerWidget {
         ...oromoFallbackDelegates,
       ],
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) => AutoLock(child: child ?? const SizedBox.shrink()),
       debugShowCheckedModeBanner: false,
     );
   }

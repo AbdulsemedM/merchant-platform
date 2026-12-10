@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,6 +10,7 @@ import 'package:stock_mobile/app/session/session_providers.dart';
 import 'package:stock_mobile/core/api/api_client.dart';
 import 'package:stock_mobile/core/api/api_error.dart';
 import 'package:stock_mobile/core/api/models.dart';
+import 'package:stock_mobile/core/auth/pin_vault.dart';
 import 'package:stock_mobile/core/auth/session_store.dart';
 
 /// Stands in for the API in widget tests. Set the fields to shape answers.
@@ -20,6 +22,9 @@ class FakeApi extends ApiClient {
   MyBusinesses mine = const MyBusinesses(businesses: [], invitations: []);
   final List<String> calls = [];
   Map<String, dynamic>? lastCreate;
+
+  /// Thrown by [access] when set, e.g. `ApiException(403, 'access_removed', '')`.
+  Exception? accessError;
 
   @override
   Future<Challenge> startSignIn(String identifier, String language) async {
@@ -72,36 +77,91 @@ class FakeApi extends ApiClient {
   }
 
   @override
+  Future<BusinessAccess> access(String businessId) async {
+    calls.add('access $businessId');
+    if (accessError case final e?) throw e;
+    return const BusinessAccess(
+      membershipId: 'm1',
+      businessWideRole: 'owner',
+      permissionsByLocation: {},
+      deviceCode: 'D01',
+    );
+  }
+
+  @override
   Future<void> logout() async => calls.add('logout');
 }
 
 const signedInUser = UserProfile(id: 'u1', email: 'almaz@example.com', name: 'Almaz', phone: '+251911000000', language: 'am');
 const shop = BusinessSummary(id: 'b1', name: 'Almaz Trading');
 
-/// Prefs and a session for someone already set up with [shop].
-Map<String, Object> setUpPrefs(String language) => {
+/// Prefs for someone (user u1) already set up with [shop].
+Map<String, Object> setUpPrefs(String language, {String userId = 'u1'}) => {
   'settings.language': language,
-  'business.selected': jsonEncode(shop.toJson()),
+  'business.selected.$userId': jsonEncode(shop.toJson()),
 };
 
-Future<FakeApi> pumpApp(WidgetTester tester, Map<String, Object> prefs, {Session? session, FakeApi? api}) async {
+/// A fast vault for tests (the real iteration count takes ~seconds per check in debug).
+PinVault testVault([InMemoryPinStorage? storage]) => PinVault(storage: storage ?? InMemoryPinStorage(), iterations: 1000);
+
+/// Starts the app as bootstrap would. [sessions] are the people signed in on
+/// this phone; [pins] those of them who have set a PIN. With [unlocked] that
+/// person is already using the app (as right after unlocking).
+Future<FakeApi> pumpApp(
+  WidgetTester tester,
+  Map<String, Object> prefs, {
+  Session? session,
+  List<Session>? sessions,
+  Map<String, String> pins = const {},
+  String? unlocked,
+  FakeApi? api,
+  PinVault? vault,
+}) async {
   SharedPreferences.setMockInitialValues(prefs);
   final instance = await SharedPreferences.getInstance();
   final fake = api ?? FakeApi();
-  final store = InMemorySessionStore(session);
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(instance),
-        sessionStoreProvider.overrideWithValue(store),
-        initialSessionProvider.overrideWithValue(session),
-        apiClientProvider.overrideWith((ref) => fake..session = session),
-      ],
-      child: const StockApp(),
-    ),
+  final all = sessions ?? [?session];
+  final store = InMemorySessionStore(all);
+  final pinVault = vault ?? testVault();
+  await tester.runAsync(() async {
+    for (final MapEntry(:key, :value) in pins.entries) {
+      await pinVault.setPin(key, value);
+    }
+  });
+  final container = ProviderContainer(
+    overrides: [
+      sharedPreferencesProvider.overrideWithValue(instance),
+      sessionStoreProvider.overrideWithValue(store),
+      pinVaultProvider.overrideWithValue(pinVault),
+      startupAccountsProvider.overrideWithValue(StartupAccounts(sessions: all, withPin: pins.keys.toSet())),
+      apiClientProvider.overrideWith((ref) => fake),
+    ],
   );
+  addTearDown(container.dispose);
+  if (unlocked != null) container.read(accountsProvider.notifier).unlock(unlocked);
+  await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const StockApp()));
   await tester.pumpAndSettle();
   return fake;
 }
 
 const signedIn = Session(tokens: Tokens(accessToken: 'a', refreshToken: 'r'), user: signedInUser);
+
+Future<void> enter(WidgetTester tester, String key, String text) async {
+  await tester.enterText(find.byKey(ValueKey(key)), text);
+  await tester.pumpAndSettle();
+}
+
+Future<void> tap(WidgetTester tester, String key) async {
+  await tester.ensureVisible(find.byKey(ValueKey(key)));
+  await tester.tap(find.byKey(ValueKey(key)));
+  await tester.pumpAndSettle();
+}
+
+Future<void> typePin(WidgetTester tester, String pin) async {
+  for (final d in pin.split('')) {
+    await tester.tap(find.byKey(ValueKey('pin-$d')));
+    await tester.pump();
+  }
+  await tester.tap(find.byKey(const ValueKey('pin-ok')));
+  await tester.pumpAndSettle();
+}
