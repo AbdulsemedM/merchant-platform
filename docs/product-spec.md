@@ -2,7 +2,7 @@
 
 ## Product Requirements & Technical Planning Document
 
-**Document version:** 0.5
+**Document version:** 0.5.3
 **Status:** Discovery / pre-MVP specification — slice 0 (foundation) in progress
 **Prepared for:** Product owner and Claude AI development assistant
 **Primary market:** Ethiopia
@@ -17,6 +17,7 @@
 | 0.5 | Confirmed: real product heading to merchant pilot; NestJS + PostgreSQL backend (D-014); offline-first from day one (D-016); Ethiopian + Gregorian calendar (D-017); users may belong to multiple businesses (D-020); negative stock allowed and flagged (D-021); customer credit in MVP (D-022); Android-only pilot on low-end devices (D-023). Added §16 delivery roadmap and §17 architecture summary. Answered §10 questions 1, 8, 12, 33, 37, 38. |
 | 0.5.1 | Client sync engine is synclane 1.0 (D-028); ADR 0001 maps the sync model onto it. |
 | 0.5.2 | Identity is a verified email; users sign in with email or phone number, and the code always goes by email, with no SMS (D-026, ADR 0004 revised). Locations: shops and warehouses with a can-sell switch, added by the owner (D-029). Registration fields (D-030). Role templates with per-person changes (D-031). Answered §10 questions 2–5 and 23–25. Slice 1 spec drafted in `docs/slices/01-identity-tenancy.md`. |
+| 0.5.3 | Catalog (slice 3): `products.manage` permission (D-032), prices by location as a business option (D-033), optional sales tax (D-034), pilot catalog limits (D-035). Cost price comes with stock receiving; products are typed on the phone, no import. Spec in `docs/slices/03-catalog.md`. |
 
 ------------------------------------------------------------------------
 
@@ -970,12 +971,16 @@ Most importantly, a merchant should be able to complete common daily tasks witho
 | D-029 | Locations are shops or warehouses, added by the owner; each has a "can sell" switch | Confirmed (v0.5.2) |
 | D-030 | Registration: business name, owner phone, verified email required; type, city, address, TIN optional | Confirmed (v0.5.2) |
 | D-031 | Roles: Owner, Manager, Cashier, Storekeeper templates, per location, with per-person permission changes; no custom roles in pilot | Confirmed (v0.5.2) |
+| D-032 | Catalog management is a permission, `products.manage`: Owner and Manager templates, grantable to anyone by personal change | Confirmed (v0.5.3) |
+| D-033 | One business price list by default; a business may turn on prices that differ by location | Confirmed (v0.5.3) |
+| D-034 | Optional sales tax per business: name, rate, prices including it or not; products can be exempt | Confirmed (v0.5.3) |
+| D-035 | Pilot catalog: up to 5 price levels set by the owner; no product images; no barcode field before scanning; one units list for every business type | Proposed (v0.5.3), not yet confirmed |
 
 ------------------------------------------------------------------------
 
 ## 15. Immediate next step
 
-Slices 0, 1 and 2 are built (open items are listed in each slice's spec, §11). Next: review `docs/slices/03-catalog.md` (catalog), and answer its open items before it is built.
+Slices 0, 1 and 2 are built (open items are listed in each slice's spec, §11). Next: build slice 3, the catalog (`docs/slices/03-catalog.md`); its open items were answered on 2026-12-10.
 
 ------------------------------------------------------------------------
 
