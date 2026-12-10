@@ -201,7 +201,7 @@ class _LocationFormScreenState extends ConsumerState<LocationFormScreen> {
               controller: _name,
               autofocus: _isNew,
               textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: l10n.locationNameLabel, errorText: _nameError, border: const OutlineInputBorder()),
+              decoration: InputDecoration(labelText: l10n.locationNameLabel, errorText: _nameError),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -215,7 +215,6 @@ class _LocationFormScreenState extends ConsumerState<LocationFormScreen> {
                 helperMaxLines: 3,
                 errorText: _codeError,
                 errorMaxLines: 3,
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 8),

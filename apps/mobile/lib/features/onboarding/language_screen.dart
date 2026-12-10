@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/localization/app_settings.dart';
+import '../../app/theme/vexon_brand.dart';
 import '../../l10n/app_localizations.dart';
 
 /// First-launch language choice. Each option is written in its own language
@@ -21,10 +22,8 @@ class LanguageScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 32),
-              Icon(Icons.storefront, size: 72, color: theme.colorScheme.primary),
-              const SizedBox(height: 16),
-              Text(l10n.welcomeTitle, style: theme.textTheme.headlineMedium, textAlign: TextAlign.center),
-              const SizedBox(height: 8),
+              VexonBrandHeader(tagline: l10n.appTagline),
+              const SizedBox(height: 24),
               Text(l10n.welcomeSubtitle, style: theme.textTheme.bodyLarge, textAlign: TextAlign.center),
               const Spacer(),
               Text(l10n.chooseLanguage, style: theme.textTheme.titleMedium, textAlign: TextAlign.center),

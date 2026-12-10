@@ -9,10 +9,10 @@ class AppLocalizationsAm extends AppLocalizations {
   AppLocalizationsAm([String locale = 'am']) : super(locale);
 
   @override
-  String get appTitle => 'Stock';
+  String get appTitle => 'Vexon';
 
   @override
-  String get welcomeTitle => 'እንኳን ደህና መጡ';
+  String get appTagline => 'ለንግድዎ የሚያስፈልገው ሁሉ።';
 
   @override
   String get welcomeSubtitle => 'ያለዎትን ይወቁ፣ የሚሸጡትን ይወቁ፣ ገንዘብዎ የት እንደሚሄድ ይወቁ።';

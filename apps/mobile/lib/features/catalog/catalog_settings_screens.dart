@@ -59,7 +59,7 @@ class _NameDialogState extends State<_NameDialog> {
         maxLength: widget.maxLength,
         textCapitalization: TextCapitalization.sentences,
         onSubmitted: (_) => _save(),
-        decoration: InputDecoration(labelText: widget.label, errorText: _error, border: const OutlineInputBorder()),
+        decoration: InputDecoration(labelText: widget.label, errorText: _error),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancelAction)),
@@ -359,14 +359,14 @@ class _PricesTaxScreenState extends ConsumerState<PricesTaxScreen> {
                       key: const ValueKey('tax-name'),
                       controller: _taxName,
                       maxLength: 20,
-                      decoration: InputDecoration(labelText: l10n.taxNameLabel, errorText: _nameError, border: const OutlineInputBorder()),
+                      decoration: InputDecoration(labelText: l10n.taxNameLabel, errorText: _nameError),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       key: const ValueKey('tax-rate'),
                       controller: _taxRate,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: InputDecoration(labelText: l10n.taxRateLabel, errorText: _rateError, border: const OutlineInputBorder()),
+                      decoration: InputDecoration(labelText: l10n.taxRateLabel, errorText: _rateError),
                     ),
                     SwitchListTile(
                       key: const ValueKey('tax-included'),

@@ -9,10 +9,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Stock';
+  String get appTitle => 'Vexon';
 
   @override
-  String get welcomeTitle => 'Welcome';
+  String get appTagline => 'Everything your business needs.';
 
   @override
   String get welcomeSubtitle =>

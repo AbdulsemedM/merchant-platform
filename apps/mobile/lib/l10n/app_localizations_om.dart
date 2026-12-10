@@ -9,10 +9,10 @@ class AppLocalizationsOm extends AppLocalizations {
   AppLocalizationsOm([String locale = 'om']) : super(locale);
 
   @override
-  String get appTitle => 'Stock';
+  String get appTitle => 'Vexon';
 
   @override
-  String get welcomeTitle => 'Baga nagaan dhuftan';
+  String get appTagline => 'Waan daldalli kee barbaadu hunda.';
 
   @override
   String get welcomeSubtitle =>

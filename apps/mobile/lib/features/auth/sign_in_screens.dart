@@ -11,6 +11,7 @@ import '../../app/session/session_providers.dart';
 import '../../core/api/error_text.dart';
 import '../../core/api/models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../app/theme/vexon_brand.dart';
 
 /// A sign-in in progress: what the person typed and the challenge it started.
 class SignInFlow {
@@ -95,6 +96,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
+            VexonBrandHeader(tagline: l10n.appTagline),
+            const SizedBox(height: 32),
             Text(l10n.signInPrompt, style: theme.textTheme.titleLarge),
             const SizedBox(height: 16),
             TextField(
@@ -110,7 +113,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 hintText: l10n.signInHint,
                 errorText: _error,
                 errorMaxLines: 3,
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 8),
@@ -220,7 +222,7 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 32, letterSpacing: 12, fontWeight: FontWeight.w600),
               onChanged: (value) => value.length == 6 ? _verify() : null,
-              decoration: InputDecoration(errorText: _error, errorMaxLines: 3, border: const OutlineInputBorder(), counterText: ''),
+              decoration: InputDecoration(errorText: _error, errorMaxLines: 3, counterText: ''),
             ),
             if (_busy) const Padding(padding: EdgeInsets.all(16), child: Center(child: _Spinner())),
             const SizedBox(height: 16),
@@ -290,7 +292,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               controller: _name,
               autofocus: true,
               textCapitalization: TextCapitalization.words,
-              decoration: InputDecoration(labelText: l10n.nameLabel, errorText: _nameError, border: const OutlineInputBorder()),
+              decoration: InputDecoration(labelText: l10n.nameLabel, errorText: _nameError),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -303,7 +305,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 helperText: l10n.phoneHelper,
                 errorText: _phoneError,
                 errorMaxLines: 3,
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 24),
