@@ -572,4 +572,12 @@ class AppLocalizationsOm extends AppLocalizations {
   String biometricReason(String name) {
     return '$name ta\'uu kee mirkaneessi';
   }
+
+  @override
+  String get lockAfterLabel => 'Kana booda cufi';
+
+  @override
+  String lockAfterMinutes(int count) {
+    return 'Daqiiqaa $count osoo hin tuqamin booda';
+  }
 }

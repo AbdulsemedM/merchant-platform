@@ -311,5 +311,14 @@
         "type": "String"
       }
     }
+  },
+  "lockAfterLabel": "Lock after",
+  "lockAfterMinutes": "After {count} min without a touch",
+  "@lockAfterMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

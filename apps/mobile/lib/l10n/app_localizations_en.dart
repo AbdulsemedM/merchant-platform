@@ -569,4 +569,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String biometricReason(String name) {
     return 'Confirm it\'s $name';
   }
+
+  @override
+  String get lockAfterLabel => 'Lock after';
+
+  @override
+  String lockAfterMinutes(int count) {
+    return 'After $count min without a touch';
+  }
 }

@@ -602,6 +602,18 @@ class $CachedAccessTable extends CachedAccess
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       );
+  static const VerificationMeta _lockAfterMinutesMeta = const VerificationMeta(
+    'lockAfterMinutes',
+  );
+  @override
+  late final GeneratedColumn<int> lockAfterMinutes = GeneratedColumn<int>(
+    'lock_after_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(5),
+  );
   static const VerificationMeta _fetchedAtMeta = const VerificationMeta(
     'fetchedAt',
   );
@@ -621,6 +633,7 @@ class $CachedAccessTable extends CachedAccess
     businessWideRole,
     deviceCode,
     permissionsByLocation,
+    lockAfterMinutes,
     fetchedAt,
   ];
   @override
@@ -690,6 +703,15 @@ class $CachedAccessTable extends CachedAccess
     } else if (isInserting) {
       context.missing(_permissionsByLocationMeta);
     }
+    if (data.containsKey('lock_after_minutes')) {
+      context.handle(
+        _lockAfterMinutesMeta,
+        lockAfterMinutes.isAcceptableOrUnknown(
+          data['lock_after_minutes']!,
+          _lockAfterMinutesMeta,
+        ),
+      );
+    }
     if (data.containsKey('fetched_at')) {
       context.handle(
         _fetchedAtMeta,
@@ -731,6 +753,10 @@ class $CachedAccessTable extends CachedAccess
         DriftSqlType.string,
         data['${effectivePrefix}permissions_by_location'],
       )!,
+      lockAfterMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}lock_after_minutes'],
+      )!,
       fetchedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}fetched_at'],
@@ -753,6 +779,9 @@ class AccessRow extends DataClass implements Insertable<AccessRow> {
 
   /// `{locationId: [permission, …]}` as JSON. Always replaced whole, never queried inside.
   final String permissionsByLocation;
+
+  /// The business's lock time when this was fetched (added in schema 2).
+  final int lockAfterMinutes;
   final DateTime fetchedAt;
   const AccessRow({
     required this.userId,
@@ -761,6 +790,7 @@ class AccessRow extends DataClass implements Insertable<AccessRow> {
     this.businessWideRole,
     required this.deviceCode,
     required this.permissionsByLocation,
+    required this.lockAfterMinutes,
     required this.fetchedAt,
   });
   @override
@@ -774,6 +804,7 @@ class AccessRow extends DataClass implements Insertable<AccessRow> {
     }
     map['device_code'] = Variable<String>(deviceCode);
     map['permissions_by_location'] = Variable<String>(permissionsByLocation);
+    map['lock_after_minutes'] = Variable<int>(lockAfterMinutes);
     map['fetched_at'] = Variable<DateTime>(fetchedAt);
     return map;
   }
@@ -788,6 +819,7 @@ class AccessRow extends DataClass implements Insertable<AccessRow> {
           : Value(businessWideRole),
       deviceCode: Value(deviceCode),
       permissionsByLocation: Value(permissionsByLocation),
+      lockAfterMinutes: Value(lockAfterMinutes),
       fetchedAt: Value(fetchedAt),
     );
   }
@@ -806,6 +838,7 @@ class AccessRow extends DataClass implements Insertable<AccessRow> {
       permissionsByLocation: serializer.fromJson<String>(
         json['permissionsByLocation'],
       ),
+      lockAfterMinutes: serializer.fromJson<int>(json['lockAfterMinutes']),
       fetchedAt: serializer.fromJson<DateTime>(json['fetchedAt']),
     );
   }
@@ -819,6 +852,7 @@ class AccessRow extends DataClass implements Insertable<AccessRow> {
       'businessWideRole': serializer.toJson<String?>(businessWideRole),
       'deviceCode': serializer.toJson<String>(deviceCode),
       'permissionsByLocation': serializer.toJson<String>(permissionsByLocation),
+      'lockAfterMinutes': serializer.toJson<int>(lockAfterMinutes),
       'fetchedAt': serializer.toJson<DateTime>(fetchedAt),
     };
   }
@@ -830,6 +864,7 @@ class AccessRow extends DataClass implements Insertable<AccessRow> {
     Value<String?> businessWideRole = const Value.absent(),
     String? deviceCode,
     String? permissionsByLocation,
+    int? lockAfterMinutes,
     DateTime? fetchedAt,
   }) => AccessRow(
     userId: userId ?? this.userId,
@@ -840,6 +875,7 @@ class AccessRow extends DataClass implements Insertable<AccessRow> {
         : this.businessWideRole,
     deviceCode: deviceCode ?? this.deviceCode,
     permissionsByLocation: permissionsByLocation ?? this.permissionsByLocation,
+    lockAfterMinutes: lockAfterMinutes ?? this.lockAfterMinutes,
     fetchedAt: fetchedAt ?? this.fetchedAt,
   );
   AccessRow copyWithCompanion(CachedAccessCompanion data) {
@@ -860,6 +896,9 @@ class AccessRow extends DataClass implements Insertable<AccessRow> {
       permissionsByLocation: data.permissionsByLocation.present
           ? data.permissionsByLocation.value
           : this.permissionsByLocation,
+      lockAfterMinutes: data.lockAfterMinutes.present
+          ? data.lockAfterMinutes.value
+          : this.lockAfterMinutes,
       fetchedAt: data.fetchedAt.present ? data.fetchedAt.value : this.fetchedAt,
     );
   }
@@ -873,6 +912,7 @@ class AccessRow extends DataClass implements Insertable<AccessRow> {
           ..write('businessWideRole: $businessWideRole, ')
           ..write('deviceCode: $deviceCode, ')
           ..write('permissionsByLocation: $permissionsByLocation, ')
+          ..write('lockAfterMinutes: $lockAfterMinutes, ')
           ..write('fetchedAt: $fetchedAt')
           ..write(')'))
         .toString();
@@ -886,6 +926,7 @@ class AccessRow extends DataClass implements Insertable<AccessRow> {
     businessWideRole,
     deviceCode,
     permissionsByLocation,
+    lockAfterMinutes,
     fetchedAt,
   );
   @override
@@ -898,6 +939,7 @@ class AccessRow extends DataClass implements Insertable<AccessRow> {
           other.businessWideRole == this.businessWideRole &&
           other.deviceCode == this.deviceCode &&
           other.permissionsByLocation == this.permissionsByLocation &&
+          other.lockAfterMinutes == this.lockAfterMinutes &&
           other.fetchedAt == this.fetchedAt);
 }
 
@@ -908,6 +950,7 @@ class CachedAccessCompanion extends UpdateCompanion<AccessRow> {
   final Value<String?> businessWideRole;
   final Value<String> deviceCode;
   final Value<String> permissionsByLocation;
+  final Value<int> lockAfterMinutes;
   final Value<DateTime> fetchedAt;
   final Value<int> rowid;
   const CachedAccessCompanion({
@@ -917,6 +960,7 @@ class CachedAccessCompanion extends UpdateCompanion<AccessRow> {
     this.businessWideRole = const Value.absent(),
     this.deviceCode = const Value.absent(),
     this.permissionsByLocation = const Value.absent(),
+    this.lockAfterMinutes = const Value.absent(),
     this.fetchedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -927,6 +971,7 @@ class CachedAccessCompanion extends UpdateCompanion<AccessRow> {
     this.businessWideRole = const Value.absent(),
     required String deviceCode,
     required String permissionsByLocation,
+    this.lockAfterMinutes = const Value.absent(),
     required DateTime fetchedAt,
     this.rowid = const Value.absent(),
   }) : userId = Value(userId),
@@ -942,6 +987,7 @@ class CachedAccessCompanion extends UpdateCompanion<AccessRow> {
     Expression<String>? businessWideRole,
     Expression<String>? deviceCode,
     Expression<String>? permissionsByLocation,
+    Expression<int>? lockAfterMinutes,
     Expression<DateTime>? fetchedAt,
     Expression<int>? rowid,
   }) {
@@ -953,6 +999,7 @@ class CachedAccessCompanion extends UpdateCompanion<AccessRow> {
       if (deviceCode != null) 'device_code': deviceCode,
       if (permissionsByLocation != null)
         'permissions_by_location': permissionsByLocation,
+      if (lockAfterMinutes != null) 'lock_after_minutes': lockAfterMinutes,
       if (fetchedAt != null) 'fetched_at': fetchedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -965,6 +1012,7 @@ class CachedAccessCompanion extends UpdateCompanion<AccessRow> {
     Value<String?>? businessWideRole,
     Value<String>? deviceCode,
     Value<String>? permissionsByLocation,
+    Value<int>? lockAfterMinutes,
     Value<DateTime>? fetchedAt,
     Value<int>? rowid,
   }) {
@@ -976,6 +1024,7 @@ class CachedAccessCompanion extends UpdateCompanion<AccessRow> {
       deviceCode: deviceCode ?? this.deviceCode,
       permissionsByLocation:
           permissionsByLocation ?? this.permissionsByLocation,
+      lockAfterMinutes: lockAfterMinutes ?? this.lockAfterMinutes,
       fetchedAt: fetchedAt ?? this.fetchedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1004,6 +1053,9 @@ class CachedAccessCompanion extends UpdateCompanion<AccessRow> {
         permissionsByLocation.value,
       );
     }
+    if (lockAfterMinutes.present) {
+      map['lock_after_minutes'] = Variable<int>(lockAfterMinutes.value);
+    }
     if (fetchedAt.present) {
       map['fetched_at'] = Variable<DateTime>(fetchedAt.value);
     }
@@ -1022,6 +1074,7 @@ class CachedAccessCompanion extends UpdateCompanion<AccessRow> {
           ..write('businessWideRole: $businessWideRole, ')
           ..write('deviceCode: $deviceCode, ')
           ..write('permissionsByLocation: $permissionsByLocation, ')
+          ..write('lockAfterMinutes: $lockAfterMinutes, ')
           ..write('fetchedAt: $fetchedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -2432,6 +2485,7 @@ typedef $$CachedAccessTableCreateCompanionBuilder =
       Value<String?> businessWideRole,
       required String deviceCode,
       required String permissionsByLocation,
+      Value<int> lockAfterMinutes,
       required DateTime fetchedAt,
       Value<int> rowid,
     });
@@ -2443,6 +2497,7 @@ typedef $$CachedAccessTableUpdateCompanionBuilder =
       Value<String?> businessWideRole,
       Value<String> deviceCode,
       Value<String> permissionsByLocation,
+      Value<int> lockAfterMinutes,
       Value<DateTime> fetchedAt,
       Value<int> rowid,
     });
@@ -2505,6 +2560,11 @@ class $$CachedAccessTableFilterComposer
 
   ColumnFilters<String> get permissionsByLocation => $composableBuilder(
     column: $table.permissionsByLocation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lockAfterMinutes => $composableBuilder(
+    column: $table.lockAfterMinutes,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2571,6 +2631,11 @@ class $$CachedAccessTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get lockAfterMinutes => $composableBuilder(
+    column: $table.lockAfterMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get fetchedAt => $composableBuilder(
     column: $table.fetchedAt,
     builder: (column) => ColumnOrderings(column),
@@ -2629,6 +2694,11 @@ class $$CachedAccessTableAnnotationComposer
 
   GeneratedColumn<String> get permissionsByLocation => $composableBuilder(
     column: $table.permissionsByLocation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lockAfterMinutes => $composableBuilder(
+    column: $table.lockAfterMinutes,
     builder: (column) => column,
   );
 
@@ -2693,6 +2763,7 @@ class $$CachedAccessTableTableManager
                 Value<String?> businessWideRole = const Value.absent(),
                 Value<String> deviceCode = const Value.absent(),
                 Value<String> permissionsByLocation = const Value.absent(),
+                Value<int> lockAfterMinutes = const Value.absent(),
                 Value<DateTime> fetchedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CachedAccessCompanion(
@@ -2702,6 +2773,7 @@ class $$CachedAccessTableTableManager
                 businessWideRole: businessWideRole,
                 deviceCode: deviceCode,
                 permissionsByLocation: permissionsByLocation,
+                lockAfterMinutes: lockAfterMinutes,
                 fetchedAt: fetchedAt,
                 rowid: rowid,
               ),
@@ -2713,6 +2785,7 @@ class $$CachedAccessTableTableManager
                 Value<String?> businessWideRole = const Value.absent(),
                 required String deviceCode,
                 required String permissionsByLocation,
+                Value<int> lockAfterMinutes = const Value.absent(),
                 required DateTime fetchedAt,
                 Value<int> rowid = const Value.absent(),
               }) => CachedAccessCompanion.insert(
@@ -2722,6 +2795,7 @@ class $$CachedAccessTableTableManager
                 businessWideRole: businessWideRole,
                 deviceCode: deviceCode,
                 permissionsByLocation: permissionsByLocation,
+                lockAfterMinutes: lockAfterMinutes,
                 fetchedAt: fetchedAt,
                 rowid: rowid,
               ),

@@ -57,7 +57,7 @@ An owner can sign up with a verified email, sign in later with that email or the
 - A person taps their tile and enters their PIN. This works offline.
 - An owner can also turn on **Unlock with fingerprint** in settings (added during build). Their tile then asks for a fingerprint first, and the PIN pad stays below as a fallback. Turning it on warns that anyone whose fingerprint is saved on the phone can open the account, because Android fingerprints belong to the phone, not to a person in the app.
 - **Use another account** runs email sign-in, which needs a connection.
-- The app locks after inactivity (default 5 min, owner can change it) and on demand from the top bar.
+- The app locks after inactivity (default 5 min, owner can change it) and on demand from the top bar. The owner picks 1, 2, 5, 10, 15 or 30 minutes in settings; the server accepts 1–60. It's a business setting: each phone uses the time of the business open on it, picks up a change the next time it opens that business online, and keeps the last known time offline.
 
 ### 3.4 Switching business
 - The top bar shows the current business.
@@ -152,7 +152,7 @@ Slice 1 enforces only the identity and administration permissions. The others ar
 - `refresh_tokens(id, family_id, user_id, device_id, token_hash, expires_at, used_at, revoked_at)`
 
 **Tenant tables** (all have `business_id` and an RLS policy in the same migration, ADR 0003):
-- `businesses(id, name, type, phone, city, address, tin, created_by, created_at, version)`. RLS: `id = app.business_id`.
+- `businesses(id, name, type, phone, city, address, tin, lock_after_minutes, created_by, created_at, version)`. `lock_after_minutes` defaults to 5 and must be 1–60. RLS: `id = app.business_id`.
 - `locations(id, business_id, kind, name, code, can_sell, active, created_at, version)`; unique `(business_id, code)`.
 - `memberships(id, business_id, user_id, invited_email, invited_name, status /* invited|active|deactivated */, business_wide_role null, invited_by, created_at, version)`; unique `(business_id, invited_email)`.
 - `membership_locations(business_id, membership_id, location_id, role)`; pk `(membership_id, location_id)`.
@@ -178,7 +178,8 @@ All endpoints are in the OpenAPI contract. Errors use one body shape: `{ code, m
 | `POST /businesses` | user | Creates the business, first location, owner membership and device code in one transaction. |
 | `GET /me/businesses` | user | Active memberships and pending invitations. |
 | `POST /invitations/:id/accept` | invited user | The email must match. |
-| `GET /businesses/:bid/access` | member | The caller's roles, personal changes, effective permissions per location, and this device's code (`D03`). The app caches it for offline checks. |
+| `GET /businesses/:bid/access` | member | The caller's roles, personal changes, effective permissions per location, and this device's code (`D03`), plus the business's lock time. The app caches it for offline checks. |
+| `PATCH /businesses/:bid` | owner | Business settings; for now only `lockAfterMinutes` (1–60). Takes `version`, so a stale edit gets `412`. |
 | `GET/POST/PATCH /businesses/:bid/locations` | `locations.manage` | |
 | `GET/POST/PATCH /businesses/:bid/members` | `employees.manage` | Invite, assign, set personal changes, deactivate. |
 | `GET /businesses/:bid/devices`, `POST …/:id/revoke` | `devices.manage` | |

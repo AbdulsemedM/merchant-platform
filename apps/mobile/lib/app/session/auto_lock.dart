@@ -5,13 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'session_providers.dart';
 
-/// Locks the app after [timeout] without a touch, or when it comes back after
-/// being in the background that long (slice 1 spec §3.3; default 5 minutes).
+/// Locks the app after the business's lock time without a touch, or when it
+/// comes back after being in the background that long (slice 1 spec §3.3;
+/// default 5 minutes, the owner can change it).
 class AutoLock extends ConsumerStatefulWidget {
-  const AutoLock({super.key, required this.child, this.timeout = const Duration(minutes: 5)});
+  const AutoLock({super.key, required this.child});
 
   final Widget child;
-  final Duration timeout;
 
   @override
   ConsumerState<AutoLock> createState() => _AutoLockState();
@@ -20,6 +20,8 @@ class AutoLock extends ConsumerStatefulWidget {
 class _AutoLockState extends ConsumerState<AutoLock> {
   Timer? _timer;
   DateTime? _hiddenAt;
+
+  Duration get _timeout => ref.read(lockAfterProvider);
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -33,7 +35,7 @@ class _AutoLockState extends ConsumerState<AutoLock> {
       onShow: () {
         final hiddenAt = _hiddenAt;
         _hiddenAt = null;
-        if (hiddenAt != null && DateTime.now().difference(hiddenAt) >= widget.timeout) _lock();
+        if (hiddenAt != null && DateTime.now().difference(hiddenAt) >= _timeout) _lock();
         _restart();
       },
     );
@@ -49,12 +51,15 @@ class _AutoLockState extends ConsumerState<AutoLock> {
 
   void _restart() {
     _timer?.cancel();
-    _timer = Timer(widget.timeout, _lock);
+    _timer = Timer(_timeout, _lock);
   }
 
   void _lock() => ref.read(accountsProvider.notifier).lock();
 
   @override
-  Widget build(BuildContext context) =>
-      Listener(behavior: HitTestBehavior.translucent, onPointerDown: (_) => _restart(), child: widget.child);
+  Widget build(BuildContext context) {
+    // A new lock time counts from now.
+    ref.listen(lockAfterProvider, (_, _) => _restart());
+    return Listener(behavior: HitTestBehavior.translucent, onPointerDown: (_) => _restart(), child: widget.child);
+  }
 }

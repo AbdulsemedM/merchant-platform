@@ -118,6 +118,7 @@ class BusinessAccess {
     required this.businessWideRole,
     required this.permissionsByLocation,
     required this.deviceCode,
+    this.lockAfterMinutes = 5,
   });
 
   final String membershipId;
@@ -126,6 +127,9 @@ class BusinessAccess {
 
   /// This device in transaction numbers, e.g. `D03`.
   final String deviceCode;
+
+  /// The business's lock time: the app locks after this many minutes without a touch.
+  final int lockAfterMinutes;
 
   bool get isOwner => businessWideRole == 'owner';
 
@@ -142,6 +146,7 @@ class BusinessAccess {
         e.key: {for (final p in e.value as List) p as String},
     },
     deviceCode: json['deviceCode'] as String,
+    lockAfterMinutes: json['lockAfterMinutes'] as int? ?? 5,
   );
 
   Map<String, dynamic> toJson() => {
@@ -149,6 +154,7 @@ class BusinessAccess {
     'businessWideRole': businessWideRole,
     'permissionsByLocation': {for (final e in permissionsByLocation.entries) e.key: e.value.toList()},
     'deviceCode': deviceCode,
+    'lockAfterMinutes': lockAfterMinutes,
   };
 }
 

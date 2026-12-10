@@ -167,5 +167,7 @@
   "biometricWarning": "Namni faanni quba isaa bilbila kana irratti olkaa'ame kamiyyuu herrega kee banuu danda'a. Kana kan kaaftu yoo faanni quba bilbila irra jiru hundi kan kee ta'e qofa.",
   "turnOnAction": "Kaasi",
   "useFingerprintAction": "Faana quba fayyadami",
-  "biometricReason": "{name} ta'uu kee mirkaneessi"
+  "biometricReason": "{name} ta'uu kee mirkaneessi",
+  "lockAfterLabel": "Kana booda cufi",
+  "lockAfterMinutes": "Daqiiqaa {count} osoo hin tuqamin booda"
 }

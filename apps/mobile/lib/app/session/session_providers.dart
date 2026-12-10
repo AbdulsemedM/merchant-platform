@@ -264,3 +264,9 @@ final accessProvider = FutureProvider<BusinessAccess?>((ref) async {
     return null;
   }
 });
+
+/// How long without a touch before the app locks: the selected business's
+/// setting (from access, saved for offline), 5 minutes until it is known.
+final lockAfterProvider = Provider<Duration>(
+  (ref) => Duration(minutes: ref.watch(accessProvider.select((a) => a.value?.lockAfterMinutes)) ?? 5),
+);
