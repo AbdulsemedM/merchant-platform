@@ -4,6 +4,8 @@ import 'package:stock_mobile/core/catalog/catalog.dart';
 import 'package:stock_mobile/core/db/app_database.dart';
 import 'package:stock_mobile/core/stock/stock.dart';
 import 'package:stock_mobile/core/sync/stock_sync.dart';
+import 'package:stock_mobile/core/sync/sync_service.dart';
+import 'package:synclane/synclane.dart';
 
 import 'test_app.dart';
 
@@ -183,4 +185,50 @@ void main() {
       expect(splitIntoUnits(11000, oil), isNull);
     });
   });
+
+  test('changes are sent one at a time, in the order they were made', () async {
+    final db = await stockDb();
+    final server = _SlowTransport();
+    final sync = SyncService(db: db, transport: server, activeBusiness: () => 'b1');
+    addTearDown(sync.dispose);
+    await sync.ready;
+    final ids = [for (var i = 0; i < 5; i++) 'm$i'];
+    for (final id in ids) {
+      await sync.stock.move(
+        'b1',
+        actorId: 'u1',
+        id: id,
+        locationId: 'l1',
+        productId: 'p1',
+        kind: 'adjustment',
+        direction: 'out',
+        reason: 'damaged',
+        productUnitId: 'p1-bottle',
+        factorMilli: 1000,
+        enteredMilli: 1000,
+        occurredAt: DateTime.utc(2026, 12, 24),
+      );
+    }
+    await sync.syncNow();
+    expect(server.applied, ids);
+  });
+}
+
+/// Applies each write after a while, the first ones slowest, as a bad connection does.
+class _SlowTransport implements SyncTransport {
+  final List<Object?> applied = [];
+  int _writes = 0;
+
+  @override
+  Future<void> close() async {}
+
+  @override
+  Future<SyncResponse> send(SyncRequest request) async {
+    if (request.method == SyncHttpMethod.get) {
+      return SyncResponse(statusCode: 200, body: const {'changes': <Object>[], 'nextCursor': '1.0', 'hasMore': false});
+    }
+    await Future<void>.delayed(Duration(milliseconds: 50 - 10 * _writes++));
+    applied.add((request.body! as Map)['id']);
+    return SyncResponse(statusCode: 202, body: const {'status': 'quarantined'});
+  }
 }

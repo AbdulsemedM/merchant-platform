@@ -46,7 +46,7 @@ class AppLocalizationsOm extends AppLocalizations {
   String get homeSell => 'Gurgurtaa';
 
   @override
-  String get homeStock => 'Meeshaa';
+  String get homeStock => 'Kuusaa';
 
   @override
   String get homeMoney => 'Maallaqa';
@@ -217,6 +217,12 @@ class AppLocalizationsOm extends AppLocalizations {
   @override
   String get pinSetExplain =>
       'Lakkoofsa 4 hanga 6. Bilbila kana irratti appii banuuf itti fayyadamta, interneetii malees.';
+
+  @override
+  String get pinDeleteDigit => 'Lakkoofsa dhumaa haqi';
+
+  @override
+  String get pinConfirmAction => 'PIN mirkaneessi';
 
   @override
   String get pinMismatch => 'PIN-oonni wal hin simne. Irra deebi\'ii yaali.';
@@ -433,16 +439,16 @@ class AppLocalizationsOm extends AppLocalizations {
   String get permExpensesRecord => 'Baasii galmeessuu';
 
   @override
-  String get permStockView => 'Meeshaa ilaaluu';
+  String get permStockView => 'Kuusaa ilaaluu';
 
   @override
   String get permStockReceive => 'Meeshaa fudhachuu';
 
   @override
-  String get permStockAdjust => 'Baay\'ina meeshaa sirreessuu';
+  String get permStockAdjust => 'Baay\'ina kuusaa sirreessuu';
 
   @override
-  String get permStockCount => 'Meeshaa lakkaa\'uu';
+  String get permStockCount => 'Kuusaa lakkaa\'uu';
 
   @override
   String get permTransfersApprove => 'Dabarsa meeshaa mirkaneessuu';
@@ -1065,11 +1071,11 @@ class AppLocalizationsOm extends AppLocalizations {
       'Tarkaanfiin kun yeroon isaa darbeera. Irra deebi\'ii jalqabi: koodii haaraa gaafadhu.';
 
   @override
-  String get stockTitle => 'Meeshaa';
+  String get stockTitle => 'Kuusaa';
 
   @override
   String get stockNoLocation =>
-      'Bakka kamittuu meeshaa ilaaluu hin dandeessan. Abbaa qabeenyaa gaafadhaa.';
+      'Bakka kamittuu kuusaa ilaaluu hin dandeessan. Abbaa qabeenyaa gaafadhaa.';
 
   @override
   String get stockLocationLabel => 'Bakka';
@@ -1110,44 +1116,44 @@ class AppLocalizationsOm extends AppLocalizations {
   }
 
   @override
-  String get stockOpeningAction => 'Meeshaa jalqabaa';
+  String get stockOpeningAction => 'Kuusaa jalqabaa';
 
   @override
-  String get stockOpeningTitle => 'Meeshaa jalqabaa';
+  String get stockOpeningTitle => 'Kuusaa jalqabaa';
 
   @override
   String get stockOpeningHint =>
-      'Oomishaalee as meeshaa hin qabne. Waan amma qabdan galchaa.';
+      'Meeshaalee as kuusaa hin qabne. Waan amma qabdan galchaa.';
 
   @override
   String get stockOpeningNone =>
-      'Oomishaaleen hundi as meeshaa qabu. Jijjiiruuf Sirreessi fayyadamaa.';
+      'Meeshaaleen hundi as kuusaa qabu. Jijjiiruuf Sirreessi fayyadamaa.';
 
   @override
   String get stockOpeningNothing =>
-      'Yoo xiqqaate oomisha tokkoof baay’ina galchaa.';
+      'Yoo xiqqaate meeshaa tokkoof baay’ina galchaa.';
 
   @override
   String stockOpeningSaved(int count) {
-    return 'Meeshaan jalqabaa oomishaalee ${count}f kuufame';
+    return 'Kuusaan jalqabaa meeshaalee ${count}f kuufame';
   }
 
   @override
   String get stockOpeningExists =>
-      'Oomishni kun as meeshaa jalqabaa qaba. Sirreessi fayyadamaa.';
+      'Meeshaan kun as kuusaa jalqabaa qaba. Sirreessi fayyadamaa.';
 
   @override
   String get stockProductArchived =>
-      'Oomishni kun kuusaa keessa jira: meeshaa jalqabaa argachuu hin danda’u.';
+      'Meeshaan kun kaa’ameera: kuusaa jalqabaa argachuu hin danda’u.';
 
   @override
   String get stockAdjustAction => 'Sirreessi';
 
   @override
-  String get stockAdjustTitle => 'Meeshaa sirreessi';
+  String get stockAdjustTitle => 'Kuusaa sirreessi';
 
   @override
-  String get stockOnHand => 'Meeshaa jiru';
+  String get stockOnHand => 'Kuusaa jiru';
 
   @override
   String stockOnHandNow(String quantity) {
@@ -1226,7 +1232,7 @@ class AppLocalizationsOm extends AppLocalizations {
   String get reasonOther => 'Kan biraa';
 
   @override
-  String get stockKindOpening => 'Meeshaa jalqabaa';
+  String get stockKindOpening => 'Kuusaa jalqabaa';
 
   @override
   String get stockKindAdjustment => 'Sirreeffama';
@@ -1259,7 +1265,7 @@ class AppLocalizationsOm extends AppLocalizations {
   String get stockCountAction => 'Lakkaa’i';
 
   @override
-  String get stockCountTitle => 'Lakkoofsa meeshaa';
+  String get stockCountTitle => 'Lakkoofsa kuusaa';
 
   @override
   String get stockCountHint =>
@@ -1271,7 +1277,7 @@ class AppLocalizationsOm extends AppLocalizations {
   }
 
   @override
-  String get stockCountNothing => 'Yoo xiqqaate oomisha tokko lakkaa’aa.';
+  String get stockCountNothing => 'Yoo xiqqaate meeshaa tokko lakkaa’aa.';
 
   @override
   String stockCountSummary(int counted, int differing) {
@@ -1312,24 +1318,24 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get stockCountNeverSynced =>
-      'Bilbilli kun ammallee meeshaa hin walsimne. Gurgurtaan bilbilota biroo hafuu danda’a. Dura haa walsimu?';
+      'Bilbilli kun ammallee kuusaa hin walsimne. Gurgurtaan bilbilota biroo hafuu danda’a. Dura haa walsimu?';
 
   @override
   String get stockCountAnyway => 'Haa ta’u lakkaa’i';
 
   @override
   String homeStockNegative(int count) {
-    return 'Oomishaalee $count zeeroo gadi';
+    return 'Meeshaalee $count zeeroo gadi';
   }
 
   @override
   String homeStockLow(int count) {
-    return 'Oomishaalee $count xiqqaa';
+    return 'Meeshaalee $count xiqqaa';
   }
 
   @override
   String productLowStockLabel(String unit) {
-    return 'Sadarkaa meeshaa xiqqaa ($unit, filannoo)';
+    return 'Sadarkaa kuusaa xiqqaa ($unit, filannoo)';
   }
 
   @override
@@ -1342,16 +1348,16 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String syncStockOpening(String name) {
-    return 'Meeshaa jalqabaa $name';
+    return 'Kuusaa jalqabaa $name';
   }
 
   @override
   String syncStockAdjust(String name) {
-    return 'Sirreeffama meeshaa $name';
+    return 'Sirreeffama kuusaa $name';
   }
 
   @override
   String syncStockCount(int count) {
-    return 'Lakkoofsa oomishaalee $count';
+    return 'Lakkoofsa meeshaalee $count';
   }
 }

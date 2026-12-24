@@ -478,6 +478,18 @@ abstract class AppLocalizations {
   /// **'4 to 6 digits. You\'ll use it to open the app on this phone, even without internet.'**
   String get pinSetExplain;
 
+  /// No description provided for @pinDeleteDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the last digit'**
+  String get pinDeleteDigit;
+
+  /// No description provided for @pinConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the PIN'**
+  String get pinConfirmAction;
+
   /// No description provided for @pinMismatch.
   ///
   /// In en, this message translates to:

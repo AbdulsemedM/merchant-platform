@@ -23,6 +23,7 @@ class PinPad extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     Widget key(String label, {VoidCallback? onTap, Widget? child, Key? k}) => Expanded(
       child: Padding(
         padding: const EdgeInsets.all(6),
@@ -69,14 +70,14 @@ class PinPad extends StatelessWidget {
               '',
               k: const ValueKey('pin-back'),
               onTap: value.isEmpty ? null : () => onChanged(value.substring(0, value.length - 1)),
-              child: const Icon(Icons.backspace_outlined),
+              child: Icon(Icons.backspace_outlined, semanticLabel: l10n.pinDeleteDigit),
             ),
             digit('0'),
             key(
               '',
               k: const ValueKey('pin-ok'),
               onTap: isValidPin(value) ? onSubmit : null,
-              child: const Icon(Icons.check, size: 32),
+              child: Icon(Icons.check, size: 32, semanticLabel: l10n.pinConfirmAction),
             ),
           ],
         ),

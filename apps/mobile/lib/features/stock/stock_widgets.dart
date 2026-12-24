@@ -46,6 +46,15 @@ String? stockFlag(StockLine line, AppLocalizations l10n) => line.isNegative
     ? l10n.stockLow
     : null;
 
+/// The quantity and cost boxes of a list's rows: narrow, so the label stays
+/// small above the number, where it isn't cut.
+InputDecoration rowFieldDecoration(String label, {String? error}) => InputDecoration(
+  labelText: label,
+  errorText: error,
+  floatingLabelBehavior: FloatingLabelBehavior.always,
+  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+);
+
 /// The active units of [product], the base unit first.
 class UnitDropdown extends StatelessWidget {
   const UnitDropdown({
@@ -53,14 +62,12 @@ class UnitDropdown extends StatelessWidget {
     required this.product,
     required this.value,
     required this.onChanged,
-    this.dense = false,
     this.dropdownKey,
   });
 
   final Product product;
   final ProductUnit value;
   final ValueChanged<ProductUnit> onChanged;
-  final bool dense;
 
   /// For tests: the key of the dropdown itself.
   final Key? dropdownKey;
@@ -72,7 +79,6 @@ class UnitDropdown extends StatelessWidget {
     return DropdownButton<String>(
       key: dropdownKey,
       value: value.id,
-      isDense: dense,
       underline: const SizedBox.shrink(),
       items: [
         for (final u in units)

@@ -218,6 +218,12 @@ class AppLocalizationsEn extends AppLocalizations {
       '4 to 6 digits. You\'ll use it to open the app on this phone, even without internet.';
 
   @override
+  String get pinDeleteDigit => 'Delete the last digit';
+
+  @override
+  String get pinConfirmAction => 'Confirm the PIN';
+
+  @override
   String get pinMismatch => 'The PINs don\'t match. Try again.';
 
   @override

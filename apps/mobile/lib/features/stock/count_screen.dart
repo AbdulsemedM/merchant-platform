@@ -248,34 +248,35 @@ class _CountScreenState extends ConsumerState<CountScreen> with StockPaging {
                     key: ValueKey('count-${c.product.id}'),
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                      child: Row(
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            flex: 3,
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 12),
-                              child: Text(c.product.name, style: theme.textTheme.titleMedium),
-                            ),
-                          ),
-                          Expanded(
-                            flex: 2,
-                            child: TextField(
-                              key: ValueKey('count-quantity-${c.product.id}'),
-                              controller: c.quantity,
-                              onChanged: (_) => setState(() => c.expectedMilli = list[i].quantityMilli),
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              textInputAction: TextInputAction.next,
-                              decoration: InputDecoration(labelText: l10n.stockCountedLabel, errorText: c.error, isDense: true),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          UnitDropdown(
-                            dropdownKey: ValueKey('count-unit-${c.product.id}'),
-                            product: c.product,
-                            value: c.unit,
-                            dense: true,
-                            onChanged: (u) => setState(() => c.unit = u),
+                          Text(c.product.name, style: theme.textTheme.titleMedium),
+                          const SizedBox(height: 12),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  key: ValueKey('count-quantity-${c.product.id}'),
+                                  controller: c.quantity,
+                                  onChanged: (_) => setState(() => c.expectedMilli = list[i].quantityMilli),
+                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                  textInputAction: TextInputAction.next,
+                                  decoration: rowFieldDecoration(l10n.stockCountedLabel, error: c.error),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: UnitDropdown(
+                                  dropdownKey: ValueKey('count-unit-${c.product.id}'),
+                                  product: c.product,
+                                  value: c.unit,
+                                  onChanged: (u) => setState(() => c.unit = u),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),

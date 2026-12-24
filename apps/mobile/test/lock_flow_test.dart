@@ -87,6 +87,15 @@ void main() {
     expect(api.calls.where((c) => c == 'access b1'), hasLength(2), reason: 'each unlock tried the server first');
   });
 
+  testWidgets("a screen reader can name the pad's delete and confirm buttons", (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pumpSharedPhone(tester);
+    await tap(tester, 'lock-user-u1');
+    expect(find.bySemanticsLabel('Delete the last digit'), findsOneWidget);
+    expect(find.bySemanticsLabel('Confirm the PIN'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('the fifth wrong PIN pauses the pad', (tester) async {
     await pumpSharedPhone(tester);
     await tap(tester, 'lock-user-u1');
