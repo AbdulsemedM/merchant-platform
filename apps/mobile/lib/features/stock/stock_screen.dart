@@ -173,7 +173,7 @@ class _StockScreenState extends ConsumerState<StockScreen> with StockPaging {
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: Text(
-                pulledAt == null ? l10n.stockNeverSynced : l10n.stockUpdatedAt(_ago(pulledAt, l10n)),
+                pulledAt == null ? l10n.stockNeverSynced : l10n.stockUpdatedAt(agoText(pulledAt, l10n)),
                 key: const ValueKey('stock-freshness'),
                 style: theme.textTheme.bodySmall,
               ),
@@ -213,13 +213,4 @@ class _StockScreenState extends ConsumerState<StockScreen> with StockPaging {
       ),
     );
   }
-}
-
-/// "5 min ago", "2 h ago", or the date.
-String _ago(DateTime at, AppLocalizations l10n) {
-  final minutes = DateTime.now().difference(at).inMinutes;
-  if (minutes < 1) return l10n.stockJustNow;
-  if (minutes < 60) return l10n.stockMinutesAgo(minutes);
-  if (minutes < 24 * 60) return l10n.stockHoursAgo(minutes ~/ 60);
-  return l10n.stockDaysAgo(minutes ~/ (24 * 60));
 }

@@ -5,11 +5,13 @@ import 'package:synclane/synclane.dart';
 import 'package:synclane_drift/synclane_drift.dart';
 import 'package:synclane_flutter/synclane_flutter.dart';
 
+import '../customers/customers.dart';
 import '../db/app_database.dart';
 import '../sales/sales.dart';
 import 'business_transport.dart';
 import 'catalog_writes.dart';
 import 'classifier.dart';
+import 'customer_writes.dart';
 import 'entities.dart';
 import 'location_writes.dart';
 import 'sale_writes.dart';
@@ -48,7 +50,9 @@ class SyncService {
     catalog = CatalogWrites(db, queue);
     stock = StockWrites(db, queue);
     sales = SaleWrites(db, queue);
+    customers = CustomerWrites(db, queue);
     _madeHere = SalesStore(db);
+    _received = CustomerStore(db);
     ready = _initialize();
   }
 
@@ -63,7 +67,9 @@ class SyncService {
   late final CatalogWrites catalog;
   late final StockWrites stock;
   late final SaleWrites sales;
+  late final CustomerWrites customers;
   late final SalesStore _madeHere;
+  late final CustomerStore _received;
 
   /// Completes once the storage is ready: wait for it before queueing.
   late final Future<void> ready;
@@ -79,8 +85,10 @@ class SyncService {
   Future<void> _initialize() async {
     await storage.initialize();
     await engine.initialize();
-    // This phone's sales are kept 30 days; older ones are read online (D-023).
-    await _madeHere.forgetBefore(DateTime.now().subtract(const Duration(days: 30)));
+    // This phone's sales and money received are kept 30 days; older ones are read online (D-023).
+    final before = DateTime.now().subtract(const Duration(days: 30));
+    await _madeHere.forgetBefore(before);
+    await _received.forgetBefore(before);
   }
 
   /// Starts syncing on its own: now, on resume, when the network returns,
@@ -159,26 +167,38 @@ class SyncService {
   }
 
   /// Drops a change that was not sent, and undoes it on the phone. Dropping
-  /// a new record drops the later changes to it too, and a sale the returns
-  /// from it: they have nothing to change.
+  /// a new record drops the later changes to it too, a sale the returns from
+  /// it, and a customer their payments: they have nothing to change.
   Future<void> discard(SyncOperation operation) => storage.runInTransaction(() async {
     if (operation.operationType == SyncOperationType.create) {
       for (final later in await waiting(operation.accountId)) {
-        if (later.id != operation.id && later.entityName == operation.entityName && later.entityId == operation.entityId) {
+        if (later.id == operation.id) continue;
+        if (later.entityName == operation.entityName && later.entityId == operation.entityId) {
           if (!later.status.isInFlight) await queue.cancel(later.id);
-        }
-        if (operation.entityName == SyncedEntity.sales && later.entityName == SyncedEntity.saleReturns && later.payload['saleId'] == operation.entityId) {
+        } else if (_needs(later, operation)) {
           await queue.cancel(later.id);
-          await sales.undo(later);
+          await _undo(later);
         }
       }
     }
     await queue.cancel(operation.id);
+    await _undo(operation);
+  });
+
+  /// Whether [later] can't be recorded without the record [created] makes.
+  static bool _needs(SyncOperation later, SyncOperation created) => switch ((created.entityName, later.entityName)) {
+    (SyncedEntity.sales, SyncedEntity.saleReturns) => later.payload['saleId'] == created.entityId,
+    (SyncedEntity.customers, SyncedEntity.customerPayments) => later.payload['customerId'] == created.entityId,
+    _ => false,
+  };
+
+  Future<void> _undo(SyncOperation operation) async {
     await locations.undo(operation);
     await catalog.undo(operation);
     await stock.undo(operation);
     await sales.undo(operation);
-  });
+    await customers.undo(operation);
+  }
 
   Future<void> dispose() async {
     if (_disposed) return;

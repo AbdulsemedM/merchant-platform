@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api/models.dart';
+import '../../core/customers/customers.dart';
 import '../../core/sales/sales.dart';
 import '../../core/utils/date_display.dart';
 import '../../core/utils/money.dart';
@@ -9,11 +10,21 @@ import '../../l10n/app_localizations.dart';
 import '../catalog/catalog_providers.dart';
 import 'sales_providers.dart';
 
-/// What a receipt says (slice 5 spec §3.4), in the phone's language. The
-/// picture and the text are made from it, so they always say the same.
+/// What a receipt says (slice 5 spec §3.4; for money received, slice 6
+/// §3.3), in the phone's language. The picture and the text
+/// are made from it, so they always say the same.
 @immutable
 class Receipt {
-  const Receipt._({required this.business, required this.head, required this.lines, required this.sums, required this.total, required this.payments, required this.note});
+  const Receipt._({
+    required this.business,
+    required this.head,
+    this.lines = const [],
+    this.sums = const [],
+    required this.total,
+    required this.payments,
+    this.after = const [],
+    required this.note,
+  });
 
   final String business;
 
@@ -27,6 +38,9 @@ class Receipt {
 
   /// Each payment, what was given and the change.
   final List<({String label, String amount})> payments;
+
+  /// What the customer owes now; empty when they aren't known.
+  final List<({String label, String amount})> after;
   final String note;
 
   factory Receipt.of(
@@ -42,10 +56,7 @@ class Receipt {
     return Receipt._(
       business: business.name,
       head: [
-        if (business.address != null || business.city != null) [?business.address, ?business.city].join(', '),
-        ?business.phone,
-        if (business.tin case final tin?) '${l10n.businessTinLabel}: $tin',
-        if (location.isNotEmpty) location,
+        ..._place(business, location, l10n),
         sale.number,
         '${dates.format(sale.occurredAt)} ${dates.time(sale.occurredAt)}',
         if (sale.actorName != null) '${l10n.roleCashier}: ${sale.actorName}',
@@ -68,33 +79,68 @@ class Receipt {
           ),
       ],
       total: (label: l10n.saleTotal, amount: l10n.moneyAmount(Money.format(sale.totalSantim))),
-      payments: [
-        for (final p in sale.payments) ...[
-          (label: [paymentLabel(p.method, l10n), ?p.reference].join(' · '), amount: Money.format(p.amountSantim)),
-          if (p.tenderedSantim != null && p.changeSantim > 0) ...[
-            (label: l10n.payGiven, amount: Money.format(p.tenderedSantim!)),
-            (label: l10n.payChange, amount: Money.format(p.changeSantim)),
-          ],
-        ],
-      ],
+      payments: _payments(sale.payments, l10n),
       note: l10n.receiptNotFiscal,
     );
   }
 
+  /// Money received from a customer.
+  factory Receipt.ofPayment(
+    CustomerPayment payment, {
+    required BusinessSummary business,
+    required String location,
+    required AppLocalizations l10n,
+    required DateDisplay dates,
+  }) => Receipt._(
+    business: business.name,
+    head: [
+      ..._place(business, location, l10n),
+      payment.number,
+      '${dates.format(payment.occurredAt)} ${dates.time(payment.occurredAt)}',
+      if (payment.actorName != null) l10n.receiptReceivedBy(payment.actorName!),
+      l10n.receiptFrom(payment.customerName),
+      if (payment.cancelled) l10n.customerPaymentCancelled,
+    ],
+    total: (label: l10n.moneyReceived, amount: l10n.moneyAmount(Money.format(payment.totalSantim))),
+    payments: _payments(payment.payments, l10n),
+    after: [
+      (
+        label: payment.owedAfterSantim < 0 ? l10n.receiptPaidAhead : l10n.receiptStillOwes,
+        amount: Money.format(payment.owedAfterSantim.abs()),
+      ),
+    ],
+    note: l10n.receiptNotFiscal,
+  );
+
+  /// Where it was: address, phone, TIN and location.
+  static List<String> _place(BusinessSummary business, String location, AppLocalizations l10n) => [
+    if (business.address != null || business.city != null) [?business.address, ?business.city].join(', '),
+    ?business.phone,
+    if (business.tin case final tin?) '${l10n.businessTinLabel}: $tin',
+    if (location.isNotEmpty) location,
+  ];
+
+  static List<({String label, String amount})> _payments(List<Payment> payments, AppLocalizations l10n) => [
+    for (final p in payments) ...[
+      (label: [paymentLabel(p.method, l10n), ?p.reference].join(' · '), amount: Money.format(p.amountSantim)),
+      if (p.tenderedSantim != null && p.changeSantim > 0) ...[
+        (label: l10n.payGiven, amount: Money.format(p.tenderedSantim!)),
+        (label: l10n.payChange, amount: Money.format(p.changeSantim)),
+      ],
+    ],
+  ];
+
   /// For chats and SMS.
   String get text => [
-    business,
-    ...head,
-    '',
-    for (final l in lines) ...[l.name, '  ${l.detail} = ${l.amount}'],
-    '',
-    for (final s in sums) '${s.label}: ${s.amount}',
-    '${total.label}: ${total.amount}',
-    '',
-    for (final p in payments) '${p.label}: ${p.amount}',
-    if (payments.isNotEmpty) '',
-    note,
-  ].join('\n');
+    [business, ...head],
+    [
+      for (final l in lines) ...[l.name, '  ${l.detail} = ${l.amount}'],
+    ],
+    [for (final s in sums) '${s.label}: ${s.amount}', '${total.label}: ${total.amount}'],
+    [for (final p in payments) '${p.label}: ${p.amount}'],
+    [for (final a in after) '${a.label}: ${a.amount}'],
+    [note],
+  ].where((block) => block.isNotEmpty).map((block) => block.join('\n')).join('\n\n');
 }
 
 /// The receipt as it's shown and shared as a picture.
@@ -110,13 +156,19 @@ class ReceiptView extends StatelessWidget {
     final strong = body?.copyWith(fontWeight: FontWeight.w700);
     Widget row(String label, String amount, [TextStyle? style]) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: Text(label, style: style ?? body)),
-          const SizedBox(width: 12),
-          Text(amount, style: style ?? body),
-        ],
+      child: LayoutBuilder(
+        builder: (context, size) => Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: Text(label, style: style ?? body)),
+            const SizedBox(width: 12),
+            // Millions in large text get smaller rather than cut off.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: size.maxWidth * 0.6),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(amount, style: style ?? body)),
+            ),
+          ],
+        ),
       ),
     );
 
@@ -129,13 +181,15 @@ class ReceiptView extends StatelessWidget {
           children: [
             Text(receipt.business, textAlign: TextAlign.center, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
             for (final h in receipt.head) Text(h, textAlign: TextAlign.center, style: body),
-            const Divider(height: 24),
+            if (receipt.lines.isNotEmpty) const Divider(height: 24),
             for (final l in receipt.lines) ...[Text(l.name, style: strong), row(l.detail, l.amount)],
             const Divider(height: 24),
             for (final s in receipt.sums) row(s.label, s.amount),
             row(receipt.total.label, receipt.total.amount, theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
             if (receipt.payments.isNotEmpty) const Divider(height: 24),
             for (final p in receipt.payments) row(p.label, p.amount),
+            if (receipt.after.isNotEmpty) const Divider(height: 24),
+            for (final a in receipt.after) row(a.label, a.amount, strong),
             const SizedBox(height: 16),
             Text(receipt.note, textAlign: TextAlign.center, style: theme.textTheme.bodySmall),
           ],

@@ -1874,4 +1874,194 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get businessDetailsSaved => 'Saved. New receipts show it.';
+
+  @override
+  String get permSalesCredit => 'Sell on credit';
+
+  @override
+  String get permCustomersManage => 'Manage customers';
+
+  @override
+  String get customersOwing => 'Who owes';
+
+  @override
+  String get customersTotalOwed => 'Customers owe you';
+
+  @override
+  String get customersSearchHint => 'Name or phone number';
+
+  @override
+  String get customersEmpty => 'No customers yet.';
+
+  @override
+  String get customersNoneOwe => 'Nobody owes you anything.';
+
+  @override
+  String get customersNoMatch => 'No customer found.';
+
+  @override
+  String get customersNotAllowed => 'You can’t see customers. Ask the owner.';
+
+  @override
+  String get customerAdd => 'Add customer';
+
+  @override
+  String get customerEdit => 'Edit customer';
+
+  @override
+  String get customerNameLabel => 'Name';
+
+  @override
+  String get customerPhoneLabel => 'Phone number (optional)';
+
+  @override
+  String get customerLimitLabel => 'Credit limit (optional)';
+
+  @override
+  String get customerLimitHelp => 'The most they may owe. 0 for no credit.';
+
+  @override
+  String customerLimitIs(String amount) {
+    return 'Credit limit: $amount';
+  }
+
+  @override
+  String customerSameName(String name) {
+    return 'There is already a customer called $name.';
+  }
+
+  @override
+  String customerSamePhone(String name) {
+    return '$name already has this phone number.';
+  }
+
+  @override
+  String customerOpenExisting(String name) {
+    return 'Open $name';
+  }
+
+  @override
+  String get customerSaveAnyway => 'Save anyway';
+
+  @override
+  String get customerArchive => 'Archive';
+
+  @override
+  String get customerNotSaved => 'The customer wasn’t saved. Try again.';
+
+  @override
+  String customerOwes(String amount) {
+    return 'Owes $amount';
+  }
+
+  @override
+  String customerPaidAhead(String amount) {
+    return 'Paid $amount ahead';
+  }
+
+  @override
+  String get customerOwesNothing => 'Owes nothing';
+
+  @override
+  String customerLastPaid(String date) {
+    return 'Last paid $date';
+  }
+
+  @override
+  String get customerNeverPaid => 'No payment yet';
+
+  @override
+  String get moneyReceived => 'Money received';
+
+  @override
+  String customerPaymentNumber(String number) {
+    return 'Money received $number';
+  }
+
+  @override
+  String get customerPaymentCancelled => 'Cancelled';
+
+  @override
+  String get collectAmount => 'Amount received';
+
+  @override
+  String collectSave(String amount) {
+    return 'Record $amount';
+  }
+
+  @override
+  String collectAhead(String extra, String name, String owed) {
+    return '$name owes $owed. The other $extra will be kept as paid ahead.';
+  }
+
+  @override
+  String collectAllAhead(String extra, String name) {
+    return '$name owes nothing. The $extra will be kept as paid ahead.';
+  }
+
+  @override
+  String get collectNotSaved => 'The payment wasn’t saved. Try again.';
+
+  @override
+  String get collectNoLocation =>
+      'You can’t record money received at any location. Ask the owner.';
+
+  @override
+  String collectNoCode(String location) {
+    return '$location has no code yet. Connect to the internet once, then record the money.';
+  }
+
+  @override
+  String receiptFrom(String name) {
+    return 'Received from: $name';
+  }
+
+  @override
+  String receiptReceivedBy(String name) {
+    return 'Received by: $name';
+  }
+
+  @override
+  String get receiptStillOwes => 'Still owes';
+
+  @override
+  String get receiptPaidAhead => 'Paid ahead';
+
+  @override
+  String get customerHistoryOffline => 'Connect to see the history.';
+
+  @override
+  String get customerHistoryEmpty => 'Nothing recorded yet.';
+
+  @override
+  String get customerEntryOpening => 'Owed before';
+
+  @override
+  String get customerEntryWontBePaid => 'Won’t be paid';
+
+  @override
+  String get customerEntryMistake => 'Mistake corrected';
+
+  @override
+  String get customerEntryCorrection => 'Debt corrected';
+
+  @override
+  String customerEntryCancelled(String number) {
+    return 'Payment $number cancelled';
+  }
+
+  @override
+  String customerEntryPaid(String amount) {
+    return '$amount paid';
+  }
+
+  @override
+  String syncAddCustomer(String name) {
+    return 'Add customer $name';
+  }
+
+  @override
+  String syncChangeCustomer(String name) {
+    return 'Change customer $name';
+  }
 }

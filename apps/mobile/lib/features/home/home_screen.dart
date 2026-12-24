@@ -45,7 +45,7 @@ class HomeScreen extends ConsumerWidget {
       ('products', Icons.sell, l10n.homeProducts, Routes.products),
       ('stock', Icons.inventory_2, l10n.homeStock, Routes.stock),
       ('money', Icons.payments, l10n.homeMoney, null),
-      ('customers', Icons.people, l10n.homeCustomers, null),
+      ('customers', Icons.people, l10n.homeCustomers, Routes.customers),
     ];
 
     return Scaffold(
@@ -161,7 +161,11 @@ class HomeScreen extends ConsumerWidget {
                       children: [
                         Icon(icon, size: 48, color: theme.colorScheme.primary),
                         const SizedBox(height: 8),
-                        Text(label, style: theme.textTheme.titleLarge),
+                        // One line, smaller when a long word and large text need more.
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: theme.textTheme.titleLarge)),
+                        ),
                       ],
                     ),
                   ),

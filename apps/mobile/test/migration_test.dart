@@ -7,8 +7,34 @@ import 'package:stock_mobile/core/catalog/catalog.dart';
 import 'package:stock_mobile/core/db/app_database.dart';
 import 'package:stock_mobile/core/stock/stock.dart';
 
-/// Takes away what version 7 added.
+/// Takes away what version 8 added.
+Future<void> dropVersion8(AppDatabase db) async {
+  // SQLite drops no column with an index or a foreign key: the table is made again as it was.
+  await db.customStatement('DROP TABLE local_payments');
+  await db.customStatement(
+    'CREATE TABLE "local_payments" ("id" TEXT NOT NULL, "sale_id" TEXT NULL REFERENCES local_sales (id) ON DELETE CASCADE, '
+    '"return_id" TEXT NULL REFERENCES local_returns (id) ON DELETE CASCADE, "position" INTEGER NOT NULL, "method" TEXT NOT NULL, '
+    '"amount_santim" INTEGER NOT NULL, "tendered_santim" INTEGER NULL, "reference" TEXT NULL, PRIMARY KEY ("id"))',
+  );
+  await db.customStatement('CREATE INDEX local_payments_sale ON local_payments (sale_id)');
+  await db.customStatement('CREATE INDEX local_payments_return ON local_payments (return_id)');
+  for (final (table, column) in [
+    ('carts', 'customer_id'),
+    ('local_sales', 'customer_id'),
+    ('local_sales', 'customer_name'),
+    ('local_sales', 'credit_santim'),
+    ('local_returns', 'credit_santim'),
+  ]) {
+    await db.customStatement('ALTER TABLE $table DROP COLUMN $column');
+  }
+  for (final table in ['cached_customers', 'cached_customer_balances', 'local_customer_entries', 'local_customer_payments']) {
+    await db.customStatement('DROP TABLE $table');
+  }
+}
+
+/// Takes away what version 7 and later added.
 Future<void> dropVersion7(AppDatabase db) async {
+  await dropVersion8(db);
   for (final column in ['city', 'address', 'tin']) {
     await db.customStatement('ALTER TABLE cached_businesses DROP COLUMN $column');
   }
@@ -161,5 +187,55 @@ void main() {
     final fresh = AppDatabase(NativeDatabase.memory());
     addTearDown(fresh.close);
     expect(await columns(v7), await columns(fresh));
+  });
+
+  test('schema 7 → 8 adds customers, and keeps the cart, sales and payments', () async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    final dir = await Directory.systemTemp.createTemp('stock-migration');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/stock.sqlite');
+    final v7 = AppDatabase(NativeDatabase(file));
+    await dropVersion8(v7);
+    for (final insert in [
+      "cached_businesses (id, name) VALUES ('b1', 'Almaz Trading')",
+      "carts (id, business_id, location_id, user_id, price_level_id) VALUES ('c1', 'b1', 'l1', 'u1', 'retail')",
+      'local_sales (id, business_id, location_id, number, price_level_id, tax_included, discount_santim, tax_santim, total_santim, actor_user_id, occurred_at) '
+          "VALUES ('s1', 'b1', 'l1', 'ME-D01-000001', 'retail', 1, 0, 0, 9500, 'u1', 1766000000)",
+      "local_payments (id, sale_id, position, method, amount_santim) VALUES ('p1', 's1', 0, 'cash', 9500)",
+      "sale_counters (business_id, last_number) VALUES ('b1', 1)",
+    ]) {
+      await v7.customStatement('INSERT INTO $insert');
+    }
+    await v7.customStatement('PRAGMA user_version = 7');
+    await v7.close();
+
+    final v8 = AppDatabase(NativeDatabase(file));
+    addTearDown(v8.close);
+    expect((await v8.select(v8.carts).getSingle()).customerId, isNull);
+    final sale = await v8.select(v8.localSales).getSingle();
+    expect((sale.number, sale.customerId, sale.customerName, sale.creditSantim), ('ME-D01-000001', null, null, 0));
+    final payment = await v8.select(v8.localPayments).getSingle();
+    expect((payment.saleId, payment.amountSantim, payment.customerPaymentId), ('s1', 9500, null));
+
+    // The same tables, columns and indexes as on a new phone; the order and wording of added columns differ.
+    Future<List<String>> schema(AppDatabase db) async => [
+      for (final t in await db.customSelect("SELECT type, name FROM sqlite_master WHERE sql IS NOT NULL ORDER BY name").get()) ...[
+        '${t.read<String>('type')} ${t.read<String>('name')}',
+        if (t.read<String>('type') == 'table')
+          ...([
+            for (final c in await db.customSelect('PRAGMA table_info(${t.read<String>('name')})').get())
+              '  ${c.read<String>('name')} ${c.read<String>('type')} ${c.read<bool>('notnull')} ${c.read<String?>('dflt_value')}',
+            for (final k in await db.customSelect('PRAGMA foreign_key_list(${t.read<String>('name')})').get())
+              '  ${k.read<String>('from')} → ${k.read<String>('table')} ${k.read<String>('on_delete')}',
+          ]..sort()),
+      ],
+    ];
+    final fresh = AppDatabase(NativeDatabase.memory());
+    addTearDown(fresh.close);
+    expect(await schema(v8), await schema(fresh));
+
+    // The new tables and their references work: deleting the business takes everything with it.
+    await v8.customStatement("DELETE FROM cached_businesses WHERE id = 'b1'");
+    expect(await v8.select(v8.localPayments).get(), isEmpty);
   });
 }

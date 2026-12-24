@@ -9,6 +9,7 @@ import '../sales/sales.dart';
 import '../stock/stock.dart';
 import 'business_transport.dart';
 import 'entities.dart';
+import 'payment_writes.dart';
 import 'stock_sync.dart';
 
 /// A line to sell, at [priceSantim] per [unit].
@@ -64,7 +65,7 @@ class SaleWrites {
       taxIncluded: included,
     );
     if (lines.isEmpty || amounts == null) throw ArgumentError('Not a sale: no lines, or a discount above them.');
-    _checkPaid(payments, amounts.totalSantim);
+    checkPaid(payments, amounts.totalSantim);
     final sold = [
       for (final (i, l) in lines.indexed)
         SaleLine(
@@ -84,7 +85,7 @@ class SaleWrites {
         ),
     ];
 
-    final number = await _nextNumber(businessId, location, deviceCode);
+    final number = await nextNumber(_db, businessId, location, deviceCode);
     await _db
         .into(_db.localSales)
         .insert(
@@ -132,7 +133,7 @@ class SaleWrites {
           );
       await _move(businessId, location.id, l, id: l.id, kind: 'sale', quantityMilli: l.quantityMilli, actorId: actorId, occurredAt: occurredAt);
     }
-    await _pay(payments, saleId: id);
+    await savePayments(_db, payments, saleId: id);
     if (cartId != null) await (_db.delete(_db.carts)..where((c) => c.id.equals(cartId))).go();
 
     await _queue.enqueue(
@@ -197,9 +198,9 @@ class SaleWrites {
     }
     final total = back.fold(0, (sum, l) => sum + l.totalSantim);
     final tax = back.fold(0, (sum, l) => sum + l.taxSantim);
-    _checkPaid(payments, total);
+    checkPaid(payments, total);
 
-    final number = await _nextNumber(businessId, location, deviceCode);
+    final number = await nextNumber(_db, businessId, location, deviceCode);
     await _db
         .into(_db.localReturns)
         .insert(
@@ -235,7 +236,7 @@ class SaleWrites {
         await _move(businessId, location.id, lines[i].line, id: l.id, kind: 'return', quantityMilli: l.quantityMilli, actorId: actorId, occurredAt: occurredAt);
       }
     }
-    await _pay(payments, returnId: id);
+    await savePayments(_db, payments, returnId: id);
 
     await _queue.enqueue(
       SyncMutation.create(
@@ -278,27 +279,6 @@ class SaleWrites {
   Future<void> _forgetMovements(BaseSelectStatement<Object?> ids) =>
       (_db.delete(_db.stockMovements)..where((m) => m.id.isInQuery(ids) & m.status.equals('pending'))).go();
 
-  static void _checkPaid(List<Payment> payments, int totalSantim) {
-    final paid = payments.fold(0, (sum, p) => sum + p.amountSantim);
-    if (paid != totalSantim) throw ArgumentError('Payments of $paid for $totalSantim.');
-    if (payments.any((p) => p.tenderedSantim != null && (p.method != 'cash' || p.tenderedSantim! < p.amountSantim))) {
-      throw ArgumentError('Only cash is given, and at least its amount.');
-    }
-  }
-
-  /// `MK1-D03-000123` (§4.5): the next counter of this phone in this business.
-  Future<String> _nextNumber(String businessId, Location location, String deviceCode) async {
-    if (location.code.isEmpty) throw StateError('The location has no code yet.');
-    final row = await _db
-        .customSelect(
-          'INSERT INTO sale_counters (business_id, last_number) VALUES (?, 1) '
-          'ON CONFLICT (business_id) DO UPDATE SET last_number = last_number + 1 RETURNING last_number',
-          variables: [Variable(businessId)],
-        )
-        .getSingle();
-    return '${location.code}-$deviceCode-${'${row.read<int>('last_number')}'.padLeft(6, '0')}';
-  }
-
   Future<void> _move(
     String businessId,
     String locationId,
@@ -328,25 +308,6 @@ class SaleWrites {
             occurredAt: occurredAt,
           ),
         );
-  }
-
-  Future<void> _pay(List<Payment> payments, {String? saleId, String? returnId}) async {
-    for (final (i, p) in payments.indexed) {
-      await _db
-          .into(_db.localPayments)
-          .insert(
-            LocalPaymentsCompanion.insert(
-              id: p.id,
-              saleId: Value(saleId),
-              returnId: Value(returnId),
-              position: i,
-              method: p.method,
-              amountSantim: p.amountSantim,
-              tenderedSantim: Value(p.tenderedSantim),
-              reference: Value(p.reference),
-            ),
-          );
-    }
   }
 }
 

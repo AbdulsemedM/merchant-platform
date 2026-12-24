@@ -18,6 +18,7 @@ import 'package:stock_mobile/core/api/models.dart';
 import 'package:stock_mobile/core/auth/biometrics.dart';
 import 'package:stock_mobile/core/auth/pin_vault.dart';
 import 'package:stock_mobile/core/auth/session_store.dart';
+import 'package:stock_mobile/core/customers/customers.dart';
 import 'package:stock_mobile/core/db/app_database.dart';
 import 'package:stock_mobile/core/review/held_command.dart';
 import 'package:stock_mobile/core/stock/stock.dart';
@@ -329,6 +330,35 @@ class FakeApi extends ApiClient {
     return Sale.fromJson(sale.cast<String, dynamic>());
   }
 
+  /// As `GET /customers/:id/entries` answers: newest first by when they were
+  /// made, with what they owed after each, in pages of [historyPage].
+  @override
+  Future<CustomerHistoryPage> customerEntries(String businessId, String customerId, {DateTime? from, DateTime? to, String? before, int limit = 50}) async {
+    calls.add('entries $customerId');
+    if (offline || sync.offline) throw const NetworkException();
+    if (!sync.catalog[SyncedEntity.customers]!.containsKey(customerId)) throw const ApiException(404, 'customer_not_found', '');
+    final mine = [for (final e in sync.customerEntries) if (e['customerId'] == customerId) e]
+      ..sort((a, b) => DateTime.parse(a['occurredAt']! as String).compareTo(DateTime.parse(b['occurredAt']! as String)));
+    var owed = 0;
+    var start = 0;
+    final entries = <CustomerEntry>[];
+    for (final e in mine) {
+      final at = DateTime.parse(e['occurredAt']! as String);
+      if (to != null && !at.isBefore(to)) break;
+      owed += e['amountSantim']! as int;
+      if (from != null && at.isBefore(from)) {
+        start = owed;
+        continue;
+      }
+      entries.insert(0, CustomerEntry.fromJson(jsonDecode(jsonEncode({...e, 'balanceSantim': owed})) as Map<String, dynamic>));
+    }
+    final first = before == null ? 0 : entries.indexWhere((e) => e.id == before) + 1;
+    final page = entries.skip(first).take(historyPage).toList();
+    return (entries: page, startSantim: start, next: first + page.length < entries.length ? page.last.id : null);
+  }
+
+  int historyPage = 50;
+
   @override
   Future<HeldCommands> heldCommands(String businessId) async {
     calls.add('held');
@@ -505,6 +535,9 @@ class FakeSyncServer implements SyncTransport {
   /// No connection: every request fails as a network error.
   bool offline = false;
 
+  /// The connection drops before a change is sent: only pulls get through.
+  bool writesOffline = false;
+
   /// Every request that reached the server, as the phone sent it.
   final List<SyncRequest> requests = [];
 
@@ -529,7 +562,19 @@ class FakeSyncServer implements SyncTransport {
     },
     SyncedEntity.products: {},
     SyncedEntity.prices: {},
+    SyncedEntity.customers: {},
   };
+
+  /// What customers owe (slice 6), by customer id, and every entry recorded.
+  final Map<String, Map<String, Object?>> customerBalances = {};
+  final List<Map<String, Object?>> customerEntries = [];
+
+  /// Money received answers `202` quarantined while set.
+  bool quarantineCustomers = false;
+
+  /// The next pulls of customers and what they owe answer 410: whether the
+  /// phone may see them changed (slice 6 §5).
+  final Set<String> expiredFeeds = {};
 
   /// Stock (slice 4): balances by `locationId/productId`, and every movement applied.
   final Map<String, Map<String, Object?>> stockBalances = {};
@@ -581,6 +626,7 @@ class FakeSyncServer implements SyncTransport {
           SyncedEntity.sales => _sell(body),
           SyncedEntity.saleReturns => _giveBack(body),
           SyncedEntity.stockCounts => _count(body),
+          SyncedEntity.customerPayments => _receive(body),
           _ => _move(body),
         };
         if (answer.statusCode >= 400) throw ApiException(answer.statusCode, (answer.body! as Map)['code'] as String, '');
@@ -597,7 +643,7 @@ class FakeSyncServer implements SyncTransport {
 
   @override
   Future<SyncResponse> send(SyncRequest request) async {
-    if (offline) throw const SyncTransportException('offline', category: SyncErrorCategory.network);
+    if (offline || (writesOffline && request.method != SyncHttpMethod.get)) throw const SyncTransportException('offline', category: SyncErrorCategory.network);
     requests.add(request);
     final segments = request.path.split('/').where((s) => s.isNotEmpty).toList();
     final businessId = segments[1];
@@ -618,7 +664,13 @@ class FakeSyncServer implements SyncTransport {
       expireCursor = false;
       return _error(410, 'cursor_expired');
     }
+    if (expiredFeeds.remove(path)) return _error(410, 'cursor_expired');
+    final seesCustomers = ['sales.credit', 'payments.customer_collect', 'customers.manage'].any((p) => api.accessResult.can(p));
     final changes = switch (path) {
+      'sync/customers/changes' || 'sync/customer-balances/changes' when !seesCustomers => const <Map<String, Object?>>[],
+      'sync/customer-balances/changes' when businessId == shop.id => [
+        for (final b in customerBalances.values) {'entityId': b['id'], 'type': 'upsert', 'data': b, 'version': b['version']},
+      ],
       'sync/locations/changes' when businessId == shop.id => [
         for (final l in api.locationList) {'entityId': l.id, 'type': 'upsert', 'data': locationJson(l), 'version': l.version},
       ],
@@ -652,6 +704,7 @@ class FakeSyncServer implements SyncTransport {
       if (quarantineSales) return hold(path, body);
       return path == 'sales' ? _sell(body) : _giveBack(body);
     }
+    if (path == 'customer-payments') return quarantineCustomers ? hold(path, body) : _receive(body);
     if (catalog.containsKey(entity)) return _writeCatalog(request, entity, body);
     if (request.method == SyncHttpMethod.post && path == 'locations') {
       final created = Location(
@@ -706,11 +759,17 @@ class FakeSyncServer implements SyncTransport {
     }
     final next = <String, Object?>{
       if (entity == SyncedEntity.prices) ...{'id': id, 'locationId': null},
+      if (entity == SyncedEntity.customers) ...{'phone': null, 'note': null, 'creditLimitSantim': null, 'archived': false},
       ...?current,
       ...body,
       'id': id,
       'version': known + 1,
     };
+    // Ethiopian numbers are kept in one form, whatever was typed.
+    if (entity == SyncedEntity.customers) {
+      final phone = next['phone'] as String?;
+      if (RegExp(r'^0[79]\d{8}$').hasMatch(phone ?? '')) next['phone'] = '+251${phone!.substring(1)}';
+    }
     if (entity == SyncedEntity.products) {
       next['units'] = [for (final u in next['units']! as List<Object?>) {'archived': false, ...u! as Map<String, Object?>}];
       next.putIfAbsent('archived', () => false);
@@ -723,6 +782,80 @@ class FakeSyncServer implements SyncTransport {
       body: next,
       serverVersion: '"$version"',
     );
+  }
+
+  /// Someone at the server, known to every phone that may see customers.
+  void seedCustomer(String id, String name, {String? phone, int owedSantim = 0, bool archived = false, int? creditLimitSantim}) {
+    catalog[SyncedEntity.customers]![id] = {
+      'id': id,
+      'name': name,
+      'phone': phone,
+      'note': null,
+      'creditLimitSantim': creditLimitSantim,
+      'archived': archived,
+      'version': 1,
+    };
+    if (owedSantim != 0) oweElsewhere(id, owedSantim);
+  }
+
+  /// Another phone recorded a change to a debt, at [at] or on 10 December.
+  Map<String, Object?> oweElsewhere(String customerId, int amountSantim, {String kind = 'opening', DateTime? at, String? number}) => _owe({
+    'id': 'entry-${customerEntries.length + 1}',
+    'customerId': customerId,
+    'locationId': 'l1',
+    'kind': kind,
+    'amountSantim': amountSantim,
+    'number': number,
+    'totalSantim': number == null ? null : amountSantim.abs(),
+    'occurredAt': (at ?? DateTime.utc(2026, 12, 10)).toUtc().toIso8601String(),
+  });
+
+  /// Records an entry as the API does: the balance rises by one version.
+  Map<String, Object?> _owe(Map<String, Object?> entry) {
+    final id = entry['customerId']! as String;
+    final current = customerBalances[id];
+    customerBalances[id] = {
+      'id': id,
+      'balanceSantim': ((current?['balanceSantim'] as int?) ?? 0) + (entry['amountSantim']! as int),
+      'version': ((current?['version'] as int?) ?? 0) + 1,
+      'lastPaidAt': entry['kind'] == 'payment' ? entry['occurredAt'] : current?['lastPaidAt'],
+    };
+    final recorded = {
+      'reason': null,
+      'saleId': null,
+      'returnId': null,
+      'paymentId': null,
+      'note': null,
+      'number': null,
+      'totalSantim': null,
+      'cancelled': false,
+      'payments': const <Object?>[],
+      'actorName': 'Almaz',
+      ...entry,
+      'balanceVersion': customerBalances[id]!['version'],
+    };
+    customerEntries.add(recorded);
+    return recorded;
+  }
+
+  Map<String, Object?> _owed(Map<String, Object?> entry) => {'entry': entry, 'balance': customerBalances[entry['customerId']]};
+
+  SyncResponse _receive(Map<String, Object?> body) {
+    if (!catalog[SyncedEntity.customers]!.containsKey(body['customerId'])) return _error(422, 'customer_not_found');
+    if (_paid(body) != body['totalSantim']) return _error(422, 'payments_mismatch');
+    final entry = _owe({
+      'id': body['id'],
+      'customerId': body['customerId'],
+      'locationId': body['locationId'],
+      'kind': 'payment',
+      'paymentId': body['id'],
+      'amountSantim': -(body['totalSantim']! as int),
+      'number': body['number'],
+      'totalSantim': body['totalSantim'],
+      'payments': body['payments'],
+      'occurredAt': body['occurredAt'],
+    });
+    return SyncResponse(statusCode: 201, body: {'payment': body, 'customer': _owed(entry)});
   }
 
   /// Applies a movement as the API does: the balance rises by one version.

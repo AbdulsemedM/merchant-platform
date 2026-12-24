@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../auth/session_store.dart';
+import '../customers/customers.dart';
 import '../review/held_command.dart';
 import '../sales/sales.dart';
 import '../stock/stock.dart';
@@ -235,6 +236,26 @@ class ApiClient {
 
   /// A sale with its lines, payments and returns.
   Future<Sale> sale(String businessId, String id) async => Sale.fromJson(await _get('/businesses/$businessId/sales/$id'));
+
+  /// What a customer bought, paid and owed, newest first, a page at a time
+  /// (slice 6 spec §7): made at or after [from] and before [to]. [before] is
+  /// the `next` of the previous page.
+  Future<CustomerHistoryPage> customerEntries(String businessId, String customerId, {DateTime? from, DateTime? to, String? before, int limit = 50}) async {
+    final query = Uri(
+      queryParameters: {
+        'from': ?from?.toUtc().toIso8601String(),
+        'to': ?to?.toUtc().toIso8601String(),
+        'before': ?before,
+        'limit': '$limit',
+      },
+    ).query;
+    final json = await _get('/businesses/$businessId/customers/$customerId/entries?$query');
+    return (
+      entries: [for (final e in json['entries'] as List) CustomerEntry.fromJson(e as Map<String, dynamic>)],
+      startSantim: json['startSantim'] as int,
+      next: json['next'] as String?,
+    );
+  }
 
   /// Owners only: what the server held back for them to decide on (slice 5 spec §3.6).
   Future<HeldCommands> heldCommands(String businessId) async => HeldCommands.fromJson(await _get('/businesses/$businessId/quarantine'));

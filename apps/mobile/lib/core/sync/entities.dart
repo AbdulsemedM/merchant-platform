@@ -2,8 +2,10 @@ import 'package:drift/drift.dart';
 import 'package:synclane/synclane.dart';
 
 import '../catalog/name_search.dart';
+import '../customers/customers.dart' show phoneDigits;
 import '../db/app_database.dart';
 import 'business_transport.dart';
+import 'customer_sync.dart';
 import 'sale_writes.dart';
 import 'stock_sync.dart';
 
@@ -25,6 +27,9 @@ abstract final class SyncedEntity {
   static const stockCounts = 'stock-counts';
   static const sales = 'sales';
   static const saleReturns = 'sale-returns';
+  static const customers = 'customers';
+  static const customerBalances = 'customer-balances';
+  static const customerPayments = 'customer-payments';
 }
 
 /// The registry, in pull order: the business row first, then its locations.
@@ -125,6 +130,33 @@ SyncEntityRegistry syncEntities(AppDatabase db) => SyncEntityRegistry([
     serverIdFrom: null,
     pull: null,
     adapter: StockCountsAdapter(db),
+  ),
+  // Customers and what they owe (slice 6 spec §8). The server sends them
+  // only to phones where someone may see them (§5).
+  SyncEntity(
+    name: SyncedEntity.customers,
+    endpoint: const RestEndpoint(create: '/customers', update: '/customers/{id}'),
+    serverIdFrom: null,
+    conflictResolver: settleCustomerEdit,
+    remoteStateFrom: remoteStateFromApi,
+    pull: const PullEndpoint('/sync/customers/changes'),
+    adapter: CustomersAdapter(db),
+  ),
+  SyncEntity(
+    name: SyncedEntity.customerBalances,
+    endpoint: const RestEndpoint(create: '/'),
+    serverIdFrom: null,
+    pull: const PullEndpoint('/sync/customer-balances/changes'),
+    adapter: CustomerBalancesAdapter(db),
+  ),
+  // Money received waits for a customer added offline (§4.6).
+  SyncEntity(
+    name: SyncedEntity.customerPayments,
+    endpoint: const RestEndpoint(create: '/customer-payments'),
+    references: const {'customerId': SyncedEntity.customers, 'locationId': SyncedEntity.locations},
+    serverIdFrom: null,
+    pull: null,
+    adapter: CustomerPaymentsAdapter(db),
   ),
   // Sales and returns are commands too (slice 5 spec §4). A return waits
   // for its sale, and fails with it (§4.7).
@@ -539,6 +571,56 @@ class PricesAdapter extends _CatalogAdapter {
   Future<void> markStale(String businessId) => (db.update(_t)
         ..where((r) => r.businessId.equals(businessId) & r.version.isBiggerThanValue(0)))
       .write(const CachedPricesCompanion(stale: Value(true)));
+
+  @override
+  Future<void> deleteStale(String businessId) =>
+      (db.delete(_t)..where((r) => r.businessId.equals(businessId) & r.stale.equals(true))).go();
+}
+
+// ---- Customers (slice 6 spec §8) ----
+
+/// When the phone may no longer see customers, a full resync brings none and
+/// deletes them (§5).
+class CustomersAdapter extends _CatalogAdapter {
+  const CustomersAdapter(super.db);
+
+  $CachedCustomersTable get _t => db.cachedCustomers;
+
+  @override
+  Future<void> upsert(String businessId, String id, Map<String, Object?> data) {
+    final name = data['name']! as String;
+    final phone = data['phone'] as String?;
+    return db
+        .into(_t)
+        .insertOnConflictUpdate(
+          CachedCustomersCompanion.insert(
+            id: id,
+            businessId: businessId,
+            name: name,
+            nameNorm: normalizeName(name),
+            phone: Value(phone),
+            phoneDigits: Value(phoneDigits(phone)),
+            note: Value(data['note'] as String?),
+            creditLimitSantim: Value(data['creditLimitSantim'] as int?),
+            archived: Value(data['archived']! as bool),
+            version: data['version']! as int,
+            stale: const Value(false),
+          ),
+        );
+  }
+
+  @override
+  Future<void> setVersion(String id, int version) =>
+      (db.update(_t)..where((r) => r.id.equals(id))).write(CachedCustomersCompanion(version: Value(version)));
+
+  @override
+  Future<void> clearStale(String id) =>
+      (db.update(_t)..where((r) => r.id.equals(id))).write(const CachedCustomersCompanion(stale: Value(false)));
+
+  @override
+  Future<void> markStale(String businessId) => (db.update(_t)
+        ..where((r) => r.businessId.equals(businessId) & r.version.isBiggerThanValue(0)))
+      .write(const CachedCustomersCompanion(stale: Value(true)));
 
   @override
   Future<void> deleteStale(String businessId) =>
