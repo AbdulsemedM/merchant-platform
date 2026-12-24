@@ -1,33 +1,10 @@
 import { z } from 'zod';
 import { UNIT_KEYS } from '../catalog/catalog.schemas.js';
-import { PAYMENT_METHODS } from '../database/schema.js';
+import { customerChange } from '../customers/customers.schemas.js';
 import { balanceResponse, movementResponse } from '../stock/stock.schemas.js';
+import { noRepeats, number, occurredAt, paymentResponse, paymentSchema, santim, text } from './payments.js';
 
-/** Santim: low enough that no sum of a sale's lines leaves what JSON carries exactly (ADR 0002). */
-const santim = z.number().int().min(0).max(10_000_000_000_000);
 const milli = z.number().int().min(1).max(1_000_000_000_000);
-const text = (max: number) => z.string().trim().min(1).max(max);
-/** The phone's time when it was made (slice 2 spec §4.13). */
-const occurredAt = z.iso.datetime({ offset: true }).transform((s) => new Date(s));
-
-/** `<location code>-<device code>-<counter>` (slice 5 spec §4.5). */
-const number = z.string().regex(/^[A-Z0-9]{2,4}-D\d{2,6}-\d{6,12}$/, 'Not a sale number');
-
-const noRepeats = (ids: string[]) => new Set(ids).size === ids.length;
-
-const paymentSchema = z
-  .strictObject({
-    id: z.uuid(),
-    method: z.enum(PAYMENT_METHODS),
-    amountSantim: santim.min(1),
-    /** Cash only: what the customer gave. */
-    tenderedSantim: santim.nullable().optional(),
-    reference: text(100).nullable().optional(),
-  })
-  .refine((p) => p.tenderedSantim == null || (p.method === 'cash' && p.tenderedSantim >= p.amountSantim), {
-    path: ['tenderedSantim'],
-    message: 'Only cash is given, and at least its amount.',
-  });
 
 const saleLineSchema = z
   .strictObject({
@@ -68,12 +45,18 @@ export const createSaleSchema = z
     note: text(500).nullable().optional(),
     taxSantim: santim,
     totalSantim: santim,
+    /** Who bought it, and their name as it was. Left out for a walk-in customer (slice 6 spec §4.3). */
+    customerId: z.uuid().nullable().optional(),
+    customerName: text(120).nullable().optional(),
+    /** The part left unpaid: payments + credit = total. */
+    creditSantim: santim.default(0),
     lines: z.array(saleLineSchema).min(1).max(500),
     payments: z.array(paymentSchema).max(10),
     occurredAt,
   })
   .refine((s) => noRepeats(s.lines.map((l) => l.id)), { path: ['lines'], message: 'A line id is used twice.' })
   .refine((s) => noRepeats(s.payments.map((p) => p.id)), { path: ['payments'], message: 'A payment id is used twice.' })
+  .refine((s) => (s.customerId == null) === (s.customerName == null), { path: ['customerName'], message: 'A customer has an id and a name.' })
   .refine((s) => s.taxName !== null || s.lines.every((l) => l.taxRateBp === 0), { path: ['taxName'], message: 'A tax rate needs a tax.' });
 export type CreateSaleBody = z.infer<typeof createSaleSchema>;
 
@@ -88,6 +71,8 @@ export const createReturnSchema = z
     reason: text(500),
     taxSantim: santim,
     totalSantim: santim,
+    /** The part taken off what the customer owes: money given back + credit = total (slice 6 spec §4.5). */
+    creditSantim: santim.default(0),
     lines: z
       .array(
         z.strictObject({
@@ -131,15 +116,6 @@ export const listSalesQuerySchema = z.strictObject({
 });
 export type ListSalesQuery = z.infer<typeof listSalesQuerySchema>;
 
-const paymentResponse = z.object({
-  id: z.uuid(),
-  method: z.enum(PAYMENT_METHODS),
-  /** Negative when given back. */
-  amountSantim: z.number().int(),
-  tenderedSantim: z.number().int().nullable(),
-  reference: z.string().nullable(),
-});
-
 export const returnResponse = z.object({
   id: z.uuid(),
   saleId: z.uuid(),
@@ -149,6 +125,8 @@ export const returnResponse = z.object({
   reason: z.string(),
   taxSantim: z.number().int(),
   totalSantim: z.number().int(),
+  /** The part taken off what the customer owes. */
+  creditSantim: z.number().int(),
   actorUserId: z.uuid(),
   actorName: z.string().nullable(),
   occurredAt: z.iso.datetime(),
@@ -181,6 +159,10 @@ const saleSummary = z.object({
   totalSantim: z.number().int(),
   /** Given back so far. */
   returnedSantim: z.number().int(),
+  customerId: z.uuid().nullable(),
+  customerName: z.string().nullable(),
+  /** The part left unpaid when it was made. */
+  creditSantim: z.number().int(),
   note: z.string().nullable(),
   actorUserId: z.uuid(),
   actorName: z.string().nullable(),
@@ -217,8 +199,10 @@ export const saleResponse = saleSummary.extend({
 
 /** What the phone needs to settle its stock (slice 4 spec §8): each movement's version, and the balances now. */
 const stock = { movements: z.array(movementResponse), balances: z.array(balanceResponse) };
-export const createSaleResponse = z.object({ sale: saleResponse, ...stock });
-export const createReturnResponse = z.object({ return: returnResponse, ...stock });
+/** What it changed for its customer; null for a walk-in sale. */
+const customer = customerChange.nullable();
+export const createSaleResponse = z.object({ sale: saleResponse, ...stock, customer });
+export const createReturnResponse = z.object({ return: returnResponse, ...stock, customer });
 export const listSalesResponse = z.object({
   sales: z.array(saleSummary),
   /** Pass as `before` for the next page; null at the oldest. */

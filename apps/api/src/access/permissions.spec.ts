@@ -1,4 +1,4 @@
-import { can, canBusinessWide, type MembershipAccess, PERMISSIONS, permissionsAt, ROLE_TEMPLATES } from './permissions.js';
+import { can, canBusinessWide, canSeeCustomers, type MembershipAccess, PERMISSIONS, permissionsAt, ROLE_TEMPLATES } from './permissions.js';
 
 const member = (over: Partial<MembershipAccess>): MembershipAccess => ({
   status: 'active',
@@ -27,6 +27,19 @@ describe('permissions', () => {
     expect(ROLE_TEMPLATES.cashier.has('products.manage')).toBe(false);
     const storekeeper = member({ locations: [{ locationId: 'A', role: 'storekeeper' }], overrides: [{ permission: 'products.manage', granted: true }] });
     expect(can(storekeeper, 'products.manage')).toBe(true);
+  });
+
+  it('gives credit and customer management to owners and managers, and shows customers to cashiers too (slice 6 §5)', () => {
+    for (const p of ['sales.credit', 'customers.manage'] as const) {
+      expect(ROLE_TEMPLATES.manager.has(p)).toBe(true);
+      expect(ROLE_TEMPLATES.cashier.has(p) || ROLE_TEMPLATES.storekeeper.has(p)).toBe(false);
+    }
+    const at = (role: 'cashier' | 'storekeeper', overrides: MembershipAccess['overrides'] = []) => member({ locations: [{ locationId: 'A', role }], overrides });
+    expect(canSeeCustomers(at('cashier'))).toBe(true);
+    expect(canSeeCustomers(at('storekeeper'))).toBe(false);
+    expect(canSeeCustomers(at('storekeeper', [{ permission: 'sales.credit', granted: true }]))).toBe(true);
+    expect(canSeeCustomers(at('cashier', [{ permission: 'payments.customer_collect', granted: false }]))).toBe(false);
+    expect(canSeeCustomers(member({ businessWideRole: 'owner', status: 'deactivated' }))).toBe(false);
   });
 
   it('holds a permission business-wide only through a business-wide role', () => {

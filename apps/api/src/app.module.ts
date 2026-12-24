@@ -7,6 +7,7 @@ import { BusinessModule } from './business/business.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { StockModule } from './stock/stock.module.js';
 import { SalesModule } from './sales/sales.module.js';
+import { CustomersModule } from './customers/customers.module.js';
 import { QuarantineModule } from './quarantine/quarantine.module.js';
 import { HttpErrorFilter } from './common/http-error.filter.js';
 import { type Env, envSchema } from './config/env.js';
@@ -34,6 +35,7 @@ import { SyncModule } from './sync/sync.module.js';
     CatalogModule,
     StockModule,
     SalesModule,
+    CustomersModule,
     QuarantineModule,
   ],
   providers: [

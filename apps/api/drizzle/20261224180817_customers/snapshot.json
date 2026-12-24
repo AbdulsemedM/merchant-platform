@@ -1,0 +1,2615 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "bde35ae0-ee25-447f-83d9-1e2cb6c6550c",
+  "prevIds": [
+    "0912dd83-eac2-469c-927d-2a2648c5f382"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_balances"
+      ],
+      "writes": [
+        "s|tbl|public.customer_balances",
+        "n|tbl|public.customer_balances",
+        "e|tbl|public.customer_balances",
+        "n|rel|public.customer_balances",
+        "n|type|public.customer_balances",
+        "n|rel|public.customer_balances_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_payments"
+      ],
+      "writes": [
+        "s|tbl|public.customer_payments",
+        "n|tbl|public.customer_payments",
+        "e|tbl|public.customer_payments",
+        "n|rel|public.customer_payments",
+        "n|type|public.customer_payments",
+        "n|rel|public.customer_payments_pkey",
+        "n|rel|public.customer_payments_business_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "customers"
+      ],
+      "writes": [
+        "s|tbl|public.customers",
+        "n|tbl|public.customers",
+        "e|tbl|public.customers",
+        "n|rel|public.customers",
+        "n|type|public.customers",
+        "n|rel|public.customers_pkey",
+        "n|rel|public.customers_business_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_entries"
+      ],
+      "writes": [
+        "s|tbl|public.customer_entries",
+        "n|tbl|public.customer_entries",
+        "e|tbl|public.customer_entries",
+        "n|rel|public.customer_entries",
+        "n|type|public.customer_entries",
+        "n|rel|public.customer_entries_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "payments",
+        "customer_payment_id"
+      ],
+      "writes": [
+        "s|col|public.payments.customer_payment_id",
+        "n|col|public.payments.customer_payment_id",
+        "e|col|public.payments.customer_payment_id"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sale_returns",
+        "credit_santim"
+      ],
+      "writes": [
+        "s|col|public.sale_returns.credit_santim",
+        "n|col|public.sale_returns.credit_santim",
+        "e|col|public.sale_returns.credit_santim"
+      ],
+      "reads": [
+        "n|tbl|public.sale_returns",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sales",
+        "customer_id"
+      ],
+      "writes": [
+        "s|col|public.sales.customer_id",
+        "n|col|public.sales.customer_id",
+        "e|col|public.sales.customer_id"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sales",
+        "customer_name"
+      ],
+      "writes": [
+        "s|col|public.sales.customer_name",
+        "n|col|public.sales.customer_name",
+        "e|col|public.sales.customer_name"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "sales",
+        "credit_santim"
+      ],
+      "writes": [
+        "s|col|public.sales.credit_santim",
+        "n|col|public.sales.credit_santim",
+        "e|col|public.sales.credit_santim"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "payments",
+        "payments_customer_payment_idx"
+      ],
+      "writes": [
+        "s|idx|public.payments_customer_payment_idx",
+        "n|idx|public.payments_customer_payment_idx",
+        "e|idx|public.payments_customer_payment_idx",
+        "n|rel|public.payments_customer_payment_idx"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.customer_payment_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "customer_payments",
+        "customer_payments_customer_idx"
+      ],
+      "writes": [
+        "s|idx|public.customer_payments_customer_idx",
+        "n|idx|public.customer_payments_customer_idx",
+        "e|idx|public.customer_payments_customer_idx",
+        "n|rel|public.customer_payments_customer_idx"
+      ],
+      "reads": [
+        "n|tbl|public.customer_payments",
+        "n|sch|public",
+        "n|col|public.customer_payments.customer_id",
+        "n|col|public.customer_payments.occurred_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "customer_payments",
+        "customer_payments_number_idx"
+      ],
+      "writes": [
+        "s|idx|public.customer_payments_number_idx",
+        "n|idx|public.customer_payments_number_idx",
+        "e|idx|public.customer_payments_number_idx",
+        "n|rel|public.customer_payments_number_idx"
+      ],
+      "reads": [
+        "n|tbl|public.customer_payments",
+        "n|sch|public",
+        "n|col|public.customer_payments.business_id",
+        "n|col|public.customer_payments.number"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "customer_payments",
+        "customer_payments_counter_idx"
+      ],
+      "writes": [
+        "s|idx|public.customer_payments_counter_idx",
+        "n|idx|public.customer_payments_counter_idx",
+        "e|idx|public.customer_payments_counter_idx",
+        "n|rel|public.customer_payments_counter_idx"
+      ],
+      "reads": [
+        "n|tbl|public.customer_payments",
+        "n|sch|public",
+        "n|col|public.customer_payments.business_id",
+        "n|col|public.customer_payments.device_id",
+        "n|col|public.customer_payments.counter"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "customer_entries",
+        "customer_entries_version_key"
+      ],
+      "writes": [
+        "s|idx|public.customer_entries_version_key",
+        "n|idx|public.customer_entries_version_key",
+        "e|idx|public.customer_entries_version_key",
+        "n|rel|public.customer_entries_version_key"
+      ],
+      "reads": [
+        "n|tbl|public.customer_entries",
+        "n|sch|public",
+        "n|col|public.customer_entries.customer_id",
+        "n|col|public.customer_entries.balance_version"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "customer_entries",
+        "customer_entries_opening_key"
+      ],
+      "writes": [
+        "s|idx|public.customer_entries_opening_key",
+        "n|idx|public.customer_entries_opening_key",
+        "e|idx|public.customer_entries_opening_key",
+        "n|rel|public.customer_entries_opening_key"
+      ],
+      "reads": [
+        "n|tbl|public.customer_entries",
+        "n|sch|public",
+        "n|col|public.customer_entries.customer_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "customer_entries",
+        "customer_entries_cancelled_key"
+      ],
+      "writes": [
+        "s|idx|public.customer_entries_cancelled_key",
+        "n|idx|public.customer_entries_cancelled_key",
+        "e|idx|public.customer_entries_cancelled_key",
+        "n|rel|public.customer_entries_cancelled_key"
+      ],
+      "reads": [
+        "n|tbl|public.customer_entries",
+        "n|sch|public",
+        "n|col|public.customer_entries.payment_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "customer_entries",
+        "customer_entries_history_idx"
+      ],
+      "writes": [
+        "s|idx|public.customer_entries_history_idx",
+        "n|idx|public.customer_entries_history_idx",
+        "e|idx|public.customer_entries_history_idx",
+        "n|rel|public.customer_entries_history_idx"
+      ],
+      "reads": [
+        "n|tbl|public.customer_entries",
+        "n|sch|public",
+        "n|col|public.customer_entries.customer_id",
+        "n|col|public.customer_entries.occurred_at",
+        "n|col|public.customer_entries.balance_version"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "payments"
+      ],
+      "writes": [
+        "s|fk|public.payments.payments_customer_payment_fkey",
+        "n|fk|public.payments.payments_customer_payment_fkey",
+        "e|fk|public.payments.payments_customer_payment_fkey",
+        "n|con|public.payments.payments_customer_payment_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|tbl|public.customer_payments",
+        "n|sch|public",
+        "n|col|public.payments.business_id",
+        "n|col|public.payments.customer_payment_id",
+        "n|col|public.customer_payments.business_id",
+        "n|col|public.customer_payments.id",
+        "e|uniqueness|public.customer_payments.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sales"
+      ],
+      "writes": [
+        "s|fk|public.sales.sales_customer_fkey",
+        "n|fk|public.sales.sales_customer_fkey",
+        "e|fk|public.sales.sales_customer_fkey",
+        "n|con|public.sales.sales_customer_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|tbl|public.customers",
+        "n|sch|public",
+        "n|col|public.sales.business_id",
+        "n|col|public.sales.customer_id",
+        "n|col|public.customers.business_id",
+        "n|col|public.customers.id",
+        "e|uniqueness|public.customers.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_balances"
+      ],
+      "writes": [
+        "s|fk|public.customer_balances.customer_balances_business_id_businesses_id_fkey",
+        "n|fk|public.customer_balances.customer_balances_business_id_businesses_id_fkey",
+        "e|fk|public.customer_balances.customer_balances_business_id_businesses_id_fkey",
+        "n|con|public.customer_balances.customer_balances_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customer_balances",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.customer_balances.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_balances"
+      ],
+      "writes": [
+        "s|fk|public.customer_balances.customer_balances_customer_fkey",
+        "n|fk|public.customer_balances.customer_balances_customer_fkey",
+        "e|fk|public.customer_balances.customer_balances_customer_fkey",
+        "n|con|public.customer_balances.customer_balances_customer_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customer_balances",
+        "n|sch|public",
+        "n|tbl|public.customers",
+        "n|sch|public",
+        "n|col|public.customer_balances.business_id",
+        "n|col|public.customer_balances.customer_id",
+        "n|col|public.customers.business_id",
+        "n|col|public.customers.id",
+        "e|uniqueness|public.customers.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_payments"
+      ],
+      "writes": [
+        "s|fk|public.customer_payments.customer_payments_business_id_businesses_id_fkey",
+        "n|fk|public.customer_payments.customer_payments_business_id_businesses_id_fkey",
+        "e|fk|public.customer_payments.customer_payments_business_id_businesses_id_fkey",
+        "n|con|public.customer_payments.customer_payments_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customer_payments",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.customer_payments.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_payments"
+      ],
+      "writes": [
+        "s|fk|public.customer_payments.customer_payments_actor_user_id_users_id_fkey",
+        "n|fk|public.customer_payments.customer_payments_actor_user_id_users_id_fkey",
+        "e|fk|public.customer_payments.customer_payments_actor_user_id_users_id_fkey",
+        "n|con|public.customer_payments.customer_payments_actor_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customer_payments",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.customer_payments.actor_user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_payments"
+      ],
+      "writes": [
+        "s|fk|public.customer_payments.customer_payments_device_id_devices_id_fkey",
+        "n|fk|public.customer_payments.customer_payments_device_id_devices_id_fkey",
+        "e|fk|public.customer_payments.customer_payments_device_id_devices_id_fkey",
+        "n|con|public.customer_payments.customer_payments_device_id_devices_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customer_payments",
+        "n|sch|public",
+        "n|tbl|public.devices",
+        "n|sch|public",
+        "n|col|public.customer_payments.device_id",
+        "n|col|public.devices.id",
+        "e|uniqueness|public.devices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_payments"
+      ],
+      "writes": [
+        "s|fk|public.customer_payments.customer_payments_customer_fkey",
+        "n|fk|public.customer_payments.customer_payments_customer_fkey",
+        "e|fk|public.customer_payments.customer_payments_customer_fkey",
+        "n|con|public.customer_payments.customer_payments_customer_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customer_payments",
+        "n|sch|public",
+        "n|tbl|public.customers",
+        "n|sch|public",
+        "n|col|public.customer_payments.business_id",
+        "n|col|public.customer_payments.customer_id",
+        "n|col|public.customers.business_id",
+        "n|col|public.customers.id",
+        "e|uniqueness|public.customers.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_payments"
+      ],
+      "writes": [
+        "s|fk|public.customer_payments.customer_payments_location_fkey",
+        "n|fk|public.customer_payments.customer_payments_location_fkey",
+        "e|fk|public.customer_payments.customer_payments_location_fkey",
+        "n|con|public.customer_payments.customer_payments_location_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customer_payments",
+        "n|sch|public",
+        "n|tbl|public.locations",
+        "n|sch|public",
+        "n|col|public.customer_payments.business_id",
+        "n|col|public.customer_payments.location_id",
+        "n|col|public.locations.business_id",
+        "n|col|public.locations.id",
+        "e|uniqueness|public.locations.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customers"
+      ],
+      "writes": [
+        "s|fk|public.customers.customers_business_id_businesses_id_fkey",
+        "n|fk|public.customers.customers_business_id_businesses_id_fkey",
+        "e|fk|public.customers.customers_business_id_businesses_id_fkey",
+        "n|con|public.customers.customers_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customers",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.customers.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customers"
+      ],
+      "writes": [
+        "s|fk|public.customers.customers_created_by_users_id_fkey",
+        "n|fk|public.customers.customers_created_by_users_id_fkey",
+        "e|fk|public.customers.customers_created_by_users_id_fkey",
+        "n|con|public.customers.customers_created_by_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customers",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.customers.created_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_entries"
+      ],
+      "writes": [
+        "s|fk|public.customer_entries.customer_entries_business_id_businesses_id_fkey",
+        "n|fk|public.customer_entries.customer_entries_business_id_businesses_id_fkey",
+        "e|fk|public.customer_entries.customer_entries_business_id_businesses_id_fkey",
+        "n|con|public.customer_entries.customer_entries_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customer_entries",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.customer_entries.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_entries"
+      ],
+      "writes": [
+        "s|fk|public.customer_entries.customer_entries_actor_user_id_users_id_fkey",
+        "n|fk|public.customer_entries.customer_entries_actor_user_id_users_id_fkey",
+        "e|fk|public.customer_entries.customer_entries_actor_user_id_users_id_fkey",
+        "n|con|public.customer_entries.customer_entries_actor_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customer_entries",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.customer_entries.actor_user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_entries"
+      ],
+      "writes": [
+        "s|fk|public.customer_entries.customer_entries_device_id_devices_id_fkey",
+        "n|fk|public.customer_entries.customer_entries_device_id_devices_id_fkey",
+        "e|fk|public.customer_entries.customer_entries_device_id_devices_id_fkey",
+        "n|con|public.customer_entries.customer_entries_device_id_devices_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customer_entries",
+        "n|sch|public",
+        "n|tbl|public.devices",
+        "n|sch|public",
+        "n|col|public.customer_entries.device_id",
+        "n|col|public.devices.id",
+        "e|uniqueness|public.devices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_entries"
+      ],
+      "writes": [
+        "s|fk|public.customer_entries.customer_entries_customer_fkey",
+        "n|fk|public.customer_entries.customer_entries_customer_fkey",
+        "e|fk|public.customer_entries.customer_entries_customer_fkey",
+        "n|con|public.customer_entries.customer_entries_customer_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customer_entries",
+        "n|sch|public",
+        "n|tbl|public.customers",
+        "n|sch|public",
+        "n|col|public.customer_entries.business_id",
+        "n|col|public.customer_entries.customer_id",
+        "n|col|public.customers.business_id",
+        "n|col|public.customers.id",
+        "e|uniqueness|public.customers.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_entries"
+      ],
+      "writes": [
+        "s|fk|public.customer_entries.customer_entries_location_fkey",
+        "n|fk|public.customer_entries.customer_entries_location_fkey",
+        "e|fk|public.customer_entries.customer_entries_location_fkey",
+        "n|con|public.customer_entries.customer_entries_location_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customer_entries",
+        "n|sch|public",
+        "n|tbl|public.locations",
+        "n|sch|public",
+        "n|col|public.customer_entries.business_id",
+        "n|col|public.customer_entries.location_id",
+        "n|col|public.locations.business_id",
+        "n|col|public.locations.id",
+        "e|uniqueness|public.locations.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_entries"
+      ],
+      "writes": [
+        "s|fk|public.customer_entries.customer_entries_sale_fkey",
+        "n|fk|public.customer_entries.customer_entries_sale_fkey",
+        "e|fk|public.customer_entries.customer_entries_sale_fkey",
+        "n|con|public.customer_entries.customer_entries_sale_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customer_entries",
+        "n|sch|public",
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|col|public.customer_entries.business_id",
+        "n|col|public.customer_entries.sale_id",
+        "n|col|public.sales.business_id",
+        "n|col|public.sales.id",
+        "e|uniqueness|public.sales.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_entries"
+      ],
+      "writes": [
+        "s|fk|public.customer_entries.customer_entries_return_fkey",
+        "n|fk|public.customer_entries.customer_entries_return_fkey",
+        "e|fk|public.customer_entries.customer_entries_return_fkey",
+        "n|con|public.customer_entries.customer_entries_return_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customer_entries",
+        "n|sch|public",
+        "n|tbl|public.sale_returns",
+        "n|sch|public",
+        "n|col|public.customer_entries.business_id",
+        "n|col|public.customer_entries.return_id",
+        "n|col|public.sale_returns.business_id",
+        "n|col|public.sale_returns.id",
+        "e|uniqueness|public.sale_returns.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "customer_entries"
+      ],
+      "writes": [
+        "s|fk|public.customer_entries.customer_entries_payment_fkey",
+        "n|fk|public.customer_entries.customer_entries_payment_fkey",
+        "e|fk|public.customer_entries.customer_entries_payment_fkey",
+        "n|con|public.customer_entries.customer_entries_payment_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.customer_entries",
+        "n|sch|public",
+        "n|tbl|public.customer_payments",
+        "n|sch|public",
+        "n|col|public.customer_entries.business_id",
+        "n|col|public.customer_entries.payment_id",
+        "n|col|public.customer_payments.business_id",
+        "n|col|public.customer_payments.id",
+        "e|uniqueness|public.customer_payments.business_id.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_returns"
+      ],
+      "writes": [
+        "s|ck|public.sale_returns.sale_returns_credit",
+        "n|ck|public.sale_returns.sale_returns_credit",
+        "e|ck|public.sale_returns.sale_returns_credit",
+        "n|con|public.sale_returns.sale_returns_credit"
+      ],
+      "reads": [
+        "n|tbl|public.sale_returns",
+        "n|sch|public",
+        "n|col|public.sale_returns.credit_santim",
+        "n|col|public.sale_returns.total_santim"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "sales"
+      ],
+      "writes": [
+        "s|ck|public.sales.sales_customer",
+        "n|ck|public.sales.sales_customer",
+        "e|ck|public.sales.sales_customer",
+        "n|con|public.sales.sales_customer"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|col|public.sales.customer_id",
+        "n|col|public.sales.customer_name"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "sales"
+      ],
+      "writes": [
+        "s|ck|public.sales.sales_credit",
+        "n|ck|public.sales.sales_credit",
+        "e|ck|public.sales.sales_credit",
+        "n|con|public.sales.sales_credit"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|col|public.sales.credit_santim",
+        "n|col|public.sales.total_santim",
+        "n|col|public.sales.customer_id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "payments"
+      ],
+      "writes": [
+        "s|ck|public.payments.payments_for"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.sale_id",
+        "n|col|public.payments.return_id",
+        "n|col|public.payments.customer_payment_id",
+        "e|col|public.payments.sale_id",
+        "e|col|public.payments.return_id"
+      ],
+      "sqlHash": "e8e8c58e52fe0d59"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "payments"
+      ],
+      "writes": [
+        "s|ck|public.payments.payments_direction"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.sale_id",
+        "n|col|public.payments.amount_santim",
+        "n|col|public.payments.return_id",
+        "e|col|public.payments.sale_id",
+        "e|col|public.payments.amount_santim"
+      ],
+      "sqlHash": "ac1fc6dbf8a77a52"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "customer_balances",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "customer_payments",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "customers",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "customer_entries",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "customer_payment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "credit_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "customer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "customer_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "credit_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_balances",
+        "name": "customer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_balances",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_balances",
+        "name": "balance_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_balances",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_balances",
+        "name": "last_paid_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_balances",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "customer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "location_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "number",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "counter",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "number_repeated",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "total_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "actor_user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "occurred_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "phone",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "credit_limit_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "archived_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "created_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "location_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "amount_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "sale_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "return_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "payment_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "balance_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "balance_version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "actor_user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "occurred_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "payments_customer_payment_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "customer_payment_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "customer_payments_customer_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "customer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "occurred_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "customer_payments_number_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "business_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "number",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "customer_payments_counter_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "business_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "device_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "counter",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_version_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "customer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "balance_version",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_opening_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "customer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"kind\" = 'opening'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_cancelled_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "payment_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"kind\" = 'payment_cancelled'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_history_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "customer_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "occurred_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "balance_version",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "payments_customer_payment_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "customer_payment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "customer_payments",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_customer_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "customer_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "customers",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_balances",
+        "name": "customer_balances_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_balances",
+        "name": "customer_balances_customer_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "customer_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "customers",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "customer_payments_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "customer_payments_actor_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "customer_payments_device_id_devices_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "device_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "devices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "customer_payments_customer_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "customer_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "customers",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "customer_payments_location_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "location_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "locations",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "customers_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "customers_created_by_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "created_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_actor_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_device_id_devices_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "device_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "devices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_customer_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "customer_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "customers",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_location_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "location_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "locations",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_sale_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "sale_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sales",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_return_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "return_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sale_returns",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_payment_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "payment_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "customer_payments",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_balances",
+        "name": "customer_balances_pkey",
+        "columns": [
+          "customer_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "customer_payments_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "customers_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "customer_payments_business_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "customers_business_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "sale_returns_credit",
+        "value": "\"credit_santim\" between 0 and \"total_santim\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_customer",
+        "value": "(\"customer_id\" is null) = (\"customer_name\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_credit",
+        "value": "\"credit_santim\" between 0 and \"total_santim\" and (\"credit_santim\" = 0 or \"customer_id\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_payments",
+        "name": "customer_payments_total",
+        "value": "\"total_santim\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customers",
+        "name": "customers_credit_limit",
+        "value": "\"credit_limit_santim\" is null or \"credit_limit_santim\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_kind",
+        "value": "\"kind\" in ('opening', 'sale', 'return', 'payment', 'payment_cancelled', 'correction')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_sign",
+        "value": "case \"kind\"\n        when 'sale' then \"amount_santim\" >= 0\n        when 'return' then \"amount_santim\" <= 0\n        when 'payment' then \"amount_santim\" < 0\n        when 'correction' then \"amount_santim\" <> 0\n        else \"amount_santim\" > 0 end",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_sale",
+        "value": "(\"kind\" = 'sale') = (\"sale_id\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_return",
+        "value": "(\"kind\" = 'return') = (\"return_id\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_payment",
+        "value": "(\"kind\" in ('payment', 'payment_cancelled')) = (\"payment_id\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "customer_entries",
+        "name": "customer_entries_reason",
+        "value": "(\"kind\" = 'correction') = (\"reason\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"payments\",\"payments_for\"]",
+      "set": {
+        "value": "num_nonnulls(\"sale_id\", \"return_id\", \"customer_payment_id\") = 1"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"payments\",\"payments_direction\"]",
+      "set": {
+        "value": "case when \"sale_id\" is not null then \"amount_santim\" > 0 when \"return_id\" is not null then \"amount_santim\" < 0 else \"amount_santim\" <> 0 end"
+      }
+    }
+  ]
+}

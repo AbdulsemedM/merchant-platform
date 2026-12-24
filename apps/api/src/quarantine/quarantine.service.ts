@@ -4,6 +4,8 @@ import type { z } from 'zod';
 import { audit } from '../business/audit.js';
 import type { BusinessRequest } from '../business/business-access.js';
 import { AppError } from '../common/app-error.js';
+import { createCustomerEntrySchema, createCustomerPaymentSchema } from '../customers/customers.schemas.js';
+import { CUSTOMER_ENTRIES, CUSTOMER_PAYMENTS, CustomersService } from '../customers/customers.service.js';
 import { businessDevices, quarantinedCommands, users } from '../database/schema.js';
 import { TenantDb, type Tx } from '../database/tenant-db.js';
 import { createReturnSchema, createSaleSchema } from '../sales/sales.schemas.js';
@@ -28,6 +30,7 @@ export class QuarantineService {
     private readonly db: TenantDb,
     private readonly sales: SalesService,
     private readonly stock: StockService,
+    private readonly customers: CustomersService,
   ) {}
 
   /** What waits for review, oldest first. */
@@ -124,6 +127,10 @@ export class QuarantineService {
         return this.stock.applyMovement(tx, as, parse(createMovementSchema, held));
       case STOCK_COUNTS:
         return this.stock.applyCount(tx, as, parse(createCountSchema, held));
+      case CUSTOMER_PAYMENTS:
+        return this.customers.applyPayment(tx, as, parse(createCustomerPaymentSchema, held));
+      case CUSTOMER_ENTRIES:
+        return this.customers.applyEntry(tx, as, parse(createCustomerEntrySchema, held));
       default:
         throw unprocessable('command_unknown', 'This can only be dismissed.', { entity: held.entity });
     }
