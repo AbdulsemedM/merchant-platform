@@ -107,7 +107,9 @@ When someone lost their permission or was deactivated while their phone was offl
 ### 4.7 Order and quarantine
 1. A return waits for its sale to be sent (`references`).
 2. If the sale is quarantined, its returns are too (`sale_quarantined`), and they're reviewed together.
-3. **Accept** applies the command as if the permission had been there, with the original person, phone and time, and records who accepted it. **Dismiss** changes nothing except the review itself. Either can be done once.
+3. **Accept** applies the command as if the permission had been there, with the original person, phone and time, and records who accepted it. **Dismiss** needs a reason and changes nothing except the review itself. Either can be done once.
+4. Accepting a sale also records the returns that waited only for it. One that gives back more than was sold keeps waiting for its own decision (`return_exceeds_sale`), and the owner can still accept it, because the money is already gone. Dismissing a sale dismisses all its waiting returns: they have nothing to refer to.
+5. A command that can't be recorded (its amounts are wrong, or the product got opening stock meanwhile) stays in the list with the reason, and can be dismissed.
 
 ## 5. Permissions
 
@@ -145,8 +147,8 @@ Under `/businesses/:bid`. Writes go through `SyncWrite` as commands.
 | `POST /sale-returns` | A return. `202` also for `return_exceeds_sale` and `sale_quarantined`; `422 sale_not_found`, `sale_line_not_found`, `location_mismatch`, `sale_math`, `payments_mismatch`. Made at the sale's location. |
 | `GET /sales?locationId&from&to&number&before` | 50 at a time, newest first. One's own sales, or everyone's with `reports.location`. |
 | `GET /sales/:id` | A sale with its lines, payments and returns. |
-| `GET /quarantine` | What waits for review, oldest first. Owners. |
-| `POST /quarantine/:id/review` | `{ decision: 'accept' \| 'dismiss', note }`. Online only. `422 already_reviewed`. |
+| `GET /quarantine` | What waits for review, oldest first, up to 100, and how many in all. Each has the command as it was sent, who made it, on which phone, when, and why it was held. Owners. |
+| `POST /quarantine/:id/review` | `{ decision: 'accept' \| 'dismiss', note }`. Online only. Answers which returns were reviewed with their sale. `422 already_reviewed`, or what the command's own endpoint refuses. |
 | `GET /access` | Existing; gains `lastNumber`: the highest counter this phone has used, held-back commands included. |
 | `PATCH /locations/:id` | Existing; gains `422 location_code_used` for a new code once a sale used the old one (§4.5). |
 

@@ -29,7 +29,7 @@ Slice 2 builds the machinery that every later slice uses: the outbox on the phon
 **Out (later slices):**
 - products, stock, sales and every other business entity (slices 3–8); each adds its own entity on this machinery
 - syncing members and permissions: administration stays online with the read-only cache from slice 1 (§11, item 1)
-- reviewing quarantined commands (slice 10, pilot hardening). This slice stores them and shows the owner how many there are.
+- reviewing quarantined commands (built in slice 5). This slice stores them and shows the owner how many there are.
 - background sync while the app is closed. Sync runs while the app is open (§4.10).
 - batch push and a combined pull (ADR 0001, known gaps)
 
@@ -105,7 +105,7 @@ All tables are tenant tables with `business_id` and an RLS policy in the same mi
 - `businesses.feed_seq bigint not null default 0`: the business's last feed number.
 - `change_feed(business_id, seq bigint, entity text, entity_id uuid, op 'upsert'|'delete', data jsonb, version int, location_id uuid null, actor_user_id, device_id, created_at)`, with primary key `(business_id, seq)`. Insert only, like the audit log.
 - `idempotency_keys(business_id, key text, request_hash bytea, status int, body jsonb, actor_user_id, device_id, created_at)`, with primary key `(business_id, key)`.
-- `quarantined_commands(id uuid pk, business_id, entity, idempotency_key, body jsonb, actor_user_id, device_id, reason text, occurred_at, received_at, reviewed_at null, reviewed_by null, decision null)`. Reviewing is slice 10.
+- `quarantined_commands(id uuid pk, business_id, entity, idempotency_key, body jsonb, actor_user_id, device_id, reason text, occurred_at, received_at, reviewed_at null, reviewed_by null, decision null)`. Reviewing is slice 5.
 
 Slice 1's location and business writes start writing feed rows in this slice, so phones see changes made through the online admin screens too.
 

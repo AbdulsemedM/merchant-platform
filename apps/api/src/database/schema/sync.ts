@@ -59,7 +59,7 @@ export const idempotencyKeys = pgTable(
   (t) => [primaryKey({ columns: [t.businessId, t.key] })],
 );
 
-/** Commands whose actor lost permission while offline: stored, not applied (ADR 0001). Reviewed in slice 10. */
+/** Commands whose actor lost permission while offline: stored, not applied (ADR 0001), until an owner reviews them (slice 5 spec §4.7). */
 export const quarantinedCommands = pgTable(
   'quarantined_commands',
   {
@@ -82,7 +82,10 @@ export const quarantinedCommands = pgTable(
     receivedAt: tstz('received_at').notNull().defaultNow(),
     reviewedAt: tstz('reviewed_at'),
     reviewedBy: uuid('reviewed_by').references(() => users.id),
+    /** `accept` or `dismiss`. */
     decision: text('decision'),
+    /** Why it was dismissed, or a note on accepting it. */
+    reviewNote: text('review_note'),
   },
   (t) => [index('quarantined_commands_open_idx').on(t.businessId, t.reviewedAt)],
 );

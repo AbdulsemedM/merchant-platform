@@ -1,8 +1,9 @@
 import type { INestApplication } from '@nestjs/common';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { App } from 'supertest/types.js';
 import { v7 as uuid } from 'uuid';
 import { pgErrorCode } from '../src/database/errors.js';
+import { quarantinedCommands } from '../src/database/schema.js';
 import { TenantDb } from '../src/database/tenant-db.js';
 import { returnAmounts, saleAmounts } from '../src/sales/sale-math.js';
 import { priceId } from '../src/catalog/master-data.js';
@@ -308,6 +309,154 @@ describe('Sales (e2e, real database)', () => {
     });
   });
 
+  describe('criterion 8: the owner reviews what was held back', () => {
+    interface HeldCommand {
+      id: string;
+      entity: string;
+      entityId: string;
+    }
+    const waiting = async (shop: Shop) => (await shop.owner.get(`${shop.base}/quarantine`).expect(200)).body as { commands: HeldCommand[]; total: number };
+    const heldId = async (shop: Shop, entityId: string) => (await waiting(shop)).commands.find((c) => c.entityId === entityId)!.id;
+    const review = (shop: Shop, id: string, decision: 'accept' | 'dismiss', note?: string) =>
+      shop.owner.post(`${shop.base}/quarantine/${id}/review`, { decision, note });
+    const cashierOf = (shop: Shop) => join(shop.owner, shop.base, { locations: [{ locationId: shop.shopId, role: 'cashier' }] });
+
+    it('accepts a sale with the cashier, phone and time it was made', async () => {
+      const shop = await shopWithOil();
+      const { owner, base } = shop;
+      const { person: cashier } = await cashierOf(shop);
+      const body = sale(shop, [{ quantityMilli: 2000 }], { discountSantim: 500, occurredAt: '2026-12-23T15:30:00.000Z' });
+      await cashier.post(`${base}/sales`, body).expect(202);
+      expect(await waiting(shop)).toMatchObject({
+        total: 1,
+        commands: [
+          {
+            entity: 'sales',
+            entityId: body.id,
+            body: { number: body.number, totalSantim: 18_500 },
+            reason: 'permission_denied',
+            details: { permission: 'sales.discount' },
+            actorUserId: cashier.userId,
+            actorName: 'Kebede',
+            occurredAt: '2026-12-23T15:30:00.000Z',
+          },
+        ],
+      });
+
+      const id = await heldId(shop, body.id);
+      expect((await review(shop, id, 'accept').expect(200)).body).toEqual({ id, decision: 'accept', alsoReviewed: [] });
+      const made = (await owner.get(`${base}/sales/${body.id}`).expect(200)).body;
+      expect(made).toMatchObject({ number: body.number, actorName: 'Kebede', occurredAt: '2026-12-23T15:30:00.000Z', totalSantim: 18_500 });
+      expect(await stockOf(shop)).toBe(98_000);
+      const history = await owner.get(`${base}/stock/movements?locationId=${shop.shopId}&productId=${shop.productId}`).expect(200);
+      expect(history.body.movements[0]).toMatchObject({ kind: 'sale', actorUserId: cashier.userId, deviceId: cashier.deviceId });
+
+      // Once: a second review changes nothing, and the phone's retry finds the sale recorded or its first answer.
+      expect((await review(shop, id, 'accept').expect(422)).body).toMatchObject({ code: 'already_reviewed', details: { decision: 'accept' } });
+      expect((await review(shop, id, 'dismiss', 'Late').expect(422)).body.code).toBe('already_reviewed');
+      expect(await stockOf(shop)).toBe(98_000);
+      expect(await waiting(shop)).toEqual({ commands: [], total: 0 });
+      expect((await owner.get(`${base}/sync/status`).expect(200)).body.quarantined).toBe(0);
+    });
+
+    it('accepts one time when two reviews arrive at once', async () => {
+      const shop = await shopWithOil();
+      const { person: cashier } = await cashierOf(shop);
+      const body = sale(shop, [{ quantityMilli: 1000 }], { discountSantim: 500 });
+      await cashier.post(`${shop.base}/sales`, body).expect(202);
+      const id = await heldId(shop, body.id);
+      const answers = await Promise.all([review(shop, id, 'accept'), review(shop, id, 'dismiss', 'No'), review(shop, id, 'accept')]);
+      expect(answers.map((a) => a.status).toSorted((a, b) => a - b)).toEqual([200, 422, 422]);
+    });
+
+    it('dismisses with a reason: nothing changes, and it stays in the log', async () => {
+      const shop = await shopWithOil();
+      const { owner, base } = shop;
+      const { person: cashier } = await cashierOf(shop);
+      const body = sale(shop, [{ quantityMilli: 1000 }], { discountSantim: 500 });
+      await cashier.post(`${base}/sales`, body).expect(202);
+      const id = await heldId(shop, body.id);
+      await review(shop, id, 'dismiss').expect(400);
+      await review(shop, id, 'dismiss', 'It was a test').expect(200);
+
+      await owner.get(`${base}/sales/${body.id}`).expect(404);
+      expect(await stockOf(shop)).toBe(100_000);
+      const ctx = { businessId: shop.businessId, userId: owner.userId, email: owner.email };
+      const [row] = await app.get(TenantDb).inBusiness(ctx, (tx) => tx.select().from(quarantinedCommands).where(eq(quarantinedCommands.id, id)));
+      expect(row).toMatchObject({ decision: 'dismiss', reviewNote: 'It was a test', reviewedBy: owner.userId, body: { number: body.number } });
+    });
+
+    it('reviews a sale and the returns that waited for it together', async () => {
+      const shop = await shopWithOil();
+      const { owner, base } = shop;
+      const { person: cashier } = await cashierOf(shop);
+      const body = sale(shop, [{ quantityMilli: 3000 }], { discountSantim: 300 });
+      await cashier.post(`${base}/sales`, body).expect(202);
+      const back = giveBack(body, body.lines[0], 2000);
+      const again = giveBack(body, body.lines[0], 2000);
+      for (const r of [back, again]) {
+        expect((await owner.post(`${base}/sale-returns`, r).expect(202)).body.reason).toBe('sale_quarantined');
+      }
+      // A return can't be recorded before its sale.
+      expect((await review(shop, await heldId(shop, back.id), 'accept').expect(422)).body.code).toBe('sale_not_found');
+
+      const accepted = await review(shop, await heldId(shop, body.id), 'accept').expect(200);
+      expect(accepted.body.alsoReviewed).toHaveLength(1);
+      expect(await stockOf(shop)).toBe(99_000);
+      // The second gives back more than was sold: it waits for its own decision, and can be accepted.
+      const left = await waiting(shop);
+      expect(left.commands).toMatchObject([{ entityId: again.id, reason: 'return_exceeds_sale' }]);
+      await review(shop, left.commands[0].id, 'accept').expect(200);
+      expect((await owner.get(`${base}/sales/${body.id}`).expect(200)).body.returns).toHaveLength(2);
+      expect(await stockOf(shop)).toBe(101_000);
+
+      const dropped = sale(shop, [{ quantityMilli: 1000 }], { discountSantim: 300 });
+      await cashier.post(`${base}/sales`, dropped).expect(202);
+      await owner.post(`${base}/sale-returns`, giveBack(dropped, dropped.lines[0], 1000)).expect(202);
+      expect((await review(shop, await heldId(shop, dropped.id), 'dismiss', 'Never happened').expect(200)).body.alsoReviewed).toHaveLength(1);
+      expect((await waiting(shop)).total).toBe(0);
+      expect(await stockOf(shop)).toBe(101_000);
+    });
+
+    it('accepts a stock adjustment and a count, and leaves a refused command waiting', async () => {
+      const shop = await shopWithOil();
+      const { person: cashier } = await cashierOf(shop);
+      const { base, shopId: locationId, productId, bottle: productUnitId } = shop;
+      const line = { productId, productUnitId, factorMilli: 1000 };
+      const lost = { id: uuid(), locationId, ...line, kind: 'adjustment', direction: 'out', reason: 'lost', enteredMilli: 5000, occurredAt: at };
+      const count = { id: uuid(), locationId, scope: 'all', startedAt: at, finishedAt: at, lines: [{ ...line, enteredMilli: 96_000, expectedMilli: 95_000 }] };
+      const opening = { id: uuid(), locationId, ...line, kind: 'opening', enteredMilli: 1000, occurredAt: at };
+      await cashier.post(`${base}/stock/movements`, lost).expect(202);
+      await cashier.post(`${base}/stock/counts`, count).expect(202);
+      await cashier.post(`${base}/stock/movements`, opening).expect(202);
+
+      await review(shop, await heldId(shop, lost.id), 'accept').expect(200);
+      await review(shop, await heldId(shop, count.id), 'accept').expect(200);
+      expect(await stockOf(shop)).toBe(96_000);
+      expect((await review(shop, await heldId(shop, opening.id), 'accept').expect(409)).body.code).toBe('opening_exists');
+      expect((await waiting(shop)).total).toBe(1);
+      await review(shop, await heldId(shop, opening.id), 'dismiss', 'Already entered').expect(200);
+      expect(await stockOf(shop)).toBe(96_000);
+    });
+
+    it('is for owners of the business only', async () => {
+      const shop = await shopWithOil();
+      const other = await shopWithOil();
+      const { base } = shop;
+      const { person: manager } = await join(shop.owner, base, { businessWideRole: 'manager' });
+      const { person: cashier } = await cashierOf(shop);
+      const body = sale(shop, [{ quantityMilli: 1000 }], { discountSantim: 500 });
+      await cashier.post(`${base}/sales`, body).expect(202);
+      const id = await heldId(shop, body.id);
+      for (const person of [manager, cashier]) {
+        await person.get(`${base}/quarantine`).expect(403);
+        await person.post(`${base}/quarantine/${id}/review`, { decision: 'accept' }).expect(403);
+      }
+      await review(other, id, 'accept').expect(404);
+      expect((await waiting(other)).total).toBe(0);
+    });
+  });
+
   describe('criterion 9: returns', () => {
     it('gives back exactly what was paid in three parts, and holds one more', async () => {
       const shop = await shopWithOil();
@@ -427,7 +576,7 @@ describe('Sales (e2e, real database)', () => {
       }
     });
 
-    it('balances equal the movements, sales equal their lines and payments, and nothing is over-returned', async () => {
+    it('balances equal the movements, sales equal their lines and payments, and only an owner’s Accept over-returns', async () => {
       const rows = await app.get(TenantDb).anonymous(async (tx) => {
         await tx.execute(sql`reset role`);
         return tx.execute(sql`
@@ -436,7 +585,8 @@ describe('Sales (e2e, real database)', () => {
             (select count(*)::int from sales s where s.total_santim <> (select sum(l.total_santim) from sale_lines l where l.sale_id = s.id)) as lines,
             (select count(*)::int from sales s where s.total_santim <> (select coalesce(sum(p.amount_santim), 0) from payments p where p.sale_id = s.id)) as payments,
             (select count(*)::int from sale_returns r where r.total_santim <> -(select coalesce(sum(p.amount_santim), 0) from payments p where p.return_id = r.id)) as refunds,
-            (select count(*)::int from sale_lines l where l.quantity_milli < (select coalesce(sum(r.quantity_milli), 0) from sale_return_lines r where r.sale_line_id = l.id)) as over_returned,
+            (select count(*)::int from sale_lines l where l.quantity_milli < (select coalesce(sum(r.quantity_milli), 0) from sale_return_lines r where r.sale_line_id = l.id
+                and not exists (select 1 from quarantined_commands q where q.entity_id = r.return_id and q.decision = 'accept'))) as over_returned,
             (select count(*)::int from sale_lines l where not exists (select 1 from stock_movements m where m.sale_line_id = l.id and m.quantity_milli = -(l.quantity_milli * l.factor_milli / 1000))) as unmoved,
             (select count(*)::int from sales) as checked`);
       });
