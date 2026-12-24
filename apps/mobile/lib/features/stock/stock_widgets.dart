@@ -101,3 +101,12 @@ String? quantityError(String text, ProductUnit unit, AppLocalizations l10n, {boo
   if (toBaseMilli(milli, unit.factorMilli) == null) return l10n.stockQuantityPrecision;
   return null;
 }
+
+/// "5 min ago", "2 h ago", or the date.
+String agoText(DateTime at, AppLocalizations l10n) {
+  final minutes = DateTime.now().difference(at).inMinutes;
+  if (minutes < 1) return l10n.stockJustNow;
+  if (minutes < 60) return l10n.stockMinutesAgo(minutes);
+  if (minutes < 24 * 60) return l10n.stockHoursAgo(minutes ~/ 60);
+  return l10n.stockDaysAgo(minutes ~/ (24 * 60));
+}

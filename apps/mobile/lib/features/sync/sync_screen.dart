@@ -192,6 +192,11 @@ class _OperationTile extends ConsumerWidget {
         return l10n.syncSale(operation.payload['number'] as String? ?? '');
       case SyncedEntity.saleReturns:
         return l10n.syncSaleReturn(operation.payload['number'] as String? ?? '');
+      case SyncedEntity.customers:
+        final name = typed ?? ref.watch(_catalogNameProvider((SyncedEntity.customers, operation.entityId))).value?.name ?? '';
+        return create ? l10n.syncAddCustomer(name) : l10n.syncChangeCustomer(name);
+      case SyncedEntity.customerPayments:
+        return l10n.customerPaymentNumber(operation.payload['number'] as String? ?? '');
       default:
         return l10n.syncOtherChange;
     }
@@ -215,7 +220,7 @@ class _OperationTile extends ConsumerWidget {
       false;
 }
 
-/// The name of a catalog record on this phone, for describing a waiting change.
+/// The name of a catalog record or customer on this phone, for describing a waiting change.
 final _catalogNameProvider = FutureProvider.autoDispose.family<({String? name, PriceLevel? level}), (String, String)>((ref, key) async {
   final db = ref.watch(appDatabaseProvider);
   final (entity, id) = key;
@@ -229,6 +234,9 @@ final _catalogNameProvider = FutureProvider.autoDispose.family<({String? name, P
     case SyncedEntity.priceLevels:
       final row = await (db.select(db.cachedPriceLevels)..where((l) => l.id.equals(id))).getSingleOrNull();
       return (name: row?.name, level: row == null ? null : PriceLevel(id: row.id, key: row.levelKey, name: row.name, version: row.version));
+    case SyncedEntity.customers:
+      final row = await (db.select(db.cachedCustomers)..where((c) => c.id.equals(id))).getSingleOrNull();
+      return (name: row?.name, level: null);
     default:
       return (name: null, level: null);
   }

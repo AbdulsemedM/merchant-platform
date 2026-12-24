@@ -14,7 +14,8 @@ part 'app_database.g.dart';
 // them; the location form writes them offline). Slice 3 adds the catalog,
 // synced the same way. Slice 4 adds stock: the server's balances, pulled,
 // and the movements made on this phone, pushed as commands. Slice 5 adds the
-// carts, and the sales and returns made on this phone.
+// carts, and the sales and returns made on this phone. Slice 6 adds the
+// customers, what they owe, and the money received from them here.
 
 /// Businesses someone on this phone belongs to.
 @DataClassName('BusinessRow')
@@ -304,6 +305,9 @@ class Carts extends Table {
   IntColumn get discountSantim => integer().withDefault(const Constant(0))();
   TextColumn get discountReason => text().nullable()();
 
+  /// Who is buying, once chosen (schema 8, slice 6 §3.1).
+  TextColumn get customerId => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 
@@ -339,7 +343,7 @@ class CartLines extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// The last sale or return number used on this phone, per business (§4.5).
+/// The last sale, return or customer payment number used on this phone, per business (§4.5).
 /// It doesn't go when the business's other rows do: sales not sent yet may
 /// still carry its numbers.
 @DataClassName('SaleCounterRow')
@@ -378,6 +382,11 @@ class LocalSales extends Table {
   TextColumn get actorName => text().nullable()();
   DateTimeColumn get occurredAt => dateTime()();
   TextColumn get status => text().withDefault(const Constant('pending'))();
+
+  /// The customer, their name then, and what was left unpaid (schema 8, slice 6 §4.3).
+  TextColumn get customerId => text().nullable()();
+  TextColumn get customerName => text().nullable()();
+  IntColumn get creditSantim => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -433,6 +442,9 @@ class LocalReturns extends Table {
   DateTimeColumn get occurredAt => dateTime()();
   TextColumn get status => text().withDefault(const Constant('pending'))();
 
+  /// The part taken off what the customer owes (schema 8, slice 6 §4.5).
+  IntColumn get creditSantim => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -456,10 +468,12 @@ class LocalReturnLines extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// The money of a sale, or given back with a return: always positive.
+/// The money of a sale, given back with a return, or received from a
+/// customer: always positive.
 @DataClassName('LocalPaymentRow')
 @TableIndex(name: 'local_payments_sale', columns: {#saleId})
 @TableIndex(name: 'local_payments_return', columns: {#returnId})
+@TableIndex(name: 'local_payments_customer', columns: {#customerPaymentId})
 class LocalPayments extends Table {
   @override
   String get tableName => 'local_payments';
@@ -474,6 +488,124 @@ class LocalPayments extends Table {
   /// Cash only: what the customer gave.
   IntColumn get tenderedSantim => integer().nullable()();
   TextColumn get reference => text().nullable()();
+
+  /// Schema 8 (slice 6 §4.4).
+  TextColumn get customerPaymentId => text().nullable().references(LocalCustomerPayments, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+// ---- Customers (schema 8, slice 6 spec §8) ----
+
+/// Customers as the server has them, and those added or changed here and
+/// not sent yet (`version` and `stale` as in the catalog). Only on phones
+/// where someone may see customers.
+@DataClassName('CustomerRow')
+@TableIndex(name: 'cached_customers_search', columns: {#businessId, #nameNorm})
+class CachedCustomers extends Table {
+  @override
+  String get tableName => 'cached_customers';
+
+  TextColumn get id => text()();
+  TextColumn get businessId => text().references(CachedBusinesses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+
+  /// [name] normalized for search, as for products.
+  TextColumn get nameNorm => text()();
+  TextColumn get phone => text().nullable()();
+
+  /// [phone] as `phoneDigits` gives it, for search and to find the same number.
+  TextColumn get phoneDigits => text().withDefault(const Constant(''))();
+  TextColumn get note => text().nullable()();
+
+  /// The most they may owe; null: no limit, 0: no credit.
+  IntColumn get creditLimitSantim => integer().nullable()();
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
+  IntColumn get version => integer()();
+  BoolColumn get stale => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// What a customer owes, as last pulled or answered. [version] rises by
+/// one with each entry the server records. The customer may arrive after it.
+@DataClassName('CustomerBalanceRow')
+class CachedCustomerBalances extends Table {
+  @override
+  String get tableName => 'cached_customer_balances';
+
+  TextColumn get customerId => text()();
+  TextColumn get businessId => text().references(CachedBusinesses, #id, onDelete: KeyAction.cascade)();
+
+  /// Below zero when they paid ahead.
+  IntColumn get balanceSantim => integer()();
+  IntColumn get version => integer()();
+  DateTimeColumn get lastPaidAt => dateTime().nullable()();
+  BoolColumn get stale => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {customerId};
+}
+
+/// Changes to a debt made on this phone, kept until the pulled balance
+/// includes them, by the rule of [StockMovements]: `pending` ones count, and
+/// `confirmed` ones with a [balanceVersion] above the pulled version. A
+/// sale's, return's or payment's entry has its id.
+@DataClassName('CustomerEntryRow')
+@TableIndex(name: 'local_customer_entries_customer', columns: {#customerId})
+class LocalCustomerEntries extends Table {
+  @override
+  String get tableName => 'local_customer_entries';
+
+  TextColumn get id => text()();
+  TextColumn get businessId => text().references(CachedBusinesses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get customerId => text()();
+  TextColumn get locationId => text()();
+
+  /// `opening`, `sale`, `return`, `payment` or `correction`.
+  TextColumn get kind => text()();
+  TextColumn get reason => text().nullable()();
+
+  /// Santim; positive when they owe more.
+  IntColumn get amountSantim => integer()();
+
+  /// The number and the whole amount of the sale, return or payment.
+  TextColumn get number => text().nullable()();
+  IntColumn get totalSantim => integer().nullable()();
+  TextColumn get note => text().nullable()();
+  TextColumn get actorUserId => text()();
+  TextColumn get actorName => text().nullable()();
+  DateTimeColumn get occurredAt => dateTime()();
+  TextColumn get status => text().withDefault(const Constant('pending'))();
+  IntColumn get balanceVersion => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Money received from customers on this phone, as it was recorded, for its
+/// receipt. [status] and how long it's kept are as for [LocalSales].
+@DataClassName('LocalCustomerPaymentRow')
+class LocalCustomerPayments extends Table {
+  @override
+  String get tableName => 'local_customer_payments';
+
+  TextColumn get id => text()();
+  TextColumn get businessId => text().references(CachedBusinesses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get customerId => text()();
+  TextColumn get customerName => text()();
+  TextColumn get locationId => text()();
+  TextColumn get number => text()();
+  IntColumn get totalSantim => integer()();
+
+  /// What they owed after it, as this phone knew it.
+  IntColumn get owedAfterSantim => integer()();
+  TextColumn get actorUserId => text()();
+  TextColumn get actorName => text().nullable()();
+  DateTimeColumn get occurredAt => dateTime()();
+  TextColumn get status => text().withDefault(const Constant('pending'))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -500,6 +632,10 @@ class LocalPayments extends Table {
     LocalReturns,
     LocalReturnLines,
     LocalPayments,
+    CachedCustomers,
+    CachedCustomerBalances,
+    LocalCustomerEntries,
+    LocalCustomerPayments,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -509,7 +645,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.onDevice() => AppDatabase(driftDatabase(name: 'stock'));
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -550,6 +686,23 @@ class AppDatabase extends _$AppDatabase {
       if (from < 7) {
         for (final column in [cachedBusinesses.city, cachedBusinesses.address, cachedBusinesses.tin]) {
           await m.addColumn(cachedBusinesses, column);
+        }
+      }
+      if (from < 8) {
+        for (final TableInfo<Table, Object?> table in [cachedCustomers, cachedCustomerBalances, localCustomerEntries, localCustomerPayments]) {
+          await m.createTable(table);
+        }
+        // A phone coming from before 6 got today's sales tables above.
+        if (from >= 6) {
+          await m.addColumn(carts, carts.customerId);
+          for (final column in [localSales.customerId, localSales.customerName, localSales.creditSantim]) {
+            await m.addColumn(localSales, column);
+          }
+          await m.addColumn(localReturns, localReturns.creditSantim);
+          await m.addColumn(localPayments, localPayments.customerPaymentId);
+        }
+        for (final index in [cachedCustomersSearch, localCustomerEntriesCustomer, localPaymentsCustomer]) {
+          await m.createIndex(index);
         }
       }
     },

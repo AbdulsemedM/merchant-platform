@@ -1776,4 +1776,198 @@ class AppLocalizationsOm extends AppLocalizations {
   @override
   String get businessDetailsSaved =>
       'Kuufameera. Nagahee haaraa irratti mul’ata.';
+
+  @override
+  String get permSalesCredit => 'Liqiidhaan gurguruu';
+
+  @override
+  String get permCustomersManage => 'Maamiltoota bulchuu';
+
+  @override
+  String get customersOwing => 'Kan liqii qaban';
+
+  @override
+  String get customersTotalOwed => 'Liqii maamiltoota irraa qabdan';
+
+  @override
+  String get customersSearchHint => 'Maqaa ykn lakkoofsa bilbilaa';
+
+  @override
+  String get customersEmpty => 'Ammaaf maamilli hin jiru.';
+
+  @override
+  String get customersNoneOwe => 'Maamilli liqii qabu hin jiru.';
+
+  @override
+  String get customersNoMatch => 'Maamilli hin argamne.';
+
+  @override
+  String get customersNotAllowed =>
+      'Maamiltoota arguu hin dandeessan. Abbaa qabeenyaa gaafadhaa.';
+
+  @override
+  String get customerAdd => 'Maamila dabali';
+
+  @override
+  String get customerEdit => 'Maamila sirreessi';
+
+  @override
+  String get customerNameLabel => 'Maqaa';
+
+  @override
+  String get customerPhoneLabel => 'Lakkoofsa bilbilaa (filannoo)';
+
+  @override
+  String get customerLimitLabel => 'Daangaa liqii (filannoo)';
+
+  @override
+  String get customerLimitHelp =>
+      'Liqii guddaa qabaachuu danda’an. Liqii dhorkuuf 0.';
+
+  @override
+  String customerLimitIs(String amount) {
+    return 'Daangaa liqii: $amount';
+  }
+
+  @override
+  String customerSameName(String name) {
+    return 'Maamilli $name jedhamu duraan jira.';
+  }
+
+  @override
+  String customerSamePhone(String name) {
+    return 'Lakkoofsi bilbilaa kun kan ${name}ti.';
+  }
+
+  @override
+  String customerOpenExisting(String name) {
+    return '$name bani';
+  }
+
+  @override
+  String get customerSaveAnyway => 'Haa ta’uu olkaa’i';
+
+  @override
+  String get customerArchive => 'Tarree irraa dhoksi';
+
+  @override
+  String get customerNotSaved => 'Maamilli hin kuufamne. Irra deebi’aa yaalaa.';
+
+  @override
+  String customerOwes(String amount) {
+    return 'Liqii $amount qabu';
+  }
+
+  @override
+  String customerPaidAhead(String amount) {
+    return '$amount dursanii kaffalan';
+  }
+
+  @override
+  String get customerOwesNothing => 'Liqii hin qaban';
+
+  @override
+  String customerLastPaid(String date) {
+    return 'Yeroo dhumaa kan kaffalan $date';
+  }
+
+  @override
+  String get customerNeverPaid => 'Ammaaf kaffaltiin hin jiru';
+
+  @override
+  String get moneyReceived => 'Maallaqa fudhatame';
+
+  @override
+  String customerPaymentNumber(String number) {
+    return 'Maallaqa fudhatame $number';
+  }
+
+  @override
+  String get customerPaymentCancelled => 'Haqameera';
+
+  @override
+  String get collectAmount => 'Hamma fudhatame';
+
+  @override
+  String collectSave(String amount) {
+    return '$amount galmeessi';
+  }
+
+  @override
+  String collectAhead(String extra, String name, String owed) {
+    return '$name liqii $owed qabu. Kan hafe $extra akka dursanii kaffalaniitti qabama.';
+  }
+
+  @override
+  String collectAllAhead(String extra, String name) {
+    return '$name liqii hin qaban. $extra akka dursanii kaffalaniitti qabama.';
+  }
+
+  @override
+  String get collectNotSaved =>
+      'Kaffaltiin hin kuufamne. Irra deebi’aa yaalaa.';
+
+  @override
+  String get collectNoLocation =>
+      'Bakka kamittuu maallaqa fudhatame galmeessuu hin dandeessan. Abbaa qabeenyaa gaafadhaa.';
+
+  @override
+  String collectNoCode(String location) {
+    return '$location ammallee koodii hin qabu. Yeroo tokko interneetiin walqunnamaatii maallaqicha galmeessaa.';
+  }
+
+  @override
+  String receiptFrom(String name) {
+    return 'Kan irraa fudhatame: $name';
+  }
+
+  @override
+  String receiptReceivedBy(String name) {
+    return 'Kan fudhate: $name';
+  }
+
+  @override
+  String get receiptStillOwes => 'Liqii hafe';
+
+  @override
+  String get receiptPaidAhead => 'Dursa kan kaffalame';
+
+  @override
+  String get customerHistoryOffline =>
+      'Seenaa ilaaluuf interneetiin walqunnamaa.';
+
+  @override
+  String get customerHistoryEmpty => 'Ammaaf wanti galmaa’e hin jiru.';
+
+  @override
+  String get customerEntryOpening => 'Liqii duraanii';
+
+  @override
+  String get customerEntryWontBePaid => 'Kan hin kaffalamne';
+
+  @override
+  String get customerEntryMistake => 'Dogoggora sirreeffame';
+
+  @override
+  String get customerEntryCorrection => 'Liqii sirreeffame';
+
+  @override
+  String customerEntryCancelled(String number) {
+    return 'Kaffaltii $number haqame';
+  }
+
+  @override
+  String customerEntryPaid(String amount) {
+    return '$amount kaffalameera';
+  }
+
+  @override
+  String syncAddCustomer(String name) {
+    return 'Maamila $name dabaluu';
+  }
+
+  @override
+  String syncChangeCustomer(String name) {
+    return 'Maamila $name jijjiiruu';
+  }
 }

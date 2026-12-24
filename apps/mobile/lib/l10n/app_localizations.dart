@@ -3147,6 +3147,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved. New receipts show it.'**
   String get businessDetailsSaved;
+
+  /// No description provided for @permSalesCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell on credit'**
+  String get permSalesCredit;
+
+  /// No description provided for @permCustomersManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage customers'**
+  String get permCustomersManage;
+
+  /// No description provided for @customersOwing.
+  ///
+  /// In en, this message translates to:
+  /// **'Who owes'**
+  String get customersOwing;
+
+  /// No description provided for @customersTotalOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers owe you'**
+  String get customersTotalOwed;
+
+  /// No description provided for @customersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name or phone number'**
+  String get customersSearchHint;
+
+  /// No description provided for @customersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers yet.'**
+  String get customersEmpty;
+
+  /// No description provided for @customersNoneOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody owes you anything.'**
+  String get customersNoneOwe;
+
+  /// No description provided for @customersNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No customer found.'**
+  String get customersNoMatch;
+
+  /// No description provided for @customersNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can’t see customers. Ask the owner.'**
+  String get customersNotAllowed;
+
+  /// No description provided for @customerAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add customer'**
+  String get customerAdd;
+
+  /// No description provided for @customerEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit customer'**
+  String get customerEdit;
+
+  /// No description provided for @customerNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get customerNameLabel;
+
+  /// No description provided for @customerPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number (optional)'**
+  String get customerPhoneLabel;
+
+  /// No description provided for @customerLimitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit (optional)'**
+  String get customerLimitLabel;
+
+  /// No description provided for @customerLimitHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The most they may owe. 0 for no credit.'**
+  String get customerLimitHelp;
+
+  /// No description provided for @customerLimitIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit: {amount}'**
+  String customerLimitIs(String amount);
+
+  /// No description provided for @customerSameName.
+  ///
+  /// In en, this message translates to:
+  /// **'There is already a customer called {name}.'**
+  String customerSameName(String name);
+
+  /// No description provided for @customerSamePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} already has this phone number.'**
+  String customerSamePhone(String name);
+
+  /// No description provided for @customerOpenExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {name}'**
+  String customerOpenExisting(String name);
+
+  /// No description provided for @customerSaveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get customerSaveAnyway;
+
+  /// No description provided for @customerArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get customerArchive;
+
+  /// No description provided for @customerNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer wasn’t saved. Try again.'**
+  String get customerNotSaved;
+
+  /// No description provided for @customerOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'Owes {amount}'**
+  String customerOwes(String amount);
+
+  /// No description provided for @customerPaidAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {amount} ahead'**
+  String customerPaidAhead(String amount);
+
+  /// No description provided for @customerOwesNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Owes nothing'**
+  String get customerOwesNothing;
+
+  /// No description provided for @customerLastPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Last paid {date}'**
+  String customerLastPaid(String date);
+
+  /// No description provided for @customerNeverPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment yet'**
+  String get customerNeverPaid;
+
+  /// No description provided for @moneyReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Money received'**
+  String get moneyReceived;
+
+  /// No description provided for @customerPaymentNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Money received {number}'**
+  String customerPaymentNumber(String number);
+
+  /// No description provided for @customerPaymentCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get customerPaymentCancelled;
+
+  /// No description provided for @collectAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount received'**
+  String get collectAmount;
+
+  /// No description provided for @collectSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Record {amount}'**
+  String collectSave(String amount);
+
+  /// No description provided for @collectAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} owes {owed}. The other {extra} will be kept as paid ahead.'**
+  String collectAhead(String extra, String name, String owed);
+
+  /// No description provided for @collectAllAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} owes nothing. The {extra} will be kept as paid ahead.'**
+  String collectAllAhead(String extra, String name);
+
+  /// No description provided for @collectNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment wasn’t saved. Try again.'**
+  String get collectNotSaved;
+
+  /// No description provided for @collectNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'You can’t record money received at any location. Ask the owner.'**
+  String get collectNoLocation;
+
+  /// No description provided for @collectNoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'{location} has no code yet. Connect to the internet once, then record the money.'**
+  String collectNoCode(String location);
+
+  /// No description provided for @receiptFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Received from: {name}'**
+  String receiptFrom(String name);
+
+  /// No description provided for @receiptReceivedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Received by: {name}'**
+  String receiptReceivedBy(String name);
+
+  /// No description provided for @receiptStillOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'Still owes'**
+  String get receiptStillOwes;
+
+  /// No description provided for @receiptPaidAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid ahead'**
+  String get receiptPaidAhead;
+
+  /// No description provided for @customerHistoryOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to see the history.'**
+  String get customerHistoryOffline;
+
+  /// No description provided for @customerHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded yet.'**
+  String get customerHistoryEmpty;
+
+  /// No description provided for @customerEntryOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed before'**
+  String get customerEntryOpening;
+
+  /// No description provided for @customerEntryWontBePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Won’t be paid'**
+  String get customerEntryWontBePaid;
+
+  /// No description provided for @customerEntryMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistake corrected'**
+  String get customerEntryMistake;
+
+  /// No description provided for @customerEntryCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Debt corrected'**
+  String get customerEntryCorrection;
+
+  /// No description provided for @customerEntryCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment {number} cancelled'**
+  String customerEntryCancelled(String number);
+
+  /// No description provided for @customerEntryPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} paid'**
+  String customerEntryPaid(String amount);
+
+  /// No description provided for @syncAddCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Add customer {name}'**
+  String syncAddCustomer(String name);
+
+  /// No description provided for @syncChangeCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Change customer {name}'**
+  String syncChangeCustomer(String name);
 }
 
 class _AppLocalizationsDelegate

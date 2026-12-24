@@ -1736,4 +1736,194 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get businessDetailsSaved => 'ተቀምጧል። አዳዲስ ደረሰኞች ላይ ይታያል።';
+
+  @override
+  String get permSalesCredit => 'በዱቤ መሸጥ';
+
+  @override
+  String get permCustomersManage => 'ደንበኞችን ማስተዳደር';
+
+  @override
+  String get customersOwing => 'ዕዳ ያለባቸው';
+
+  @override
+  String get customersTotalOwed => 'ደንበኞች ያለባቸው ዕዳ';
+
+  @override
+  String get customersSearchHint => 'ስም ወይም ስልክ ቁጥር';
+
+  @override
+  String get customersEmpty => 'እስካሁን ደንበኛ የለም።';
+
+  @override
+  String get customersNoneOwe => 'ዕዳ ያለበት ደንበኛ የለም።';
+
+  @override
+  String get customersNoMatch => 'ደንበኛ አልተገኘም።';
+
+  @override
+  String get customersNotAllowed => 'ደንበኞችን ማየት አይችሉም። ባለቤቱን ይጠይቁ።';
+
+  @override
+  String get customerAdd => 'ደንበኛ ጨምር';
+
+  @override
+  String get customerEdit => 'ደንበኛን አስተካክል';
+
+  @override
+  String get customerNameLabel => 'ስም';
+
+  @override
+  String get customerPhoneLabel => 'ስልክ ቁጥር (አማራጭ)';
+
+  @override
+  String get customerLimitLabel => 'የዱቤ ጣሪያ (አማራጭ)';
+
+  @override
+  String get customerLimitHelp => 'ሊኖርባቸው የሚችለው ከፍተኛ ዕዳ። ዱቤ ላለመስጠት 0።';
+
+  @override
+  String customerLimitIs(String amount) {
+    return 'የዱቤ ጣሪያ፦ $amount';
+  }
+
+  @override
+  String customerSameName(String name) {
+    return '$name የሚባል ደንበኛ አስቀድሞ አለ።';
+  }
+
+  @override
+  String customerSamePhone(String name) {
+    return 'ይህ ስልክ ቁጥር የ$name ነው።';
+  }
+
+  @override
+  String customerOpenExisting(String name) {
+    return '$nameን ክፈት';
+  }
+
+  @override
+  String get customerSaveAnyway => 'ቢሆንም አስቀምጥ';
+
+  @override
+  String get customerArchive => 'ከዝርዝሩ ደብቅ';
+
+  @override
+  String get customerNotSaved => 'ደንበኛው አልተቀመጠም። እንደገና ይሞክሩ።';
+
+  @override
+  String customerOwes(String amount) {
+    return '$amount ዕዳ አለባቸው';
+  }
+
+  @override
+  String customerPaidAhead(String amount) {
+    return '$amount ቅድሚያ ከፍለዋል';
+  }
+
+  @override
+  String get customerOwesNothing => 'ዕዳ የለባቸውም';
+
+  @override
+  String customerLastPaid(String date) {
+    return 'መጨረሻ የከፈሉት $date';
+  }
+
+  @override
+  String get customerNeverPaid => 'እስካሁን ክፍያ የለም';
+
+  @override
+  String get moneyReceived => 'የተቀበሉት ገንዘብ';
+
+  @override
+  String customerPaymentNumber(String number) {
+    return 'የተቀበሉት ገንዘብ $number';
+  }
+
+  @override
+  String get customerPaymentCancelled => 'ተሰርዟል';
+
+  @override
+  String get collectAmount => 'የተቀበሉት መጠን';
+
+  @override
+  String collectSave(String amount) {
+    return '$amount መዝግብ';
+  }
+
+  @override
+  String collectAhead(String extra, String name, String owed) {
+    return '$name $owed ዕዳ አለባቸው። ቀሪው $extra በቅድሚያ እንደተከፈለ ይያዛል።';
+  }
+
+  @override
+  String collectAllAhead(String extra, String name) {
+    return '$name ዕዳ የለባቸውም። $extra በቅድሚያ እንደተከፈለ ይያዛል።';
+  }
+
+  @override
+  String get collectNotSaved => 'ክፍያው አልተቀመጠም። እንደገና ይሞክሩ።';
+
+  @override
+  String get collectNoLocation =>
+      'በየትኛውም ቦታ የተቀበሉትን ገንዘብ መመዝገብ አይችሉም። ባለቤቱን ይጠይቁ።';
+
+  @override
+  String collectNoCode(String location) {
+    return '$location ገና ኮድ የለውም። አንድ ጊዜ ከኢንተርኔት ጋር ይገናኙ፣ ከዚያ ገንዘቡን ይመዝግቡ።';
+  }
+
+  @override
+  String receiptFrom(String name) {
+    return 'የከፈሉት፦ $name';
+  }
+
+  @override
+  String receiptReceivedBy(String name) {
+    return 'የተቀበለው፦ $name';
+  }
+
+  @override
+  String get receiptStillOwes => 'ቀሪ ዕዳ';
+
+  @override
+  String get receiptPaidAhead => 'ቅድሚያ የተከፈለ';
+
+  @override
+  String get customerHistoryOffline => 'ታሪኩን ለማየት ከኢንተርኔት ጋር ይገናኙ።';
+
+  @override
+  String get customerHistoryEmpty => 'እስካሁን የተመዘገበ ነገር የለም።';
+
+  @override
+  String get customerEntryOpening => 'የቀድሞ ዕዳ';
+
+  @override
+  String get customerEntryWontBePaid => 'የማይከፈል ዕዳ';
+
+  @override
+  String get customerEntryMistake => 'ስህተት ታርሟል';
+
+  @override
+  String get customerEntryCorrection => 'ዕዳ ታርሟል';
+
+  @override
+  String customerEntryCancelled(String number) {
+    return 'ክፍያ $number ተሰርዟል';
+  }
+
+  @override
+  String customerEntryPaid(String amount) {
+    return '$amount ተከፍሏል';
+  }
+
+  @override
+  String syncAddCustomer(String name) {
+    return 'ደንበኛ $name መጨመር';
+  }
+
+  @override
+  String syncChangeCustomer(String name) {
+    return 'ደንበኛ $name መቀየር';
+  }
 }

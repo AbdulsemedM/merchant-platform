@@ -127,6 +127,10 @@ Future<void> _onEvent(Ref ref, SyncService service, SyncEvent event) async {
       // The Stock screen says how fresh the balances are (slice 4 spec §4.10).
       await ref.read(sharedPreferencesProvider).setString(_stockPulledKey(accountId), at.toUtc().toIso8601String());
       ref.invalidate(stockPulledAtProvider(accountId));
+    case RemoteChangesApplied(:final accountId, entityName: SyncedEntity.customerBalances, :final at):
+      // As the Customers screen says of what they owe (slice 6 spec §8).
+      await ref.read(sharedPreferencesProvider).setString(_customersPulledKey(accountId), at.toUtc().toIso8601String());
+      ref.invalidate(customersPulledAtProvider(accountId));
     case RemoteChangesApplied(:final accountId, entityName: SyncedEntity.business, :final changes) when changes > 0:
       // Its details changed elsewhere: the app bar and receipts show the new ones.
       final selected = ref.read(selectedBusinessProvider);
@@ -164,10 +168,17 @@ Future<void> removedFromBusiness(Ref ref, String businessId) async {
 String _stockPulledKey(String businessId) => 'stock.pulled.$businessId';
 
 /// When [businessId]'s stock balances were last pulled, or null if never.
-final stockPulledAtProvider = Provider.family<DateTime?, String>((ref, businessId) {
-  final raw = ref.read(sharedPreferencesProvider).getString(_stockPulledKey(businessId));
+final stockPulledAtProvider = Provider.family<DateTime?, String>((ref, businessId) => _pulledAt(ref, _stockPulledKey(businessId)));
+
+String _customersPulledKey(String businessId) => 'customers.pulled.$businessId';
+
+/// When what [businessId]'s customers owe was last pulled, or null if never.
+final customersPulledAtProvider = Provider.family<DateTime?, String>((ref, businessId) => _pulledAt(ref, _customersPulledKey(businessId)));
+
+DateTime? _pulledAt(Ref ref, String key) {
+  final raw = ref.read(sharedPreferencesProvider).getString(key);
   return raw == null ? null : DateTime.tryParse(raw)?.toLocal();
-});
+}
 
 /// The sync state of the business that syncs, for Home and the sync screen.
 final syncStatusProvider = NotifierProvider<SyncStatusNotifier, SyncStatus>(SyncStatusNotifier.new);
@@ -223,13 +234,13 @@ final waitingOperationsProvider = FutureProvider.family<List<SyncOperation>, Str
 /// that another phone's change replaced.
 @immutable
 class SyncNotice {
-  /// A location, product or category; for a price level, [level] names it.
+  /// A location, product, category or customer; for a price level, [level] names it.
   const SyncNotice.conflict(this.name, {this.level}) : unit = null;
 
   /// A price: [name] is its product's.
   const SyncNotice.priceConflict(this.name, {required ProductUnit this.unit, required PriceLevel this.level});
 
-  /// The location, product, category or price level whose change was not saved.
+  /// The location, product, category, price level or customer whose change was not saved.
   final String name;
   final ProductUnit? unit;
   final PriceLevel? level;
@@ -253,6 +264,9 @@ Future<SyncNotice?> conflictNotice(AppDatabase db, SyncOperation operation) asyn
       return row == null
           ? null
           : SyncNotice.conflict(row.name ?? '', level: PriceLevel(id: row.id, key: row.levelKey, name: row.name, version: row.version));
+    case SyncedEntity.customers:
+      final row = await (db.select(db.cachedCustomers)..where((c) => c.id.equals(id))).getSingleOrNull();
+      return SyncNotice.conflict(row?.name ?? '');
     case SyncedEntity.prices:
       final price = await (db.select(db.cachedPrices)..where((p) => p.id.equals(id))).getSingleOrNull();
       if (price == null) return null;
