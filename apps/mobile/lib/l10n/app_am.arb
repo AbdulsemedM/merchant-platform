@@ -500,5 +500,12 @@
   "reviewDismissTitle": "ይህ ውድቅ ይደረግ?",
   "reviewDismissMessage": "አይመዘገብም፤ ይህም ሊቀለበስ አይችልም።",
   "reviewDismissReturns": "{count} ተመላሹም ውድቅ ይደረጋል።",
-  "reviewWhyRequired": "ለምን ውድቅ እንደሚደረግ ይጻፉ።"
+  "reviewWhyRequired": "ለምን ውድቅ እንደሚደረግ ይጻፉ።",
+  "businessDetailsTitle": "የንግዱ ዝርዝሮች",
+  "businessDetailsHelp": "እነዚህ በሚያጋሯቸው ደረሰኞች ላይ ይታያሉ።",
+  "businessCityLabel": "ከተማ (አማራጭ)",
+  "businessAddressLabel": "አድራሻ (አማራጭ)",
+  "businessTinField": "የግብር ከፋይ መለያ ቁጥር፣ TIN (አማራጭ)",
+  "businessTinLabel": "TIN",
+  "businessDetailsSaved": "ተቀምጧል። አዳዲስ ደረሰኞች ላይ ይታያል።"
 }

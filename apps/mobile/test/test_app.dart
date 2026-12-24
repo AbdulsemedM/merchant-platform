@@ -190,6 +190,22 @@ class FakeApi extends ApiClient {
     return {'id': businessId, 'name': shop.name, ...sync.business!};
   }
 
+  @override
+  Future<BusinessSummary> updateBusiness(
+    String businessId, {
+    String? name,
+    String? phone,
+    String? city,
+    String? address,
+    String? tin,
+  }) async {
+    if (sync.offline) throw const NetworkException();
+    final given = {'name': ?name, 'phone': ?phone, 'city': ?city, 'address': ?address, 'tin': ?tin};
+    await _write({'op': 'updateBusiness', ...given});
+    sync.business = {...?sync.business, for (final e in given.entries) e.key: e.value.isEmpty ? null : e.value};
+    return BusinessSummary.fromJson({...shop.toJson(), ...sync.business!});
+  }
+
   // ---- Administration ----
 
   /// The server's locations of [shop], served to the phone through [sync].

@@ -1753,4 +1753,27 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get reviewWhyRequired => 'Maaliif akka kufu barreessaa.';
+
+  @override
+  String get businessDetailsTitle => 'Odeeffannoo daldalaa';
+
+  @override
+  String get businessDetailsHelp =>
+      'Isaan kun nagahee isin qooddan irratti mul’atu.';
+
+  @override
+  String get businessCityLabel => 'Magaalaa (filannoo)';
+
+  @override
+  String get businessAddressLabel => 'Teessoo (filannoo)';
+
+  @override
+  String get businessTinField => 'TIN (filannoo)';
+
+  @override
+  String get businessTinLabel => 'TIN';
+
+  @override
+  String get businessDetailsSaved =>
+      'Kuufameera. Nagahee haaraa irratti mul’ata.';
 }

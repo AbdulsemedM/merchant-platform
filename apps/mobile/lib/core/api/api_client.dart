@@ -167,6 +167,28 @@ class ApiClient {
   Future<void> setLockAfter(String businessId, int minutes) =>
       _send('PATCH', '/businesses/$businessId', {'lockAfterMinutes': minutes});
 
+  /// Owners only: what receipts say about the business. Only the given fields
+  /// change; an empty city, address or TIN is removed. Answers the business.
+  Future<BusinessSummary> updateBusiness(
+    String businessId, {
+    String? name,
+    String? phone,
+    String? city,
+    String? address,
+    String? tin,
+  }) async {
+    String? orNull(String value) => value.isEmpty ? null : value;
+    return BusinessSummary.fromJson(
+      await _send('PATCH', '/businesses/$businessId', {
+        'name': ?name,
+        'phone': ?phone,
+        if (city != null) 'city': orNull(city),
+        if (address != null) 'address': orNull(address),
+        if (tin != null) 'tin': orNull(tin),
+      }),
+    );
+  }
+
   /// Owners only: prices by location and the sales tax (slice 3 spec §4.5,
   /// §4.11). A null [tax] turns the tax off. Answers the business.
   Future<Map<String, dynamic>> setPricing(

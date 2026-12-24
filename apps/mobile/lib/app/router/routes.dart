@@ -15,6 +15,7 @@ abstract final class Routes {
   static const setPin = '/pin';
   static const changePin = '/settings/pin';
   static const changePassword = '/settings/password';
+  static const businessDetails = '/settings/business';
   static const locations = '/settings/locations';
   static const employees = '/settings/employees';
   static const devices = '/settings/devices';

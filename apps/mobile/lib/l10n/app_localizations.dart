@@ -3105,6 +3105,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Say why it is dismissed.'**
   String get reviewWhyRequired;
+
+  /// No description provided for @businessDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business details'**
+  String get businessDetailsTitle;
+
+  /// No description provided for @businessDetailsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'These are on the receipts you share.'**
+  String get businessDetailsHelp;
+
+  /// No description provided for @businessCityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'City (optional)'**
+  String get businessCityLabel;
+
+  /// No description provided for @businessAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Address (optional)'**
+  String get businessAddressLabel;
+
+  /// No description provided for @businessTinField.
+  ///
+  /// In en, this message translates to:
+  /// **'TIN (optional)'**
+  String get businessTinField;
+
+  /// No description provided for @businessTinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'TIN'**
+  String get businessTinLabel;
+
+  /// No description provided for @businessDetailsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. New receipts show it.'**
+  String get businessDetailsSaved;
 }
 
 class _AppLocalizationsDelegate

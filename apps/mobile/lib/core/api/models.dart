@@ -76,16 +76,35 @@ class SignInResult {
 
 @immutable
 class BusinessSummary {
-  const BusinessSummary({required this.id, required this.name, this.phone});
+  const BusinessSummary({required this.id, required this.name, this.phone, this.city, this.address, this.tin});
 
   final String id;
   final String name;
   final String? phone;
 
-  factory BusinessSummary.fromJson(Map<String, dynamic> json) =>
-      BusinessSummary(id: json['id'] as String, name: json['name'] as String, phone: json['phone'] as String?);
+  /// These three are on receipts when set (slice 5 spec §3.4).
+  final String? city;
+  final String? address;
+  final String? tin;
 
-  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'phone': phone};
+  factory BusinessSummary.fromJson(Map<String, dynamic> json) => BusinessSummary(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    phone: json['phone'] as String?,
+    city: json['city'] as String?,
+    address: json['address'] as String?,
+    tin: json['tin'] as String?,
+  );
+
+  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'phone': phone, 'city': city, 'address': address, 'tin': tin};
+
+  @override
+  bool operator ==(Object other) =>
+      other is BusinessSummary &&
+      (other.id, other.name, other.phone, other.city, other.address, other.tin) == (id, name, phone, city, address, tin);
+
+  @override
+  int get hashCode => Object.hash(id, name, phone, city, address, tin);
 }
 
 @immutable

@@ -74,6 +74,13 @@ class SettingsScreen extends ConsumerWidget {
                     access.canManagePricing)) ...[
               const Divider(),
               _SectionHeader(ref.watch(selectedBusinessProvider)?.name ?? ''),
+              if (access.isOwner)
+                _Link(
+                  key: const ValueKey('settings-business'),
+                  icon: Icons.badge_outlined,
+                  label: l10n.businessDetailsTitle,
+                  route: Routes.businessDetails,
+                ),
               if (access.can('locations.manage'))
                 _Link(key: const ValueKey('settings-locations'), icon: Icons.storefront, label: l10n.locationsTitle, route: Routes.locations),
               if (access.can('employees.manage'))

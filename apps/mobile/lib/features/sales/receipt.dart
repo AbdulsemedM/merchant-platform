@@ -17,7 +17,7 @@ class Receipt {
 
   final String business;
 
-  /// Phone, location, number, date and time, cashier.
+  /// Address, phone, TIN, location, number, date and time, cashier.
   final List<String> head;
   final List<({String name, String detail, String amount})> lines;
 
@@ -42,7 +42,9 @@ class Receipt {
     return Receipt._(
       business: business.name,
       head: [
+        if (business.address != null || business.city != null) [?business.address, ?business.city].join(', '),
         ?business.phone,
+        if (business.tin case final tin?) '${l10n.businessTinLabel}: $tin',
         if (location.isNotEmpty) location,
         sale.number,
         '${dates.format(sale.occurredAt)} ${dates.time(sale.occurredAt)}',

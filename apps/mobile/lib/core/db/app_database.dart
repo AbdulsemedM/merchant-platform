@@ -35,6 +35,11 @@ class CachedBusinesses extends Table {
   IntColumn get taxRateBp => integer().nullable()();
   BoolColumn get taxIncluded => boolean().withDefault(const Constant(true))();
 
+  /// On receipts when set (schema 7, slice 5 spec §3.4).
+  TextColumn get city => text().nullable()();
+  TextColumn get address => text().nullable()();
+  TextColumn get tin => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -504,7 +509,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.onDevice() => AppDatabase(driftDatabase(name: 'stock'));
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -540,6 +545,11 @@ class AppDatabase extends _$AppDatabase {
         }
         for (final index in [cartLinesCart, localSalesTime, localSaleLinesSale, localReturnsSale, localReturnLinesReturn, localPaymentsSale, localPaymentsReturn]) {
           await m.createIndex(index);
+        }
+      }
+      if (from < 7) {
+        for (final column in [cachedBusinesses.city, cachedBusinesses.address, cachedBusinesses.tin]) {
+          await m.addColumn(cachedBusinesses, column);
         }
       }
     },
