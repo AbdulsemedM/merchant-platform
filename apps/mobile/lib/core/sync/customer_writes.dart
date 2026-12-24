@@ -162,6 +162,84 @@ class CustomerWrites {
     return number;
   });
 
+  /// Records what [customer] owed before Vexon ([reason] null), or a
+  /// correction of [amountSantim], positive when they owe more (§3.5). The
+  /// caller makes [id] once: recording it again changes nothing.
+  Future<void> correct(
+    String businessId, {
+    required String id,
+    required String actorId,
+    String? actorName,
+    required Customer customer,
+    required Location location,
+    String? reason,
+    required int amountSantim,
+    String? note,
+    required DateTime occurredAt,
+  }) => _db.transaction(() async {
+    if (await (_db.select(_db.localCustomerEntries)..where((e) => e.id.equals(id))).getSingleOrNull() != null) return;
+    if (amountSantim == 0 || (reason == null && amountSantim < 0) || (reason == 'wont_be_paid' && amountSantim > 0)) {
+      throw ArgumentError('Not an old debt or a correction: $amountSantim.');
+    }
+    if (reason == 'other' && note == null) throw ArgumentError('Say why.');
+    final kind = reason == null ? 'opening' : 'correction';
+    await saveCustomerEntry(
+      _db,
+      businessId,
+      id: id,
+      customerId: customer.id,
+      locationId: location.id,
+      kind: kind,
+      reason: reason,
+      amountSantim: amountSantim,
+      note: note,
+      actorId: actorId,
+      actorName: actorName,
+      occurredAt: occurredAt,
+    );
+    await _queue.enqueue(
+      SyncMutation.create(
+        entity: SyncedEntity.customerEntries,
+        id: id,
+        data: {
+          'id': id,
+          'customerId': customer.id,
+          'locationId': location.id,
+          'kind': kind,
+          'reason': ?reason,
+          'amountSantim': amountSantim,
+          'note': ?note,
+          'occurredAt': occurredAt.toUtc().toIso8601String(),
+          actorKey: actorId,
+        },
+      ),
+      accountId: businessId,
+    );
+  });
+
+  /// Keeps what the server answered online that [balance]'s customer owes.
+  Future<void> storeBalance(String businessId, Map<String, Object?> balance) =>
+      _db.transaction(() => storeCustomerBalance(_db, businessId, balance));
+
+  /// What is left to send of [operation] when the person keeps the other
+  /// person's version of the details both changed (§3.7), which the phone
+  /// then shows. Null when nothing is.
+  Future<Map<String, Object?>?> keepTheirs(SyncOperation operation, SyncConflict conflict) async {
+    final theirs = changedByBoth(operation, conflict);
+    final before = operation.payload[beforeKey]! as Map<String, Object?>;
+    final kept = [
+      for (final field in before.keys)
+        if (!theirs.containsKey(field)) field,
+    ];
+    if (kept.isEmpty) return null;
+    await _write(operation.entityId, {for (final e in theirs.entries) e.key: e.value.theirs});
+    return {
+      for (final field in kept) field: operation.payload[field],
+      actorKey: operation.payload[actorKey],
+      beforeKey: {for (final field in kept) field: before[field]},
+    };
+  }
+
   /// Undoes a change the person discarded from the sync screen, in the same
   /// transaction that cancels it.
   Future<void> undo(SyncOperation operation) async {
@@ -171,6 +249,8 @@ class CustomerWrites {
         await (_db.delete(_db.cachedCustomers)..where((c) => c.id.equals(id) & c.version.equals(0))).go();
       case SyncedEntity.customers:
         if (operation.payload[beforeKey] case final Map<String, Object?> before) await _write(id, before);
+      case SyncedEntity.customerEntries:
+        await forgetCustomerEntry(_db, id);
       case SyncedEntity.customerPayments:
         await forgetCustomerEntry(_db, id);
         await (_db.delete(_db.localCustomerPayments)..where((p) => p.id.equals(id) & p.status.equals('pending'))).go();

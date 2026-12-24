@@ -20,6 +20,9 @@ import 'customer_form_screen.dart';
 import 'customer_payment_screen.dart';
 import 'customer_providers.dart';
 import 'customers_screen.dart' show owedStyle;
+import 'debt_screen.dart';
+import 'statement.dart' show entryAmount;
+import 'statement_screen.dart';
 
 /// A customer (slice 6 spec §3.3): what they owe, **Money received**, and
 /// their history: this phone's entries not sent or not yet in the balance on
@@ -117,7 +120,9 @@ class _CustomerScreenState extends ConsumerState<CustomerScreen> {
             cancelled: entry.cancelled,
             occurredAt: entry.occurredAt,
           );
-    if (payment != null) unawaited(navigator.push(MaterialPageRoute<void>(builder: (_) => CustomerPaymentScreen(payment: payment))));
+    if (payment == null) return;
+    final cancelled = await navigator.push(MaterialPageRoute<bool>(builder: (_) => CustomerPaymentScreen(payment: payment)));
+    if (cancelled ?? false) await _reload(quiet: true);
   }
 
   @override
@@ -167,6 +172,19 @@ class _CustomerScreenState extends ConsumerState<CustomerScreen> {
               tooltip: l10n.customerEdit,
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CustomerFormScreen(customer: customer))),
             ),
+          if (ref.watch(manageLocationsProvider)?.isNotEmpty ?? false)
+            PopupMenuButton<bool>(
+              key: const ValueKey('customer-menu'),
+              onSelected: (opening) => Navigator.of(
+                context,
+              ).push(MaterialPageRoute<void>(builder: (_) => DebtScreen(customer: customer, opening: opening))),
+              itemBuilder: (_) => [
+                // Once per customer; the server refuses a second one this phone doesn't know of.
+                if (![...waiting, ..._history].any((e) => e.kind == 'opening'))
+                  PopupMenuItem(key: const ValueKey('customer-opening'), value: true, child: Text(l10n.debtOpeningAction)),
+                PopupMenuItem(key: const ValueKey('customer-correct'), value: false, child: Text(l10n.debtCorrectAction)),
+              ],
+            ),
         ],
       ),
       floatingActionButton: access.canCollect()
@@ -209,7 +227,22 @@ class _CustomerScreenState extends ConsumerState<CustomerScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(l10n.stockHistoryTitle, style: theme.textTheme.titleMedium),
+            Row(
+              children: [
+                Expanded(child: Text(l10n.stockHistoryTitle, style: theme.textTheme.titleMedium)),
+                // The server has nothing on a customer who hasn't been sent.
+                if (customer.isSent)
+                  Flexible(
+                    child: TextButton.icon(
+                      key: const ValueKey('customer-statement'),
+                      style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                      icon: const Icon(Icons.description_outlined),
+                      label: Text(l10n.statementTitle),
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => StatementScreen(customer: customer))),
+                    ),
+                  ),
+              ],
+            ),
             for (final (i, after) in owedAfter(customer.owedSantim, mine).indexed)
               _EntryTile(entry: mine[i], owedSantim: after, onOpen: () => _openPayment(customer, mine[i])),
             for (final e in history) _EntryTile(entry: e, owedSantim: e.balanceSantim, onOpen: () => _openPayment(customer, e)),
@@ -260,10 +293,7 @@ class _EntryTile extends ConsumerWidget {
     final e = entry;
     final more = e.amountSantim > 0;
     final status = saleStatusText(e.status, l10n);
-    final amount = e.amountSantim == 0
-        // Paid in full, or all given back in money: what it was worth.
-        ? (e.kind == 'sale' ? l10n.customerEntryPaid(Money.format(e.totalSantim ?? 0)) : Money.format(e.totalSantim ?? 0))
-        : '${more ? '+' : '−'}${Money.format(e.amountSantim.abs())}';
+    final amount = entryAmount(e, l10n);
     return ListTile(
       key: ValueKey('entry-${e.id}'),
       contentPadding: EdgeInsets.zero,

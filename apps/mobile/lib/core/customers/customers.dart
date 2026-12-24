@@ -141,6 +141,7 @@ class CustomerPayment {
     this.actorName,
     this.cancelled = false,
     required this.occurredAt,
+    this.status = SaleStatus.recorded,
   });
 
   final String id;
@@ -150,10 +151,13 @@ class CustomerPayment {
   final String number;
   final int totalSantim;
   final List<Payment> payments;
-  final int owedAfterSantim;
+
+  /// Null while the server holds it: it doesn't count yet.
+  final int? owedAfterSantim;
   final String? actorName;
   final bool cancelled;
   final DateTime occurredAt;
+  final SaleStatus status;
 }
 
 /// The digits of a phone number without its country code or leading zero, so
@@ -306,6 +310,7 @@ class CustomerStore {
       owedAfterSantim: row.owedAfterSantim,
       actorName: row.actorName,
       occurredAt: row.occurredAt,
+      status: SaleStatus.values.byName(row.status),
     );
   });
 

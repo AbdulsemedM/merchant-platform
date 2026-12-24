@@ -7,6 +7,9 @@ import '../../core/api/error_text.dart';
 import '../../core/review/held_command.dart';
 import '../../core/utils/money.dart';
 import '../../l10n/app_localizations.dart';
+import '../admin/admin_common.dart';
+import '../customers/customer_providers.dart';
+import '../customers/statement.dart' show entryAmount;
 import 'review_providers.dart';
 import 'review_screen.dart';
 
@@ -77,17 +80,21 @@ class _HeldTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final dates = ref.watch(appSettingsProvider).dateDisplay;
-    final amount = switch ((held.sale, held.saleReturn)) {
-      (final sale?, _) => Money.format(sale.totalSantim),
-      (_, final back?) => Money.format(-back.totalSantim),
+    final amount = switch ((held.sale, held.saleReturn, held.payment(''), held.customerEntry)) {
+      (final sale?, _, _, _) => Money.format(sale.totalSantim),
+      (_, final back?, _, _) => Money.format(-back.totalSantim),
+      (_, _, final payment?, _) => Money.format(payment.totalSantim),
+      (_, _, _, final entry?) => entryAmount(entry, l10n),
       _ => null,
     };
+    final customerId = held.customerId;
+    final customer = customerId == null ? null : ref.watch(customerProvider(customerId)).value?.name;
     final productId = held.body['productId'] as String?;
     final product = productId == null ? null : ref.watch(reviewProductProvider(productId)).value?.name;
     return Card(
       child: ListTile(
         key: ValueKey('held-${held.id}'),
-        title: Text([heldTitle(held, l10n), ?product].join(' · ')),
+        title: Text([heldTitle(held, l10n), ?product, ?customer].join(' · ')),
         subtitle: Text(
           [
             [dates.format(held.madeAt), dates.time(held.madeAt), ?held.actorName, ?held.deviceLabel].join(' · '),
@@ -97,7 +104,7 @@ class _HeldTile extends ConsumerWidget {
         isThreeLine: true,
         trailing: amount == null
             ? const Icon(Icons.chevron_right)
-            : Text(amount, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+            : TileAmount(amount),
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReviewScreen(held))),
       ),
     );

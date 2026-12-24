@@ -5,6 +5,8 @@ import 'package:stock_mobile/core/customers/customers.dart';
 import 'package:stock_mobile/core/db/app_database.dart';
 import 'package:stock_mobile/core/db/identity_cache.dart';
 import 'package:stock_mobile/core/sales/sales.dart';
+import 'package:stock_mobile/core/sync/classifier.dart';
+import 'package:stock_mobile/core/sync/customer_sync.dart';
 import 'package:stock_mobile/core/sync/entities.dart';
 import 'package:stock_mobile/core/sync/sync_service.dart';
 import 'package:synclane/synclane.dart';
@@ -287,15 +289,61 @@ void main() {
       expect((c.phone, c.note), ('+251922334455', 'Pays on Fridays'));
     });
 
-    test('the same detail: the first stays', () async {
-      final p = await phone(seed: (server) => server.seedCustomer('c1', 'Abebe'));
-      p.api.sync.offline = true;
-      await p.sync.customers.update('b1', 'c1', actorId: 'u1', note: (to: 'Mine'));
-      p.api.sync.changeCatalogElsewhere(SyncedEntity.customers, 'c1', {'note': 'Theirs'});
-      p.api.sync.offline = false;
-      await p.sync.syncNow();
-      expect((await p.one('c1')).note, 'Theirs');
-      expect(await p.sync.unsent('b1'), 0);
+    group('criterion 8: the same detail', () {
+      /// Both changed the note; only this phone the number, only the other the limit.
+      Future<(Phone, SyncOperation)> asked({bool phoneToo = true}) async {
+        final p = await phone(seed: (server) => server.seedCustomer('c1', 'Abebe', phone: '+251911223344'));
+        p.api.sync.offline = true;
+        await p.sync.customers.update('b1', 'c1', actorId: 'u1', note: (to: 'Mine'), phone: (to: phoneToo ? '0922334455' : '+251911223344'));
+        p.api.sync.changeCatalogElsewhere(SyncedEntity.customers, 'c1', {'note': 'Theirs', 'creditLimitSantim': 700});
+        p.api.sync.offline = false;
+        await p.sync.syncNow();
+        final op = (await p.sync.waiting('b1')).single;
+        expect(op.status, SyncOperationStatus.conflict);
+        expect(changedByBoth(op, (await p.sync.conflict(op.id))!), {'note': (mine: 'Mine', theirs: 'Theirs')});
+        return (p, op);
+      }
+
+      Future<void> settled(Phone p, {required String note, required String phone}) async {
+        await p.sync.syncNow();
+        await p.sync.syncNow();
+        final server = p.api.sync.catalog[SyncedEntity.customers]!['c1']!;
+        expect((server['note'], server['phone'], server['creditLimitSantim']), (note, phone, 700));
+        final c = await p.one('c1');
+        expect((c.note, c.phone, c.creditLimitSantim), (note, phone, 700));
+        expect(await p.sync.unsent('b1'), 0);
+      }
+
+      test('sales and payments don’t wait for the answer', () async {
+        final (p, _) = await asked();
+        await p.receive('p1', 'c1', 2000);
+        await p.sync.syncNow();
+        expect(p.api.sync.customerBalances['c1']!['balanceSantim'], -2000);
+        expect((await p.sync.waiting('b1')).single.entityName, SyncedEntity.customers);
+      });
+
+      test('keeping mine sends it over theirs', () async {
+        final (p, op) = await asked();
+        await p.sync.settle(op, keepMine: true);
+        await settled(p, note: 'Mine', phone: '+251922334455');
+      });
+
+      test('keeping theirs still sends what only I changed', () async {
+        final (p, op) = await asked();
+        await p.sync.settle(op, keepMine: false);
+        expect((await p.one('c1')).note, 'Theirs', reason: 'shown at once');
+        await settled(p, note: 'Theirs', phone: '+251922334455');
+      });
+
+      test('keeping theirs sends nothing when that was all, and a second tap does nothing', () async {
+        final (p, op) = await asked(phoneToo: false);
+        final sent = p.api.sync.writes.length;
+        await p.sync.settle(op, keepMine: false);
+        await p.sync.settle(op, keepMine: true);
+        await settled(p, note: 'Theirs', phone: '+251911223344');
+        expect(p.api.sync.writes.length, sent);
+        expect(p.sync.wasAsked(op.id), isTrue);
+      });
     });
 
     test('a number the server wrote differently isn’t a conflict', () async {
@@ -460,6 +508,79 @@ void main() {
       expect(await p.db.select(p.db.localReturns).get(), isEmpty);
       expect(await p.db.select(p.db.localCustomerEntries).get(), isEmpty);
       expect(await p.db.select(p.db.stockMovements).get(), isEmpty);
+    });
+  });
+
+  group('old debts and corrections (§3.5)', () {
+    Future<void> correct(Phone p, String id, int santim, {String? reason, String? note, String customerId = 'c1'}) async => p.sync.customers.correct(
+      'b1',
+      id: id,
+      actorId: 'u1',
+      customer: await p.one(customerId),
+      location: shopLocation,
+      reason: reason,
+      amountSantim: santim,
+      note: note,
+      occurredAt: at,
+    );
+
+    test('offline, for a new customer: each counts at once and reaches the server once, after the customer', () async {
+      final p = await phone();
+      p.api.sync.offline = true;
+      await p.add('c1', 'Abebe');
+      await correct(p, 'e1', 90000);
+      await correct(p, 'e1', 90000);
+      await correct(p, 'e2', -20000, reason: 'wont_be_paid');
+      await correct(p, 'e3', 500, reason: 'other', note: 'Counted again');
+      expect(await p.owed('c1'), 70500);
+      p.api.sync.offline = false;
+      await p.sync.syncNow();
+      expect([for (final w in p.api.sync.writes) w.path.split('/').last], ['customers', 'customer-entries', 'customer-entries', 'customer-entries']);
+      expect(p.api.sync.customerBalances['c1']!['balanceSantim'], 70500);
+      expect(await p.owed('c1'), 70500);
+      expect(await p.waiting('c1'), isEmpty);
+      final other = p.api.sync.customerEntries.last;
+      expect((other['kind'], other['reason'], other['note']), ('correction', 'other', 'Counted again'));
+    });
+
+    test('an old debt entered on another phone already is refused, and discarding it puts the debt right', () async {
+      final p = await phone(seed: (server) => server.seedCustomer('c1', 'Abebe', owedSantim: 50000));
+      await correct(p, 'e1', 90000);
+      await p.sync.syncNow();
+      final op = (await p.sync.waiting('b1')).single;
+      expect((op.status, apiErrorCode(op.lastError)), (SyncOperationStatus.rejected, 'opening_exists'));
+      await p.sync.discard(op);
+      expect(await p.owed('c1'), 50000);
+    });
+
+    test('held for the owner, it doesn’t count until accepted', () async {
+      final p = await phone(seed: (server) => server.seedCustomer('c1', 'Abebe', owedSantim: 50000));
+      p.api.sync.quarantineCustomers = true;
+      await correct(p, 'e1', -1000, reason: 'mistake');
+      await p.sync.syncNow();
+      expect(await p.owed('c1'), 50000);
+      p.api.sync.review('held-1', accept: true);
+      await p.sync.syncNow();
+      expect(await p.owed('c1'), 49000);
+    });
+
+    test('discarding a new customer drops their corrections', () async {
+      final p = await phone();
+      p.api.sync.offline = true;
+      await p.add('c1', 'Abebe');
+      await correct(p, 'e1', 90000);
+      await p.sync.discard((await p.sync.waiting('b1')).last);
+      expect(await p.sync.unsent('b1'), 0);
+      expect(await p.db.select(p.db.localCustomerEntries).get(), isEmpty);
+    });
+
+    test('what the server would refuse isn’t recorded', () async {
+      final p = await phone(seed: (server) => server.seedCustomer('c1', 'Abebe'));
+      await expectLater(correct(p, 'e1', 0), throwsArgumentError);
+      await expectLater(correct(p, 'e1', -5), throwsArgumentError);
+      await expectLater(correct(p, 'e1', 5, reason: 'wont_be_paid'), throwsArgumentError);
+      await expectLater(correct(p, 'e1', 5, reason: 'other'), throwsArgumentError);
+      expect(await p.sync.unsent('b1'), 0);
     });
   });
 

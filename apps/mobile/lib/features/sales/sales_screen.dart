@@ -5,12 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/localization/app_settings.dart';
 import '../../app/session/session_providers.dart';
+import '../../app/session/sync_providers.dart';
 import '../../core/api/api_error.dart';
 import '../../core/api/error_text.dart';
 import '../../core/sales/sales.dart';
 import '../../core/utils/money.dart';
 import '../../l10n/app_localizations.dart';
-import '../../app/session/sync_providers.dart';
+import '../admin/admin_common.dart';
 import 'sale_screen.dart';
 import 'sales_providers.dart';
 
@@ -266,10 +267,7 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                             if (s.returnedSantim > 0) l10n.saleReturned(l10n.moneyAmount(Money.format(s.returnedSantim))),
                           ].join('\n'),
                         ),
-                        trailing: Text(
-                          Money.format(s.totalSantim),
-                          style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                        ),
+                        trailing: TileAmount(Money.format(s.totalSantim)),
                         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SaleScreen(saleId: s.id))),
                       ),
                     ),

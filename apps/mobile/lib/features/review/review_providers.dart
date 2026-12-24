@@ -7,6 +7,7 @@ import '../../core/review/held_command.dart';
 import '../../core/sync/entities.dart';
 import '../../l10n/app_localizations.dart';
 import '../catalog/catalog_providers.dart';
+import '../customers/customer_providers.dart';
 
 /// Per person and business, so nobody sees what was read for someone else.
 final _heldProvider = FutureProvider.autoDispose.family<HeldCommands, ({String userId, String businessId})>((ref, k) {
@@ -48,6 +49,11 @@ String heldTitle(HeldCommand held, AppLocalizations l10n) => switch (held.entity
   SyncedEntity.stockCounts => l10n.syncStockCount((held.body['lines'] as List? ?? const []).length),
   SyncedEntity.stockMovements when held.body['kind'] == 'opening' => l10n.stockKindOpening,
   SyncedEntity.stockMovements => l10n.stockKindAdjustment,
+  SyncedEntity.customerPayments => l10n.customerPaymentNumber(held.body['number'] as String? ?? ''),
+  SyncedEntity.customerEntries => switch (held.customerEntry) {
+    final entry? => entryLabel(entry, l10n),
+    null => l10n.syncOtherChange,
+  },
   _ => l10n.syncOtherChange,
 };
 
@@ -57,6 +63,7 @@ String heldReason(HeldCommand held, AppLocalizations l10n) {
   return switch (held.reason) {
     'actor_deactivated' => l10n.reviewDeactivated(person),
     'permission_denied' when held.missingPermission == 'sales.discount' => l10n.reviewNoDiscount(person),
+    'permission_denied' when held.missingPermission == 'sales.credit' => l10n.reviewNoCredit(person),
     'permission_denied' => l10n.reviewNoPermission(person),
     'return_exceeds_sale' => l10n.reviewExceeds,
     'sale_quarantined' => l10n.reviewSaleHeld,

@@ -56,6 +56,8 @@ Future<void> saveCustomerEntry(
   required int amountSantim,
   String? number,
   int? totalSantim,
+  String? reason,
+  String? note,
   required String actorId,
   String? actorName,
   required DateTime occurredAt,
@@ -71,6 +73,8 @@ Future<void> saveCustomerEntry(
         amountSantim: amountSantim,
         number: Value(number),
         totalSantim: Value(totalSantim),
+        reason: Value(reason),
+        note: Value(note),
         actorUserId: actorId,
         actorName: Value(actorName),
         occurredAt: occurredAt,
@@ -145,18 +149,40 @@ class CustomerPaymentsAdapter extends SyncEntityAdapter {
   }
 }
 
+/// The server's answer to an old debt or a correction: `{ customer }`, or a quarantine.
+class CustomerEntriesAdapter extends SyncEntityAdapter {
+  const CustomerEntriesAdapter(this._db);
+
+  final AppDatabase _db;
+
+  @override
+  Future<void> applyRemoteChanges(List<RemoteChange> changes) async {}
+
+  @override
+  Future<void> applyAcknowledgement(SyncAcknowledgement acknowledgement) =>
+      settleCustomerEntry(_db, acknowledgement, acknowledgement.entityId);
+}
+
 /// Settles an edit of a customer someone else changed first (§3.7): when
 /// they changed other details, both changes are kept. When it was the same
-/// detail, the server's version stays and the person is told.
+/// detail, the person is asked on the sync screen.
 ConflictResolution settleCustomerEdit(SyncOperation local, SyncConflict conflict) {
+  if (local.payload[beforeKey] is! Map<String, Object?> || conflict.remoteData == null) return const UseRemote();
+  return changedByBoth(local, conflict).isEmpty ? const UseLocal() : const RequireManualResolution();
+}
+
+/// The details that [local] and someone else both changed, to different
+/// things, with the two values.
+Map<String, ({Object? mine, Object? theirs})> changedByBoth(SyncOperation local, SyncConflict conflict) {
   final before = local.payload[beforeKey];
   final remote = conflict.remoteData;
-  if (before is! Map<String, Object?> || remote == null) return const UseRemote();
+  if (before is! Map<String, Object?> || remote == null) return const {};
   // The server writes phone numbers in one form, whatever was typed.
   Object? comparable(String field, Object? value) => field == 'phone' ? phoneDigits(value as String?) : value;
-  final kept = before.keys.every((field) {
-    final now = comparable(field, remote[field]);
-    return now == comparable(field, before[field]) || now == comparable(field, local.payload[field]);
-  });
-  return kept ? const UseLocal() : const UseRemote();
+  return {
+    for (final field in before.keys)
+      if (comparable(field, remote[field]) case final now
+          when now != comparable(field, before[field]) && now != comparable(field, local.payload[field]))
+        field: (mine: local.payload[field], theirs: remote[field]),
+  };
 }

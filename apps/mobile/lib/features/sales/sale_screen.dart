@@ -90,7 +90,7 @@ class _SaleScreenState extends ConsumerState<SaleScreen> {
                   style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
                   icon: const Icon(Icons.share_outlined),
                   label: Text(l10n.shareAction),
-                  onPressed: () => shareReceipt(context, ref, receipt, sale.number, _picture),
+                  onPressed: () => shareReceipt(context, ref, receipt.text, sale.number, _picture),
                 ),
               ),
               if (mayReturn && left && location != null) ...[

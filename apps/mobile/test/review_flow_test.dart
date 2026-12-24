@@ -103,7 +103,7 @@ void main() {
     expect(api.writes, isEmpty);
 
     await tap(tester, 'review-dismiss');
-    await enter(tester, 'review-note', ' Entered twice ');
+    await enter(tester, 'reason-field', ' Entered twice ');
     await tap(tester, 'review-dismiss-confirm');
     expect(api.writes.single, {'op': 'dismiss', 'id': 'held-1', 'note': 'Entered twice'});
     expect(find.text('Dismissed. It stays in the log. Its return too.'), findsOneWidget);
@@ -175,7 +175,7 @@ void main() {
     await tap(tester, 'review-accept');
     expect(textOf(tester, 'review-refused'), 'This can’t be recorded any more. You can dismiss it.');
     await tap(tester, 'review-dismiss');
-    await enter(tester, 'review-note', 'Already entered');
+    await enter(tester, 'reason-field', 'Already entered');
     await tap(tester, 'review-dismiss-confirm');
 
     await openHeld(tester, 'held-held-3');
@@ -235,7 +235,7 @@ void main() {
     await pumpShop(tester, api: api);
     await openHeld(tester, 'held-held-1');
     await tap(tester, 'review-dismiss');
-    await enter(tester, 'review-note', 'Unreadable');
+    await enter(tester, 'reason-field', 'Unreadable');
     await tap(tester, 'review-dismiss-confirm');
     expect(find.text('Nothing to review.'), findsOneWidget);
   });
@@ -249,7 +249,7 @@ void main() {
       expect(find.text(l10n.reviewNoDiscount('Dawit')), findsOneWidget);
       await tap(tester, 'review-dismiss');
       expect(find.text(l10n.reviewDismissTitle), findsOneWidget);
-      await enter(tester, 'review-note', 'x');
+      await enter(tester, 'reason-field', 'x');
       await tap(tester, 'review-dismiss-confirm');
       expect(find.text(l10n.reviewNone), findsOneWidget);
     });

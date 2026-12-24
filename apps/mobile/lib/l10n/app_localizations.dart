@@ -3561,6 +3561,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} on credit'**
   String saleOnCredit(String amount);
+
+  /// No description provided for @debtOpeningAction.
+  ///
+  /// In en, this message translates to:
+  /// **'They already owed'**
+  String get debtOpeningAction;
+
+  /// No description provided for @debtOpeningHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What was in the notebook before Vexon. It can be entered once.'**
+  String get debtOpeningHelp;
+
+  /// No description provided for @debtCorrectAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct the debt'**
+  String get debtCorrectAction;
+
+  /// No description provided for @debtLess.
+  ///
+  /// In en, this message translates to:
+  /// **'They owe less'**
+  String get debtLess;
+
+  /// No description provided for @debtMore.
+  ///
+  /// In en, this message translates to:
+  /// **'They owe more'**
+  String get debtMore;
+
+  /// No description provided for @debtMistake.
+  ///
+  /// In en, this message translates to:
+  /// **'Mistake'**
+  String get debtMistake;
+
+  /// No description provided for @debtNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'This wasn’t saved. Try again.'**
+  String get debtNotSaved;
+
+  /// No description provided for @customerOpeningExists.
+  ///
+  /// In en, this message translates to:
+  /// **'What they already owed was entered before. Correct the debt instead.'**
+  String get customerOpeningExists;
+
+  /// No description provided for @paymentCancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this payment'**
+  String get paymentCancelAction;
+
+  /// No description provided for @paymentCancelMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is added back to what {name} owes. This can’t be undone.'**
+  String paymentCancelMessage(String amount, String name);
+
+  /// No description provided for @paymentCancelWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Say why it is cancelled.'**
+  String get paymentCancelWhy;
+
+  /// No description provided for @paymentCancelKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get paymentCancelKeep;
+
+  /// No description provided for @paymentCancelOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to cancel this payment.'**
+  String get paymentCancelOffline;
+
+  /// No description provided for @paymentCancelDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment cancelled.'**
+  String get paymentCancelDone;
+
+  /// No description provided for @paymentCancelAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment was already cancelled.'**
+  String get paymentCancelAlready;
+
+  /// No description provided for @statementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement'**
+  String get statementTitle;
+
+  /// No description provided for @statementThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get statementThisMonth;
+
+  /// No description provided for @statementLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get statementLastMonth;
+
+  /// No description provided for @statementAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get statementAll;
+
+  /// No description provided for @statementStart.
+  ///
+  /// In en, this message translates to:
+  /// **'At the start'**
+  String get statementStart;
+
+  /// No description provided for @statementEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'At the end'**
+  String get statementEnd;
+
+  /// No description provided for @statementGivenBack.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} given back'**
+  String statementGivenBack(String amount);
+
+  /// No description provided for @statementEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this period.'**
+  String get statementEmpty;
+
+  /// No description provided for @statementOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to make a statement.'**
+  String get statementOffline;
+
+  /// No description provided for @statementMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry made on this phone isn’t recorded yet, so it isn’t here.} other{{count} entries made on this phone aren’t recorded yet, so they aren’t here.}}'**
+  String statementMissing(int count);
+
+  /// No description provided for @conflictAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was changed on another phone too. Which one stays?'**
+  String conflictAsk(String name);
+
+  /// No description provided for @conflictMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours: {value}'**
+  String conflictMine(String value);
+
+  /// No description provided for @conflictTheirs.
+  ///
+  /// In en, this message translates to:
+  /// **'The other: {value}'**
+  String conflictTheirs(String value);
+
+  /// No description provided for @conflictNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get conflictNothing;
+
+  /// No description provided for @conflictKeepMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get conflictKeepMine;
+
+  /// No description provided for @conflictKeepTheirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the other'**
+  String get conflictKeepTheirs;
+
+  /// No description provided for @conflictPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get conflictPhone;
+
+  /// No description provided for @conflictNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get conflictNote;
+
+  /// No description provided for @conflictLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit limit'**
+  String get conflictLimit;
+
+  /// No description provided for @reviewNoCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'{person} didn’t have permission to sell on credit when this arrived.'**
+  String reviewNoCredit(String person);
+
+  /// No description provided for @syncDebtOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'What {name} already owed'**
+  String syncDebtOpening(String name);
+
+  /// No description provided for @syncDebtCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct what {name} owes'**
+  String syncDebtCorrect(String name);
 }
 
 class _AppLocalizationsDelegate

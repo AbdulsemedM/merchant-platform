@@ -10,7 +10,9 @@ import '../../core/api/error_text.dart';
 import '../../core/catalog/catalog.dart';
 import '../../core/sync/business_transport.dart';
 import '../../core/sync/classifier.dart';
+import '../../core/sync/customer_sync.dart' show changedByBoth;
 import '../../core/sync/entities.dart';
+import '../../core/utils/money.dart';
 import '../../l10n/app_localizations.dart';
 import '../admin/admin_common.dart';
 import '../catalog/catalog_providers.dart';
@@ -68,7 +70,10 @@ class SyncScreen extends ConsumerWidget {
           ),
           if (failed.isNotEmpty) ...[
             _Header(l10n.syncFailedTitle),
-            for (final o in failed) _OperationTile(operation: o, failed: true),
+            for (final o in failed)
+              o.status == SyncOperationStatus.conflict && o.entityName == SyncedEntity.customers
+                  ? _ConflictTile(key: ValueKey('sync-conflict-${o.id}'), operation: o)
+                  : _OperationTile(operation: o, failed: true),
           ],
           if (waiting.isNotEmpty) ...[
             _Header(l10n.syncWaitingTitle),
@@ -115,7 +120,9 @@ class _OperationTile extends ConsumerWidget {
     final person = ref.watch(accountsProvider).sessions[actor]?.user.name ?? l10n.syncSomeoneSignedOut;
     final made = l10n.syncMadeBy(person, _time(context, ref, operation.createdAt.toLocal()));
     final code = apiErrorCode(operation.lastError);
-    final reason = failed ? errorText(ApiException(operation.lastError?.httpStatus ?? 0, code ?? 'unknown', ''), l10n) : null;
+    final reason = failed
+        ? refusalText(ApiException(operation.lastError?.httpStatus ?? 0, code ?? 'unknown', ''), operation.entityName, l10n)
+        : null;
 
     return Card(
       key: ValueKey('sync-op-${operation.id}'),
@@ -197,6 +204,9 @@ class _OperationTile extends ConsumerWidget {
         return create ? l10n.syncAddCustomer(name) : l10n.syncChangeCustomer(name);
       case SyncedEntity.customerPayments:
         return l10n.customerPaymentNumber(operation.payload['number'] as String? ?? '');
+      case SyncedEntity.customerEntries:
+        final name = ref.watch(_catalogNameProvider((SyncedEntity.customers, operation.payload['customerId'] as String? ?? ''))).value?.name ?? '';
+        return operation.payload['kind'] == 'opening' ? l10n.syncDebtOpening(name) : l10n.syncDebtCorrect(name);
       default:
         return l10n.syncOtherChange;
     }
@@ -218,6 +228,85 @@ class _OperationTile extends ConsumerWidget {
         ),
       ) ??
       false;
+}
+
+/// The server's version a waiting change ran into.
+final _conflictProvider = FutureProvider.autoDispose.family<SyncConflict?, String>(
+  (ref, operationId) => ref.read(syncServiceProvider).conflict(operationId),
+);
+
+/// Two people changed the same detail of a customer (slice 6 spec §3.7):
+/// shows both, and asks which stays.
+class _ConflictTile extends ConsumerStatefulWidget {
+  const _ConflictTile({super.key, required this.operation});
+
+  final SyncOperation operation;
+
+  @override
+  ConsumerState<_ConflictTile> createState() => _ConflictTileState();
+}
+
+class _ConflictTileState extends ConsumerState<_ConflictTile> {
+  bool _busy = false;
+
+  Future<void> _settle({required bool keepMine}) async {
+    setState(() => _busy = true);
+    await ref.read(syncServiceProvider).settle(widget.operation, keepMine: keepMine);
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final conflict = ref.watch(_conflictProvider(widget.operation.id)).value;
+    if (conflict == null) return const SizedBox.shrink();
+    String shown(String field, Object? value) => switch (value) {
+      null => l10n.conflictNothing,
+      final int santim when field == 'creditLimitSantim' => l10n.moneyAmount(Money.format(santim)),
+      _ => '$value',
+    };
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.conflictAsk(conflict.remoteData?['name'] as String? ?? ''), style: theme.textTheme.titleMedium),
+            for (final MapEntry(key: field, value: change) in changedByBoth(widget.operation, conflict).entries) ...[
+              const SizedBox(height: 12),
+              Text(switch (field) {
+                'phone' => l10n.conflictPhone,
+                'note' => l10n.conflictNote,
+                'creditLimitSantim' => l10n.conflictLimit,
+                _ => l10n.customerNameLabel,
+              }, style: theme.textTheme.titleSmall),
+              Text(l10n.conflictMine(shown(field, change.mine))),
+              Text(l10n.conflictTheirs(shown(field, change.theirs))),
+            ],
+            const SizedBox(height: 8),
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
+              overflowAlignment: OverflowBarAlignment.end,
+              children: [
+                TextButton(
+                  key: const ValueKey('conflict-theirs'),
+                  onPressed: _busy ? null : () => _settle(keepMine: false),
+                  child: Text(l10n.conflictKeepTheirs),
+                ),
+                TextButton(
+                  key: const ValueKey('conflict-mine'),
+                  onPressed: _busy ? null : () => _settle(keepMine: true),
+                  child: Text(l10n.conflictKeepMine),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// The name of a catalog record or customer on this phone, for describing a waiting change.

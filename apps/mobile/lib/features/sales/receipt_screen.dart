@@ -78,7 +78,7 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
                   style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
                   icon: const Icon(Icons.share_outlined),
                   label: Text(l10n.shareAction),
-                  onPressed: () => shareReceipt(context, ref, receipt, sale.number, _picture),
+                  onPressed: () => shareReceipt(context, ref, receipt.text, sale.number, _picture),
                 ),
               ),
               const SizedBox(width: 12),
@@ -118,13 +118,14 @@ class _ReceiptScreenState extends ConsumerState<ReceiptScreen> {
   }
 }
 
-/// Asks for a picture or text, and shares [receipt]. [picture] is the key of
-/// the boundary around its [ReceiptView].
-Future<void> shareReceipt(BuildContext context, WidgetRef ref, Receipt receipt, String number, GlobalKey picture) async {
+/// Asks for a picture or text, and shares a receipt or a statement: [text],
+/// or the boundary with the key [picture], as a file called [name]. Without
+/// a [picture] it shares the text at once.
+Future<void> shareReceipt(BuildContext context, WidgetRef ref, String text, String name, GlobalKey? picture) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final sharer = ref.read(receiptSharerProvider);
-  final asImage = await showModalBottomSheet<bool>(
+  final asImage = picture == null ? false : await showModalBottomSheet<bool>(
     context: context,
     showDragHandle: true,
     builder: (context) => SafeArea(
@@ -150,9 +151,9 @@ Future<void> shareReceipt(BuildContext context, WidgetRef ref, Receipt receipt, 
   if (asImage == null) return;
   try {
     if (asImage) {
-      await sharer.image(await receiptPicture(picture), number);
+      await sharer.image(await receiptPicture(picture), name);
     } else {
-      await sharer.text(receipt.text);
+      await sharer.text(text);
     }
   } on Object catch (e, stack) {
     FlutterError.reportError(FlutterErrorDetails(exception: e, stack: stack, library: 'sales'));

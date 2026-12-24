@@ -24,6 +24,21 @@ class DateDisplay {
     }
   }
 
+  /// Local midnight at the start of [date]'s month in this calendar, or of
+  /// the month [ago] months before it. Pagume is a month too.
+  DateTime monthStart(DateTime date, {int ago = 0}) {
+    final local = date.toLocal();
+    switch (calendar) {
+      case CalendarSystem.ethiopian:
+        final e = EthiopianDate.fromGregorian(local);
+        final month = e.year * 13 + e.month - 1 - ago;
+        final first = EthiopianDate(month ~/ 13, month % 13 + 1, 1).toGregorian();
+        return DateTime(first.year, first.month, first.day);
+      case CalendarSystem.gregorian:
+        return DateTime(local.year, local.month - ago);
+    }
+  }
+
   /// `14:05`.
   String time(DateTime at) {
     final local = at.toLocal();

@@ -108,10 +108,8 @@ class Receipt {
     total: (label: l10n.moneyReceived, amount: l10n.moneyAmount(Money.format(payment.totalSantim))),
     payments: _payments(payment.payments, l10n),
     after: [
-      (
-        label: payment.owedAfterSantim < 0 ? l10n.receiptPaidAhead : l10n.receiptStillOwes,
-        amount: Money.format(payment.owedAfterSantim.abs()),
-      ),
+      if (payment.owedAfterSantim case final owed?)
+        (label: owed < 0 ? l10n.receiptPaidAhead : l10n.receiptStillOwes, amount: Money.format(owed.abs())),
     ],
     note: l10n.receiptNotFiscal,
   );

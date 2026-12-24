@@ -2134,4 +2134,142 @@ class AppLocalizationsEn extends AppLocalizations {
   String saleOnCredit(String amount) {
     return '$amount on credit';
   }
+
+  @override
+  String get debtOpeningAction => 'They already owed';
+
+  @override
+  String get debtOpeningHelp =>
+      'What was in the notebook before Vexon. It can be entered once.';
+
+  @override
+  String get debtCorrectAction => 'Correct the debt';
+
+  @override
+  String get debtLess => 'They owe less';
+
+  @override
+  String get debtMore => 'They owe more';
+
+  @override
+  String get debtMistake => 'Mistake';
+
+  @override
+  String get debtNotSaved => 'This wasn’t saved. Try again.';
+
+  @override
+  String get customerOpeningExists =>
+      'What they already owed was entered before. Correct the debt instead.';
+
+  @override
+  String get paymentCancelAction => 'Cancel this payment';
+
+  @override
+  String paymentCancelMessage(String amount, String name) {
+    return '$amount is added back to what $name owes. This can’t be undone.';
+  }
+
+  @override
+  String get paymentCancelWhy => 'Say why it is cancelled.';
+
+  @override
+  String get paymentCancelKeep => 'Keep it';
+
+  @override
+  String get paymentCancelOffline => 'Connect to cancel this payment.';
+
+  @override
+  String get paymentCancelDone => 'Payment cancelled.';
+
+  @override
+  String get paymentCancelAlready => 'This payment was already cancelled.';
+
+  @override
+  String get statementTitle => 'Statement';
+
+  @override
+  String get statementThisMonth => 'This month';
+
+  @override
+  String get statementLastMonth => 'Last month';
+
+  @override
+  String get statementAll => 'All';
+
+  @override
+  String get statementStart => 'At the start';
+
+  @override
+  String get statementEnd => 'At the end';
+
+  @override
+  String statementGivenBack(String amount) {
+    return '$amount given back';
+  }
+
+  @override
+  String get statementEmpty => 'Nothing in this period.';
+
+  @override
+  String get statementOffline => 'Connect to make a statement.';
+
+  @override
+  String statementMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count entries made on this phone aren’t recorded yet, so they aren’t here.',
+      one: '1 entry made on this phone isn’t recorded yet, so it isn’t here.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String conflictAsk(String name) {
+    return '$name was changed on another phone too. Which one stays?';
+  }
+
+  @override
+  String conflictMine(String value) {
+    return 'Yours: $value';
+  }
+
+  @override
+  String conflictTheirs(String value) {
+    return 'The other: $value';
+  }
+
+  @override
+  String get conflictNothing => 'none';
+
+  @override
+  String get conflictKeepMine => 'Keep mine';
+
+  @override
+  String get conflictKeepTheirs => 'Keep the other';
+
+  @override
+  String get conflictPhone => 'Phone number';
+
+  @override
+  String get conflictNote => 'Note';
+
+  @override
+  String get conflictLimit => 'Credit limit';
+
+  @override
+  String reviewNoCredit(String person) {
+    return '$person didn’t have permission to sell on credit when this arrived.';
+  }
+
+  @override
+  String syncDebtOpening(String name) {
+    return 'What $name already owed';
+  }
+
+  @override
+  String syncDebtCorrect(String name) {
+    return 'Correct what $name owes';
+  }
 }
