@@ -1,8 +1,8 @@
 # Slice 5 — Sales
 
-- **Status:** Draft for review, 2026-12-24. §11 lists what the product owner should decide; each item has a proposal.
+- **Status:** Ready to build. On 2026-12-24 the product owner left the decisions in §11 to the builder, so the proposals stand; any of them can still change.
 - **Date:** 2026-12-24
-- **Decisions used:** D-002, D-005, D-007, D-011, D-016 and D-028 (ADR 0001), D-018, D-021, D-023, D-024 (ADR 0002), D-029, D-031, D-033, D-034, D-039 (proposed for this slice, §11)
+- **Decisions used:** D-002, D-005, D-007, D-011, D-016 and D-028 (ADR 0001), D-018, D-021, D-023, D-024 (ADR 0002), D-029, D-031, D-033, D-034, D-039 (§11)
 - **Depends on:** slice 3 (prices, tax setting), slice 4 (stock ledger). **Followed by:** slice 6 (customers and credit), which lets a sale be paid later.
 
 ## 1. Goal
@@ -187,9 +187,9 @@ Under `/businesses/:bid`. Writes go through `SyncWrite` as commands.
 13. The receipt shares as an image and as text, in am, om and en.
 14. The speeds in §8, on a phone with 2 GB.
 
-## 11. Open items — for the product owner
+## 11. Decisions (2026-12-24)
 
-Each has a proposal, recorded together as D-039. The first three change what gets built, so they matter most.
+The proposals below stand (D-039), unless the product owner changes them. The first three change what gets built, so they matter most. Item 7 still needs an accountant before the pilot.
 
 1. **Reviewing held-back sales.** The roadmap has this in slice 10. *Proposal: build it here.* Until now a held-back command was a stock correction; from this slice it's a sale the customer already paid for, and without review it would be missing from stock and cash for months.
 2. **Bargaining.** *Proposal: a cashier can't change a set price unless the owner gives them `sales.discount`.* If cashiers in Merkato usually bargain, the Cashier template should include it instead.
