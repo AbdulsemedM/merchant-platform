@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/session/session_providers.dart';
+import '../../app/session/sync_providers.dart';
 import '../../core/api/models.dart';
 import '../../core/catalog/catalog.dart';
 import '../../core/sales/cart.dart';
@@ -114,7 +115,33 @@ class _SellScreenState extends ConsumerState<SellScreen> with StockPaging {
     final lines = pagedLines(locationId: locationId, text: _search.text, categoryId: _categoryId, activeOnly: true);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.homeSell)),
+      appBar: AppBar(
+        title: Text(l10n.homeSell),
+        actions: [
+          // Seldom changed, so it doesn't take a row from the products.
+          if (usable.length > 1)
+            PopupMenuButton<String>(
+              key: const ValueKey('sell-level'),
+              tooltip: l10n.sellPriceLevelLabel,
+              initialValue: level.id,
+              onSelected: (v) => _chooseLevel(v, cart),
+              itemBuilder: (_) => [for (final l in usable) PopupMenuItem(key: ValueKey('sell-level-${l.id}'), value: l.id, child: Text(levelLabel(l, l10n)))],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 160),
+                      child: Text(levelLabel(level, l10n), overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium),
+                    ),
+                    const Icon(Icons.arrow_drop_down),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
       bottomNavigationBar: _CartBar(location: location),
       body: Column(
         children: [
@@ -127,43 +154,18 @@ class _SellScreenState extends ConsumerState<SellScreen> with StockPaging {
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             ),
-          if (locations.length > 1 || usable.length > 1)
+          if (locations.length > 1)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Row(
-                children: [
-                  if (locations.length > 1)
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        key: const ValueKey('sell-location'),
-                        initialValue: locationId,
-                        isExpanded: true,
-                        decoration: InputDecoration(labelText: l10n.stockLocationLabel),
-                        items: [for (final l in locations) DropdownMenuItem(value: l.id, child: Text(l.name, overflow: TextOverflow.ellipsis))],
-                        onChanged: (v) {
-                          if (v != null) ref.read(sellLocationProvider.notifier).choose(v);
-                        },
-                      ),
-                    ),
-                  if (locations.length > 1 && usable.length > 1) const SizedBox(width: 12),
-                  if (usable.length > 1)
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        // The level is the cart's: another cart shows its own.
-                        key: ValueKey('sell-level-${level.id}'),
-                        initialValue: level.id,
-                        isExpanded: true,
-                        decoration: InputDecoration(labelText: l10n.sellPriceLevelLabel),
-                        items: [
-                          for (final l in usable)
-                            DropdownMenuItem(value: l.id, child: Text(levelLabel(l, l10n), overflow: TextOverflow.ellipsis)),
-                        ],
-                        onChanged: (v) {
-                          if (v != null) _chooseLevel(v, cart);
-                        },
-                      ),
-                    ),
-                ],
+              child: DropdownButtonFormField<String>(
+                key: const ValueKey('sell-location'),
+                initialValue: locationId,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: l10n.stockLocationLabel),
+                items: [for (final l in locations) DropdownMenuItem(value: l.id, child: Text(l.name, overflow: TextOverflow.ellipsis))],
+                onChanged: (v) {
+                  if (v != null) ref.read(sellLocationProvider.notifier).choose(v);
+                },
               ),
             ),
           Padding(
@@ -207,31 +209,34 @@ class _SellScreenState extends ConsumerState<SellScreen> with StockPaging {
               onRetry: () => ref.invalidate(stockLinesProvider),
               data: (list) => list.isEmpty
                   ? Center(child: Text(_search.text.isEmpty && _categoryId == null ? l10n.productsEmpty : l10n.productsNoMatch))
-                  : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                      itemCount: list.length,
-                      itemBuilder: (context, i) {
-                        showingLine(i, list.length);
-                        final product = list[i].product;
-                        return _ProductTile(
-                          line: list[i],
-                          showStock: access.canViewStock(locationId),
-                          unit: tapUnit(product, prices, level.id, locationId),
-                          priceOf: (u) => prices.applies(u.id, level.id, locationId),
-                          inCart: [
-                            for (final l in cart?.lines ?? const <CartLine>[])
-                              if (l.product.id == product.id) l,
-                          ],
-                          onAdd: (u) => _add(
-                            product,
-                            u,
-                            locationId: locationId,
-                            levelId: level.id,
-                            cart: cart,
-                            setPrice: prices.applies(u.id, level.id, locationId),
-                          ),
-                        );
-                      },
+                  : RefreshIndicator(
+                      onRefresh: () => ref.read(syncServiceProvider).syncNow(),
+                      child: ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                        itemCount: list.length,
+                        itemBuilder: (context, i) {
+                          showingLine(i, list.length);
+                          final product = list[i].product;
+                          return _ProductTile(
+                            line: list[i],
+                            showStock: access.canViewStock(locationId),
+                            unit: tapUnit(product, prices, level.id, locationId),
+                            priceOf: (u) => prices.applies(u.id, level.id, locationId),
+                            inCart: [
+                              for (final l in cart?.lines ?? const <CartLine>[])
+                                if (l.product.id == product.id) l,
+                            ],
+                            onAdd: (u) => _add(
+                              product,
+                              u,
+                              locationId: locationId,
+                              levelId: level.id,
+                              cart: cart,
+                              setPrice: prices.applies(u.id, level.id, locationId),
+                            ),
+                          );
+                        },
+                      ),
                     ),
             ),
           ),

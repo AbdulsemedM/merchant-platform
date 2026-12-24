@@ -289,6 +289,23 @@ void main() {
     expect(textOf(tester, 'pay-due'), '95.00 Birr');
   });
 
+  testWidgets('another price level prices the cart again, without calling it a change, and is remembered', (tester) async {
+    final api = shopApi();
+    seedPrice(api, 'oil-bottle', 9000, level: 'pl-wholesale');
+    await pumpShop(tester, api: api);
+    await tap(tester, 'home-sell');
+    await tap(tester, 'sell-oil');
+    await tap(tester, 'sell-level');
+    await tap(tester, 'sell-level-pl-wholesale');
+    expect(textOf(tester, 'cart-total'), '90.00 Birr');
+    await tap(tester, 'sell-pay');
+    await tap(tester, 'pay-complete');
+    await tap(tester, 'receipt-new-sale');
+    expect(find.text('Wholesale'), findsOneWidget);
+    await syncNow(tester);
+    expect(api.sync.sales.values.single, containsPair('priceLevelId', 'pl-wholesale'));
+  });
+
   testWidgets('criterion 11: the cart survives locking and closing the app', (tester) async {
     final db = memoryDatabase();
     final api = await pumpShop(tester, db: db);
