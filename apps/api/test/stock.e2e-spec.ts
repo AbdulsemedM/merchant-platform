@@ -3,7 +3,7 @@ import { sql } from 'drizzle-orm';
 import type { App } from 'supertest/types.js';
 import { v7 as uuid } from 'uuid';
 import { TenantDb } from '../src/database/tenant-db.js';
-import { balanceId } from '../src/stock/stock.service.js';
+import { balanceId } from '../src/stock/ledger.js';
 import { createTestApp, FakeMailer, randomPhone, type Session, signUp } from './helpers.js';
 
 /** Slice 4 spec §10, the API side. */
@@ -381,18 +381,20 @@ describe('Stock (e2e, real database)', () => {
   describe('criterion 7: balances equal the sum of movements', () => {
     it('holds for every product and location', async () => {
       const db = app.get(TenantDb);
-      const rows = await db.anonymous((tx) =>
-        tx.execute(sql`
-          select count(*)::int as wrong from (
+      const rows = await db.anonymous(async (tx) => {
+        // As the owner role: row-level security would hide every row, and the check would pass on nothing.
+        await tx.execute(sql`reset role`);
+        return tx.execute(sql`
+          select count(*)::int as checked, count(*) filter (where x.quantity_milli <> x.total or x.version <> x.movements or x.quantity_milli <> x.last_balance)::int as wrong from (
             select b.location_id, b.product_id, b.quantity_milli, coalesce(sum(m.quantity_milli), 0) as total, b.version, count(m.id) as movements,
               (array_agg(m.balance_milli order by m.balance_version desc))[1] as last_balance
             from stock_balances b left join stock_movements m on m.location_id = b.location_id and m.product_id = b.product_id
             group by b.location_id, b.product_id, b.quantity_milli, b.version
-          ) x where x.quantity_milli <> x.total or x.version <> x.movements or x.quantity_milli <> x.last_balance`),
-      );
-      expect((rows as unknown as { rows: { wrong: number }[] }).rows?.[0]?.wrong ?? (rows as unknown as { wrong: number }[])[0].wrong).toBe(
-        0,
-      );
+          ) x`);
+      });
+      const [row] = (rows as unknown as { rows: { checked: number; wrong: number }[] }).rows;
+      expect(row.wrong).toBe(0);
+      expect(row.checked).toBeGreaterThan(5);
     });
   });
 });

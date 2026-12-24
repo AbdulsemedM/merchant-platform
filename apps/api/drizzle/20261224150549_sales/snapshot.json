@@ -1,0 +1,3378 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ac04d1d6-f6c5-46ea-8b19-bb0d7564ef4f",
+  "prevIds": [
+    "a2877709-47d3-4e47-bca5-2b1c80746fbe"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "payments"
+      ],
+      "writes": [
+        "s|tbl|public.payments",
+        "n|tbl|public.payments",
+        "e|tbl|public.payments",
+        "n|rel|public.payments",
+        "n|type|public.payments",
+        "n|rel|public.payments_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_lines"
+      ],
+      "writes": [
+        "s|tbl|public.sale_lines",
+        "n|tbl|public.sale_lines",
+        "e|tbl|public.sale_lines",
+        "n|rel|public.sale_lines",
+        "n|type|public.sale_lines",
+        "n|rel|public.sale_lines_pkey",
+        "n|rel|public.sale_lines_business_id_key",
+        "n|rel|public.sale_lines_position_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_return_lines"
+      ],
+      "writes": [
+        "s|tbl|public.sale_return_lines",
+        "n|tbl|public.sale_return_lines",
+        "e|tbl|public.sale_return_lines",
+        "n|rel|public.sale_return_lines",
+        "n|type|public.sale_return_lines",
+        "n|rel|public.sale_return_lines_pkey",
+        "n|rel|public.sale_return_lines_business_id_key",
+        "n|rel|public.sale_return_lines_once_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_returns"
+      ],
+      "writes": [
+        "s|tbl|public.sale_returns",
+        "n|tbl|public.sale_returns",
+        "e|tbl|public.sale_returns",
+        "n|rel|public.sale_returns",
+        "n|type|public.sale_returns",
+        "n|rel|public.sale_returns_pkey",
+        "n|rel|public.sale_returns_business_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "sales"
+      ],
+      "writes": [
+        "s|tbl|public.sales",
+        "n|tbl|public.sales",
+        "e|tbl|public.sales",
+        "n|rel|public.sales",
+        "n|type|public.sales",
+        "n|rel|public.sales_pkey",
+        "n|rel|public.sales_business_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "stock_movements",
+        "sale_line_id"
+      ],
+      "writes": [
+        "s|col|public.stock_movements.sale_line_id",
+        "n|col|public.stock_movements.sale_line_id",
+        "e|col|public.stock_movements.sale_line_id"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "stock_movements",
+        "return_line_id"
+      ],
+      "writes": [
+        "s|col|public.stock_movements.return_line_id",
+        "n|col|public.stock_movements.return_line_id",
+        "e|col|public.stock_movements.return_line_id"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "payments",
+        "payments_sale_idx"
+      ],
+      "writes": [
+        "s|idx|public.payments_sale_idx",
+        "n|idx|public.payments_sale_idx",
+        "e|idx|public.payments_sale_idx",
+        "n|rel|public.payments_sale_idx"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.sale_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "payments",
+        "payments_return_idx"
+      ],
+      "writes": [
+        "s|idx|public.payments_return_idx",
+        "n|idx|public.payments_return_idx",
+        "e|idx|public.payments_return_idx",
+        "n|rel|public.payments_return_idx"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.return_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "payments",
+        "payments_location_idx"
+      ],
+      "writes": [
+        "s|idx|public.payments_location_idx",
+        "n|idx|public.payments_location_idx",
+        "e|idx|public.payments_location_idx",
+        "n|rel|public.payments_location_idx"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|col|public.payments.location_id",
+        "n|col|public.payments.occurred_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sale_return_lines",
+        "sale_return_lines_sale_line_idx"
+      ],
+      "writes": [
+        "s|idx|public.sale_return_lines_sale_line_idx",
+        "n|idx|public.sale_return_lines_sale_line_idx",
+        "e|idx|public.sale_return_lines_sale_line_idx",
+        "n|rel|public.sale_return_lines_sale_line_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sale_return_lines",
+        "n|sch|public",
+        "n|col|public.sale_return_lines.sale_line_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sale_returns",
+        "sale_returns_sale_idx"
+      ],
+      "writes": [
+        "s|idx|public.sale_returns_sale_idx",
+        "n|idx|public.sale_returns_sale_idx",
+        "e|idx|public.sale_returns_sale_idx",
+        "n|rel|public.sale_returns_sale_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sale_returns",
+        "n|sch|public",
+        "n|col|public.sale_returns.sale_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sale_returns",
+        "sale_returns_number_idx"
+      ],
+      "writes": [
+        "s|idx|public.sale_returns_number_idx",
+        "n|idx|public.sale_returns_number_idx",
+        "e|idx|public.sale_returns_number_idx",
+        "n|rel|public.sale_returns_number_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sale_returns",
+        "n|sch|public",
+        "n|col|public.sale_returns.business_id",
+        "n|col|public.sale_returns.number"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sale_returns",
+        "sale_returns_counter_idx"
+      ],
+      "writes": [
+        "s|idx|public.sale_returns_counter_idx",
+        "n|idx|public.sale_returns_counter_idx",
+        "e|idx|public.sale_returns_counter_idx",
+        "n|rel|public.sale_returns_counter_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sale_returns",
+        "n|sch|public",
+        "n|col|public.sale_returns.business_id",
+        "n|col|public.sale_returns.device_id",
+        "n|col|public.sale_returns.counter"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sales",
+        "sales_location_idx"
+      ],
+      "writes": [
+        "s|idx|public.sales_location_idx",
+        "n|idx|public.sales_location_idx",
+        "e|idx|public.sales_location_idx",
+        "n|rel|public.sales_location_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|col|public.sales.location_id",
+        "n|col|public.sales.occurred_at",
+        "n|col|public.sales.id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sales",
+        "sales_number_idx"
+      ],
+      "writes": [
+        "s|idx|public.sales_number_idx",
+        "n|idx|public.sales_number_idx",
+        "e|idx|public.sales_number_idx",
+        "n|rel|public.sales_number_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|col|public.sales.business_id",
+        "n|col|public.sales.number"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "sales",
+        "sales_counter_idx"
+      ],
+      "writes": [
+        "s|idx|public.sales_counter_idx",
+        "n|idx|public.sales_counter_idx",
+        "e|idx|public.sales_counter_idx",
+        "n|rel|public.sales_counter_idx"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|col|public.sales.business_id",
+        "n|col|public.sales.device_id",
+        "n|col|public.sales.counter"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|fk|public.stock_movements.stock_movements_sale_line_fkey",
+        "n|fk|public.stock_movements.stock_movements_sale_line_fkey",
+        "e|fk|public.stock_movements.stock_movements_sale_line_fkey",
+        "n|con|public.stock_movements.stock_movements_sale_line_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|tbl|public.sale_lines",
+        "n|sch|public",
+        "n|col|public.stock_movements.business_id",
+        "n|col|public.stock_movements.sale_line_id",
+        "n|col|public.sale_lines.business_id",
+        "n|col|public.sale_lines.id",
+        "e|uniqueness|public.sale_lines.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|fk|public.stock_movements.stock_movements_return_line_fkey",
+        "n|fk|public.stock_movements.stock_movements_return_line_fkey",
+        "e|fk|public.stock_movements.stock_movements_return_line_fkey",
+        "n|con|public.stock_movements.stock_movements_return_line_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|tbl|public.sale_return_lines",
+        "n|sch|public",
+        "n|col|public.stock_movements.business_id",
+        "n|col|public.stock_movements.return_line_id",
+        "n|col|public.sale_return_lines.business_id",
+        "n|col|public.sale_return_lines.id",
+        "e|uniqueness|public.sale_return_lines.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "payments"
+      ],
+      "writes": [
+        "s|fk|public.payments.payments_business_id_businesses_id_fkey",
+        "n|fk|public.payments.payments_business_id_businesses_id_fkey",
+        "e|fk|public.payments.payments_business_id_businesses_id_fkey",
+        "n|con|public.payments.payments_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.payments.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "payments"
+      ],
+      "writes": [
+        "s|fk|public.payments.payments_actor_user_id_users_id_fkey",
+        "n|fk|public.payments.payments_actor_user_id_users_id_fkey",
+        "e|fk|public.payments.payments_actor_user_id_users_id_fkey",
+        "n|con|public.payments.payments_actor_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.payments.actor_user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "payments"
+      ],
+      "writes": [
+        "s|fk|public.payments.payments_device_id_devices_id_fkey",
+        "n|fk|public.payments.payments_device_id_devices_id_fkey",
+        "e|fk|public.payments.payments_device_id_devices_id_fkey",
+        "n|con|public.payments.payments_device_id_devices_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|tbl|public.devices",
+        "n|sch|public",
+        "n|col|public.payments.device_id",
+        "n|col|public.devices.id",
+        "e|uniqueness|public.devices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "payments"
+      ],
+      "writes": [
+        "s|fk|public.payments.payments_location_fkey",
+        "n|fk|public.payments.payments_location_fkey",
+        "e|fk|public.payments.payments_location_fkey",
+        "n|con|public.payments.payments_location_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|tbl|public.locations",
+        "n|sch|public",
+        "n|col|public.payments.business_id",
+        "n|col|public.payments.location_id",
+        "n|col|public.locations.business_id",
+        "n|col|public.locations.id",
+        "e|uniqueness|public.locations.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "payments"
+      ],
+      "writes": [
+        "s|fk|public.payments.payments_sale_fkey",
+        "n|fk|public.payments.payments_sale_fkey",
+        "e|fk|public.payments.payments_sale_fkey",
+        "n|con|public.payments.payments_sale_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|col|public.payments.business_id",
+        "n|col|public.payments.sale_id",
+        "n|col|public.sales.business_id",
+        "n|col|public.sales.id",
+        "e|uniqueness|public.sales.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "payments"
+      ],
+      "writes": [
+        "s|fk|public.payments.payments_return_fkey",
+        "n|fk|public.payments.payments_return_fkey",
+        "e|fk|public.payments.payments_return_fkey",
+        "n|con|public.payments.payments_return_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.payments",
+        "n|sch|public",
+        "n|tbl|public.sale_returns",
+        "n|sch|public",
+        "n|col|public.payments.business_id",
+        "n|col|public.payments.return_id",
+        "n|col|public.sale_returns.business_id",
+        "n|col|public.sale_returns.id",
+        "e|uniqueness|public.sale_returns.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_lines"
+      ],
+      "writes": [
+        "s|fk|public.sale_lines.sale_lines_business_id_businesses_id_fkey",
+        "n|fk|public.sale_lines.sale_lines_business_id_businesses_id_fkey",
+        "e|fk|public.sale_lines.sale_lines_business_id_businesses_id_fkey",
+        "n|con|public.sale_lines.sale_lines_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_lines",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.sale_lines.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_lines"
+      ],
+      "writes": [
+        "s|fk|public.sale_lines.sale_lines_sale_fkey",
+        "n|fk|public.sale_lines.sale_lines_sale_fkey",
+        "e|fk|public.sale_lines.sale_lines_sale_fkey",
+        "n|con|public.sale_lines.sale_lines_sale_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_lines",
+        "n|sch|public",
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|col|public.sale_lines.business_id",
+        "n|col|public.sale_lines.sale_id",
+        "n|col|public.sales.business_id",
+        "n|col|public.sales.id",
+        "e|uniqueness|public.sales.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_lines"
+      ],
+      "writes": [
+        "s|fk|public.sale_lines.sale_lines_product_fkey",
+        "n|fk|public.sale_lines.sale_lines_product_fkey",
+        "e|fk|public.sale_lines.sale_lines_product_fkey",
+        "n|con|public.sale_lines.sale_lines_product_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_lines",
+        "n|sch|public",
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.sale_lines.business_id",
+        "n|col|public.sale_lines.product_id",
+        "n|col|public.products.business_id",
+        "n|col|public.products.id",
+        "e|uniqueness|public.products.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_lines"
+      ],
+      "writes": [
+        "s|fk|public.sale_lines.sale_lines_unit_fkey",
+        "n|fk|public.sale_lines.sale_lines_unit_fkey",
+        "e|fk|public.sale_lines.sale_lines_unit_fkey",
+        "n|con|public.sale_lines.sale_lines_unit_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_lines",
+        "n|sch|public",
+        "n|tbl|public.product_units",
+        "n|sch|public",
+        "n|col|public.sale_lines.business_id",
+        "n|col|public.sale_lines.product_unit_id",
+        "n|col|public.product_units.business_id",
+        "n|col|public.product_units.id",
+        "e|uniqueness|public.product_units.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_return_lines"
+      ],
+      "writes": [
+        "s|fk|public.sale_return_lines.sale_return_lines_business_id_businesses_id_fkey",
+        "n|fk|public.sale_return_lines.sale_return_lines_business_id_businesses_id_fkey",
+        "e|fk|public.sale_return_lines.sale_return_lines_business_id_businesses_id_fkey",
+        "n|con|public.sale_return_lines.sale_return_lines_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_return_lines",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.sale_return_lines.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_return_lines"
+      ],
+      "writes": [
+        "s|fk|public.sale_return_lines.sale_return_lines_return_fkey",
+        "n|fk|public.sale_return_lines.sale_return_lines_return_fkey",
+        "e|fk|public.sale_return_lines.sale_return_lines_return_fkey",
+        "n|con|public.sale_return_lines.sale_return_lines_return_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_return_lines",
+        "n|sch|public",
+        "n|tbl|public.sale_returns",
+        "n|sch|public",
+        "n|col|public.sale_return_lines.business_id",
+        "n|col|public.sale_return_lines.return_id",
+        "n|col|public.sale_returns.business_id",
+        "n|col|public.sale_returns.id",
+        "e|uniqueness|public.sale_returns.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_return_lines"
+      ],
+      "writes": [
+        "s|fk|public.sale_return_lines.sale_return_lines_sale_line_fkey",
+        "n|fk|public.sale_return_lines.sale_return_lines_sale_line_fkey",
+        "e|fk|public.sale_return_lines.sale_return_lines_sale_line_fkey",
+        "n|con|public.sale_return_lines.sale_return_lines_sale_line_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_return_lines",
+        "n|sch|public",
+        "n|tbl|public.sale_lines",
+        "n|sch|public",
+        "n|col|public.sale_return_lines.business_id",
+        "n|col|public.sale_return_lines.sale_line_id",
+        "n|col|public.sale_lines.business_id",
+        "n|col|public.sale_lines.id",
+        "e|uniqueness|public.sale_lines.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_returns"
+      ],
+      "writes": [
+        "s|fk|public.sale_returns.sale_returns_business_id_businesses_id_fkey",
+        "n|fk|public.sale_returns.sale_returns_business_id_businesses_id_fkey",
+        "e|fk|public.sale_returns.sale_returns_business_id_businesses_id_fkey",
+        "n|con|public.sale_returns.sale_returns_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_returns",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.sale_returns.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_returns"
+      ],
+      "writes": [
+        "s|fk|public.sale_returns.sale_returns_actor_user_id_users_id_fkey",
+        "n|fk|public.sale_returns.sale_returns_actor_user_id_users_id_fkey",
+        "e|fk|public.sale_returns.sale_returns_actor_user_id_users_id_fkey",
+        "n|con|public.sale_returns.sale_returns_actor_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_returns",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.sale_returns.actor_user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_returns"
+      ],
+      "writes": [
+        "s|fk|public.sale_returns.sale_returns_device_id_devices_id_fkey",
+        "n|fk|public.sale_returns.sale_returns_device_id_devices_id_fkey",
+        "e|fk|public.sale_returns.sale_returns_device_id_devices_id_fkey",
+        "n|con|public.sale_returns.sale_returns_device_id_devices_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_returns",
+        "n|sch|public",
+        "n|tbl|public.devices",
+        "n|sch|public",
+        "n|col|public.sale_returns.device_id",
+        "n|col|public.devices.id",
+        "e|uniqueness|public.devices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_returns"
+      ],
+      "writes": [
+        "s|fk|public.sale_returns.sale_returns_sale_fkey",
+        "n|fk|public.sale_returns.sale_returns_sale_fkey",
+        "e|fk|public.sale_returns.sale_returns_sale_fkey",
+        "n|con|public.sale_returns.sale_returns_sale_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_returns",
+        "n|sch|public",
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|col|public.sale_returns.business_id",
+        "n|col|public.sale_returns.sale_id",
+        "n|col|public.sales.business_id",
+        "n|col|public.sales.id",
+        "e|uniqueness|public.sales.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sale_returns"
+      ],
+      "writes": [
+        "s|fk|public.sale_returns.sale_returns_location_fkey",
+        "n|fk|public.sale_returns.sale_returns_location_fkey",
+        "e|fk|public.sale_returns.sale_returns_location_fkey",
+        "n|con|public.sale_returns.sale_returns_location_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sale_returns",
+        "n|sch|public",
+        "n|tbl|public.locations",
+        "n|sch|public",
+        "n|col|public.sale_returns.business_id",
+        "n|col|public.sale_returns.location_id",
+        "n|col|public.locations.business_id",
+        "n|col|public.locations.id",
+        "e|uniqueness|public.locations.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sales"
+      ],
+      "writes": [
+        "s|fk|public.sales.sales_business_id_businesses_id_fkey",
+        "n|fk|public.sales.sales_business_id_businesses_id_fkey",
+        "e|fk|public.sales.sales_business_id_businesses_id_fkey",
+        "n|con|public.sales.sales_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.sales.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sales"
+      ],
+      "writes": [
+        "s|fk|public.sales.sales_actor_user_id_users_id_fkey",
+        "n|fk|public.sales.sales_actor_user_id_users_id_fkey",
+        "e|fk|public.sales.sales_actor_user_id_users_id_fkey",
+        "n|con|public.sales.sales_actor_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.sales.actor_user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sales"
+      ],
+      "writes": [
+        "s|fk|public.sales.sales_device_id_devices_id_fkey",
+        "n|fk|public.sales.sales_device_id_devices_id_fkey",
+        "e|fk|public.sales.sales_device_id_devices_id_fkey",
+        "n|con|public.sales.sales_device_id_devices_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|tbl|public.devices",
+        "n|sch|public",
+        "n|col|public.sales.device_id",
+        "n|col|public.devices.id",
+        "e|uniqueness|public.devices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sales"
+      ],
+      "writes": [
+        "s|fk|public.sales.sales_location_fkey",
+        "n|fk|public.sales.sales_location_fkey",
+        "e|fk|public.sales.sales_location_fkey",
+        "n|con|public.sales.sales_location_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|tbl|public.locations",
+        "n|sch|public",
+        "n|col|public.sales.business_id",
+        "n|col|public.sales.location_id",
+        "n|col|public.locations.business_id",
+        "n|col|public.locations.id",
+        "e|uniqueness|public.locations.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "sales"
+      ],
+      "writes": [
+        "s|fk|public.sales.sales_price_level_fkey",
+        "n|fk|public.sales.sales_price_level_fkey",
+        "e|fk|public.sales.sales_price_level_fkey",
+        "n|con|public.sales.sales_price_level_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.sales",
+        "n|sch|public",
+        "n|tbl|public.price_levels",
+        "n|sch|public",
+        "n|col|public.sales.business_id",
+        "n|col|public.sales.price_level_id",
+        "n|col|public.price_levels.business_id",
+        "n|col|public.price_levels.id",
+        "e|uniqueness|public.price_levels.business_id.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|ck|public.stock_movements.stock_movements_sale",
+        "n|ck|public.stock_movements.stock_movements_sale",
+        "e|ck|public.stock_movements.stock_movements_sale",
+        "n|con|public.stock_movements.stock_movements_sale"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|col|public.stock_movements.kind",
+        "n|col|public.stock_movements.sale_line_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|ck|public.stock_movements.stock_movements_return",
+        "n|ck|public.stock_movements.stock_movements_return",
+        "e|ck|public.stock_movements.stock_movements_return",
+        "n|con|public.stock_movements.stock_movements_return"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|col|public.stock_movements.kind",
+        "n|col|public.stock_movements.return_line_id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|ck|public.stock_movements.stock_movements_kind"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|col|public.stock_movements.kind",
+        "e|col|public.stock_movements.kind"
+      ],
+      "sqlHash": "00079e1d409aa4ba"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "payments",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "sale_lines",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "sale_return_lines",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "sale_returns",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "sales",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "sale_line_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "return_line_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "location_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "sale_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "return_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "method",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "amount_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "tendered_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "reference",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "actor_user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "occurred_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "sale_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "position",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "product_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "product_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "product_unit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "unit_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "unit_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "factor_milli",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "quantity_milli",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "list_price_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "server_price_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "price_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "price_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "amount_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "discount_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "tax_rate_bp",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "tax_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "total_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_return_lines",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_return_lines",
+        "name": "return_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_return_lines",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_return_lines",
+        "name": "sale_line_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_return_lines",
+        "name": "quantity_milli",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_return_lines",
+        "name": "restock",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_return_lines",
+        "name": "tax_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_return_lines",
+        "name": "total_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "sale_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "location_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "number",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "counter",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "number_repeated",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "tax_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "total_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "actor_user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "occurred_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "location_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "number",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "counter",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "number_repeated",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "price_level_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "discount_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "discount_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "tax_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "tax_included",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "tax_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "total_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "actor_user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "occurred_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "payments_sale_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "sale_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "payments_return_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "return_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "payments_location_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "location_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "occurred_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_return_lines",
+        "name": "sale_return_lines_sale_line_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "sale_line_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "sale_returns_sale_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "sale_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "sale_returns_number_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "business_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "number",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "sale_returns_counter_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "business_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "device_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "counter",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_location_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "location_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "occurred_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_number_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "business_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "number",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_counter_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "business_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "device_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "counter",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_sale_line_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "sale_line_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sale_lines",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_return_line_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "return_line_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sale_return_lines",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "payments_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "payments_actor_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "payments_device_id_devices_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "device_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "devices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "payments_location_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "location_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "locations",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "payments_sale_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "sale_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sales",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "payments_return_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "return_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sale_returns",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "sale_lines_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "sale_lines_sale_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "sale_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sales",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "sale_lines_product_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "product_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "products",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "sale_lines_unit_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "product_unit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "product_units",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_return_lines",
+        "name": "sale_return_lines_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_return_lines",
+        "name": "sale_return_lines_return_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "return_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sale_returns",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_return_lines",
+        "name": "sale_return_lines_sale_line_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "sale_line_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sale_lines",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "sale_returns_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "sale_returns_actor_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "sale_returns_device_id_devices_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "device_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "devices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "sale_returns_sale_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "sale_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "sales",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "sale_returns_location_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "location_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "locations",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_actor_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_device_id_devices_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "device_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "devices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_location_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "location_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "locations",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_price_level_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "price_level_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "price_levels",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "payments_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "sale_lines_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_return_lines",
+        "name": "sale_return_lines_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "sale_returns_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "sale_lines_business_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "sale_lines_position_key",
+        "nameExplicit": true,
+        "columns": [
+          "sale_id",
+          "position"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_return_lines",
+        "name": "sale_return_lines_business_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_return_lines",
+        "name": "sale_return_lines_once_key",
+        "nameExplicit": true,
+        "columns": [
+          "return_id",
+          "sale_line_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "sale_returns_business_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_business_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_sale",
+        "value": "(\"kind\" = 'sale') = (\"sale_line_id\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_return",
+        "value": "(\"kind\" = 'return') = (\"return_line_id\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "payments_method",
+        "value": "\"method\" in ('cash', 'telebirr', 'cbe_birr', 'bank', 'other')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "payments_for",
+        "value": "(\"sale_id\" is null) <> (\"return_id\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "payments_direction",
+        "value": "case when \"sale_id\" is not null then \"amount_santim\" > 0 else \"amount_santim\" < 0 end",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "payments",
+        "name": "payments_tendered",
+        "value": "\"tendered_santim\" is null or (\"method\" = 'cash' and \"tendered_santim\" >= \"amount_santim\")",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "sale_lines_quantity",
+        "value": "\"quantity_milli\" > 0 and \"factor_milli\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "sale_lines_unit_named",
+        "value": "(\"unit_key\" is null) <> (\"unit_name\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "sale_lines_amounts",
+        "value": "\"price_santim\" >= 0 and \"discount_santim\" between 0 and \"amount_santim\" and \"tax_santim\" >= 0 and \"total_santim\" >= \"tax_santim\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_lines",
+        "name": "sale_lines_tax_rate",
+        "value": "\"tax_rate_bp\" between 0 and 10000",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_return_lines",
+        "name": "sale_return_lines_amounts",
+        "value": "\"quantity_milli\" > 0 and \"tax_santim\" >= 0 and \"total_santim\" >= \"tax_santim\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sale_returns",
+        "name": "sale_returns_amounts",
+        "value": "\"tax_santim\" >= 0 and \"total_santim\" >= \"tax_santim\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "sales",
+        "name": "sales_amounts",
+        "value": "\"discount_santim\" >= 0 and \"tax_santim\" >= 0 and \"total_santim\" >= \"tax_santim\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"stock_movements\",\"stock_movements_kind\"]",
+      "set": {
+        "value": "\"kind\" in ('opening', 'adjustment', 'count', 'sale', 'return')"
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { AppError } from '../common/app-error.js';
 import { isUniqueViolation, pgConstraint } from '../database/errors.js';
-import { type Location, locations } from '../database/schema.js';
+import { type Location, locations, sales } from '../database/schema.js';
 import { TenantDb, type Tx } from '../database/tenant-db.js';
 import { audit } from './audit.js';
 import type { BusinessRequest } from './business-access.js';
@@ -95,7 +95,15 @@ export class LocationsService {
         if (baseVersion !== undefined && baseVersion !== before.version) {
           throw versionConflict(before.version, toLocationResponse(before));
         }
-        // Codes appear in transaction numbers; once sales exist (slice 5) a used code becomes fixed.
+        // Codes appear in sale numbers: once used, a code is fixed (slice 5 spec §4.5).
+        if (body.code !== undefined && body.code !== before.code) {
+          const [used] = await tx
+            .select({ id: sales.id })
+            .from(sales)
+            .where(and(eq(sales.businessId, businessId), eq(sales.locationId, locationId)))
+            .limit(1);
+          if (used) throw new AppError(HttpStatus.UNPROCESSABLE_ENTITY, 'location_code_used', 'Sales already use this code.');
+        }
 
         const [after] = await tx
           .update(locations)

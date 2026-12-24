@@ -8,10 +8,11 @@ import { sql } from 'drizzle-orm';
 import { bigint, check, foreignKey, integer, pgTable, primaryKey, text, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { products, productUnits } from './catalog.js';
 import { createdAt, tstz } from './columns.js';
+import { saleLines, saleReturnLines } from './sales.js';
 import { devices, users } from './identity.js';
 import { businesses, locations } from './tenancy.js';
 
-export const STOCK_MOVEMENT_KINDS = ['opening', 'adjustment', 'count'] as const;
+export const STOCK_MOVEMENT_KINDS = ['opening', 'adjustment', 'count', 'sale', 'return'] as const;
 export type StockMovementKind = (typeof STOCK_MOVEMENT_KINDS)[number];
 
 /** Why stock went out or came in (slice 4 spec §3.2). `other` needs a note. */
@@ -105,6 +106,9 @@ export const stockMovements = pgTable(
     unitCostSantim: bigint('unit_cost_santim', { mode: 'number' }),
     note: text('note'),
     countId: uuid('count_id'),
+    /** What sold it, or brought it back (slice 5 spec §4.4). */
+    saleLineId: uuid('sale_line_id'),
+    returnLineId: uuid('return_line_id'),
     /** The balance after this movement (history, spec §3.5). */
     balanceMilli: bigint('balance_milli', { mode: 'number' }).notNull(),
     /** The balance version this movement produced (spec §8): phones use it not to count it twice. */
@@ -145,12 +149,24 @@ export const stockMovements = pgTable(
       .where(sql`${t.kind} = 'opening'`),
     // History, in the order the balance changed. Unique: each movement makes one version.
     uniqueIndex('stock_movements_version_key').on(t.locationId, t.productId, t.balanceVersion),
-    check('stock_movements_kind', sql`${t.kind} in ('opening', 'adjustment', 'count')`),
+    check('stock_movements_kind', sql`${t.kind} in ('opening', 'adjustment', 'count', 'sale', 'return')`),
     check('stock_movements_nonzero', sql`${t.quantityMilli} <> 0`),
     check('stock_movements_unit_named', sql`(${t.unitKey} is null) <> (${t.unitName} is null)`),
     check('stock_movements_reason', sql`(${t.kind} = 'adjustment') = (${t.reason} is not null)`),
     check('stock_movements_cost', sql`${t.unitCostSantim} is null or (${t.kind} = 'opening' and ${t.unitCostSantim} >= 0)`),
     check('stock_movements_count', sql`(${t.kind} = 'count') = (${t.countId} is not null)`),
+    foreignKey({
+      name: 'stock_movements_sale_line_fkey',
+      columns: [t.businessId, t.saleLineId],
+      foreignColumns: [saleLines.businessId, saleLines.id],
+    }),
+    foreignKey({
+      name: 'stock_movements_return_line_fkey',
+      columns: [t.businessId, t.returnLineId],
+      foreignColumns: [saleReturnLines.businessId, saleReturnLines.id],
+    }),
+    check('stock_movements_sale', sql`(${t.kind} = 'sale') = (${t.saleLineId} is not null)`),
+    check('stock_movements_return', sql`(${t.kind} = 'return') = (${t.returnLineId} is not null)`),
   ],
 );
 

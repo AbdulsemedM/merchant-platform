@@ -6,8 +6,8 @@ import type { AuthUser } from '../auth/jwt-auth.provider.js';
 import { normalizePhone } from '../auth/identifier.js';
 import { AppError } from '../common/app-error.js';
 import { isUniqueViolation } from '../database/errors.js';
-import { type Business, businesses, locations, memberships } from '../database/schema.js';
-import { TenantDb } from '../database/tenant-db.js';
+import { type Business, businesses, locations, memberships, quarantinedCommands, saleReturns, sales } from '../database/schema.js';
+import { TenantDb, type Tx } from '../database/tenant-db.js';
 import { audit } from './audit.js';
 import { type BusinessRequest, ensureDeviceCode } from './business-access.js';
 import type { CreateBusinessBody, UpdateBusinessBody } from './business.schemas.js';
@@ -193,7 +193,7 @@ export class BusinessesService {
   /** The caller's own roles and effective permissions, for the app's offline cache. */
   async access(business: BusinessRequest) {
     const { access } = business;
-    const { locationIds, lockAfterMinutes } = await this.db.inBusiness(business.ctx, async (tx) => {
+    const { locationIds, lockAfterMinutes, lastNumber } = await this.db.inBusiness(business.ctx, async (tx) => {
       const rows = await tx
         .select({ id: locations.id })
         .from(locations)
@@ -202,7 +202,11 @@ export class BusinessesService {
         .select({ lockAfterMinutes: businesses.lockAfterMinutes })
         .from(businesses)
         .where(eq(businesses.id, business.ctx.businessId));
-      return { locationIds: rows.map((r) => r.id), lockAfterMinutes: b.lockAfterMinutes };
+      return {
+        locationIds: rows.map((r) => r.id),
+        lockAfterMinutes: b.lockAfterMinutes,
+        lastNumber: await highestCounter(tx, business.ctx.businessId, business.actor.deviceId),
+      };
     });
     const permissionsByLocation: Record<string, string[]> = {};
     for (const id of locationIds) {
@@ -216,6 +220,7 @@ export class BusinessesService {
       overrides: access.overrides,
       permissionsByLocation,
       deviceCode: formatDeviceCode(business.deviceCode),
+      lastNumber,
       lockAfterMinutes,
     };
   }
@@ -250,4 +255,21 @@ export class BusinessesService {
     }));
   }
 
+}
+
+/** The highest counter the phone has used in a number here, held-back commands included: it goes on from there (slice 5 spec §4.5). */
+async function highestCounter(tx: Tx, businessId: string, deviceId: string | null): Promise<number> {
+  if (deviceId === null) return 0;
+  const [row] = await tx
+    .select({
+      last: sql<string>`greatest(
+        (select coalesce(max(${sales.counter}), 0) from ${sales} where ${sales.businessId} = ${businessId} and ${sales.deviceId} = ${deviceId}),
+        (select coalesce(max(${saleReturns.counter}), 0) from ${saleReturns} where ${saleReturns.businessId} = ${businessId} and ${saleReturns.deviceId} = ${deviceId}),
+        (select coalesce(max(split_part(${quarantinedCommands.body} ->> 'number', '-', 3)::bigint), 0) from ${quarantinedCommands}
+          where ${quarantinedCommands.businessId} = ${businessId} and ${quarantinedCommands.deviceId} = ${deviceId}
+            and ${quarantinedCommands.entity} in ('sales', 'sale-returns')))`,
+    })
+    .from(businesses)
+    .where(eq(businesses.id, businessId));
+  return Number(row.last);
 }

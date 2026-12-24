@@ -100,7 +100,7 @@ When someone lost their permission or was deactivated while their phone was offl
 5. A location's code can't be changed once a sale or return used it.
 
 ### 4.6 Returns
-1. A return refers to one sale and to its lines. It gives back, for each line, the amount actually paid for that quantity after discount, with its tax. Each part is rounded half-up and never more than what is left of the line; the last part gives back exactly what is left, so rounding never leaves a santim.
+1. A return refers to one sale and to its lines. It gives back, for each line, the amount actually paid for that quantity after discount, with its tax. Each part is rounded half-up and never more than what is left of the line; the last part gives back exactly what is left, so rounding never leaves a santim. A phone that hadn't heard of another phone's return may round its part a santim differently; the server allows half a santim for each earlier return of that line.
 2. The returns of a line can't add up to more than was sold. The phone checks what it knows; if two phones returned the same goods offline, the second return is quarantined (`return_exceeds_sale`) instead of refused, because the money may already have been given back.
 3. A return can be made on any phone that has the sale. A sale made on another phone has to be opened online first.
 
@@ -127,9 +127,9 @@ All are per location. An owner can give any of the first four to one person (sli
 
 Tenant tables with `business_id` and an RLS policy in the same migration (ADR 0003). The app can insert and read, not update or delete.
 
-- `sales(id, business_id, location_id, number, number_repeated bool, price_level_id, discount_santim, discount_reason null, tax_name null, tax_included bool, tax_santim, total_santim, note null, actor_user_id, device_id, occurred_at, created_at)`. Indexed on `(location_id, occurred_at)` and `(business_id, number)`.
+- `sales(id, business_id, location_id, number, counter, number_repeated bool, price_level_id, discount_santim, discount_reason null, tax_name null, tax_included bool, tax_santim, total_santim, note null, actor_user_id, device_id, occurred_at, created_at)`. Indexed on `(location_id, occurred_at)` and `(business_id, number)`.
 - `sale_lines(id, sale_id, business_id, position, product_id, product_name, product_unit_id, unit_key null, unit_name null, factor_milli, quantity_milli, list_price_santim null, server_price_santim null, price_santim, price_reason null, amount_santim, discount_santim, tax_rate_bp, tax_santim, total_santim)`
-- `sale_returns(id, business_id, sale_id, location_id, number, number_repeated bool, reason, tax_santim, total_santim, actor_user_id, device_id, occurred_at, created_at)`
+- `sale_returns(id, business_id, sale_id, location_id, number, counter, number_repeated bool, reason, tax_santim, total_santim, actor_user_id, device_id, occurred_at, created_at)`
 - `sale_return_lines(id, return_id, business_id, sale_line_id, quantity_milli, restock bool, tax_santim, total_santim)`
 - `payments(id, business_id, location_id, sale_id null, return_id null, method, amount_santim, tendered_santim null, reference null, actor_user_id, device_id, occurred_at, created_at)`. The amount is positive for money in, negative for money given back. Exactly one of `sale_id` and `return_id`; slice 6 adds debt payments.
 - `stock_movements` gains the kinds `sale` and `return`, with `sale_line_id null` and `return_line_id null`, and checks that each kind has its own.
@@ -141,13 +141,14 @@ Under `/businesses/:bid`. Writes go through `SyncWrite` as commands.
 
 | Endpoint | Notes |
 |---|---|
-| `POST /sales` | A completed sale with its lines and payments. Answers the sale, its movements and the balances with their versions (slice 4 §8). `202` quarantined; `422 sale_math` (naming the first wrong amount), `payments_mismatch`, `product_not_found`, `unit_not_found`, `unit_factor`, `location_not_found`. |
-| `POST /sale-returns` | A return. `202` also for `return_exceeds_sale` and `sale_quarantined`; `422 sale_not_found`, `sale_math`. |
+| `POST /sales` | A completed sale with its lines and payments. Answers the sale, its movements and the balances with their versions (slice 4 §8). `202` quarantined; `422 sale_math` (naming the first wrong amount), `payments_mismatch`, `product_not_found`, `unit_not_found`, `unit_factor`, `location_not_found`, `price_level_not_found`, and slice 4's quantity errors. |
+| `POST /sale-returns` | A return. `202` also for `return_exceeds_sale` and `sale_quarantined`; `422 sale_not_found`, `sale_line_not_found`, `location_mismatch`, `sale_math`, `payments_mismatch`. Made at the sale's location. |
 | `GET /sales?locationId&from&to&number&before` | 50 at a time, newest first. One's own sales, or everyone's with `reports.location`. |
 | `GET /sales/:id` | A sale with its lines, payments and returns. |
 | `GET /quarantine` | What waits for review, oldest first. Owners. |
 | `POST /quarantine/:id/review` | `{ decision: 'accept' \| 'dismiss', note }`. Online only. `422 already_reviewed`. |
-| `GET /access` | Existing; gains `lastNumber` for this phone's code. |
+| `GET /access` | Existing; gains `lastNumber`: the highest counter this phone has used, held-back commands included. |
+| `PATCH /locations/:id` | Existing; gains `422 location_code_used` for a new code once a sale used the old one (§4.5). |
 
 ## 8. Mobile
 

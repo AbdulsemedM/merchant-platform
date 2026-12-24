@@ -1,94 +1,36 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
-import { v5 } from 'uuid';
-import { can, type MembershipAccess } from '../access/permissions.js';
+import { and, desc, eq, inArray, lt } from 'drizzle-orm';
+import { can } from '../access/permissions.js';
 import { audit } from '../business/audit.js';
 import type { BusinessRequest } from '../business/business-access.js';
 import { AppError } from '../common/app-error.js';
 import {
   locations,
-  type ProductUnit,
   productUnits,
   products,
-  type StockBalance,
   stockBalances,
   stockCountLines,
   stockCounts,
-  type StockMovement,
   stockMovements,
   users,
 } from '../database/schema.js';
 import { TenantDb, type Tx } from '../database/tenant-db.js';
 import { appendFeed, command, type FeedEntry, idempotent, type WriteRequest, type WriteResult } from '../sync/write.js';
+import {
+  assertFactor,
+  balanceFeed,
+  type BalanceResponse,
+  countMovementId,
+  lockBalance,
+  type MovementResponse,
+  recordMovement,
+  toBalanceResponse,
+  toBaseMilli,
+  toMovementResponse,
+  unitSnapshot,
+  unprocessable,
+} from './ledger.js';
 import type { CreateCountBody, CreateMovementBody, HistoryQuery } from './stock.schemas.js';
-
-/** Feed entity name, as phones pull it (`/sync/stock-balances/changes`). */
-export const STOCK_BALANCES = 'stock-balances';
-
-/**
- * Namespaces of derived ids. Never change them: phones derive the same
- * balance ids, and count movements are keyed by theirs.
- */
-const BALANCE_ID_NAMESPACE = '8b6f3d0e-2c47-4a1b-9e5d-7f2a6c9b1e30';
-const COUNT_MOVEMENT_NAMESPACE = 'c41e9a27-5d3b-4f8e-a6c0-2b7d9e1f4a58';
-
-/** A balance's id, from its location and product: the feed needs one per row. */
-export const balanceId = (locationId: string, productId: string) => v5(`${locationId}/${productId}`, BALANCE_ID_NAMESPACE);
-
-/** The movement a count line produced: the same on every retry of the count. */
-export const countMovementId = (countId: string, productId: string) => v5(`${countId}/${productId}`, COUNT_MOVEMENT_NAMESPACE);
-
-export const toBalanceResponse = (b: Pick<StockBalance, 'locationId' | 'productId' | 'quantityMilli' | 'version'>) => ({
-  id: balanceId(b.locationId, b.productId),
-  locationId: b.locationId,
-  productId: b.productId,
-  quantityMilli: b.quantityMilli,
-  version: b.version,
-});
-export type BalanceResponse = ReturnType<typeof toBalanceResponse>;
-
-/** A movement for someone with [access]: its cost only with `costs.view` at its location (§4.7). */
-export const toMovementResponse = (m: StockMovement, access: MembershipAccess, actorName: string | null = null) => ({
-  id: m.id,
-  locationId: m.locationId,
-  productId: m.productId,
-  kind: m.kind,
-  reason: m.reason,
-  quantityMilli: m.quantityMilli,
-  productUnitId: m.productUnitId,
-  unitKey: m.unitKey,
-  unitName: m.unitName,
-  factorMilli: m.factorMilli,
-  enteredMilli: m.enteredMilli,
-  unitCostSantim: can(access, 'costs.view', m.locationId) ? m.unitCostSantim : null,
-  note: m.note,
-  countId: m.countId,
-  balanceMilli: m.balanceMilli,
-  balanceVersion: m.balanceVersion,
-  actorUserId: m.actorUserId,
-  actorName,
-  deviceId: m.deviceId,
-  occurredAt: m.occurredAt.toISOString(),
-  createdAt: m.createdAt.toISOString(),
-});
-export type MovementResponse = ReturnType<typeof toMovementResponse>;
-
-/**
- * Thousandths of the base unit for [enteredMilli] thousandths of a unit of
- * [factorMilli] (ADR 0002). Exact or refused: no rounding, ever.
- */
-export function toBaseMilli(enteredMilli: number, factorMilli: number): number {
-  const product = BigInt(enteredMilli) * BigInt(factorMilli);
-  if (product % 1000n !== 0n) {
-    throw unprocessable('quantity_precision', 'This quantity is finer than a thousandth of the base unit.');
-  }
-  const base = product / 1000n;
-  if (base > BigInt(Number.MAX_SAFE_INTEGER)) throw unprocessable('quantity_too_large', 'This quantity is too large.');
-  return Number(base);
-}
-
-const unprocessable = (code: string, message: string, details?: Record<string, unknown>) =>
-  new AppError(HttpStatus.UNPROCESSABLE_ENTITY, code, message, details);
 
 /**
  * The stock ledger (slice 4 spec §4). Every write is a command (ADR 0001):
@@ -154,28 +96,19 @@ export class StockService {
                 );
               }
             }
-            const balance = await addToBalance(tx, businessId, body.locationId, body.productId, quantityMilli);
-            const [movement] = await tx
-              .insert(stockMovements)
-              .values({
-                id: body.id,
-                businessId,
-                locationId: body.locationId,
-                productId: body.productId,
-                kind: body.kind,
-                reason: body.kind === 'adjustment' ? body.reason : null,
-                quantityMilli,
-                ...unitSnapshot(unit, body.factorMilli),
-                enteredMilli: body.enteredMilli,
-                unitCostSantim: body.kind === 'opening' ? (body.unitCostSantim ?? null) : null,
-                note: body.note ?? null,
-                balanceMilli: balance.quantityMilli,
-                balanceVersion: balance.version,
-                actorUserId: business.actor.userId,
-                deviceId: business.actor.deviceId,
-                occurredAt: body.occurredAt,
-              })
-              .returning();
+            const { movement, balance } = await recordMovement(tx, business.actor, {
+              id: body.id,
+              locationId: body.locationId,
+              productId: body.productId,
+              kind: body.kind,
+              reason: body.kind === 'adjustment' ? body.reason : null,
+              quantityMilli,
+              ...unitSnapshot(unit, body.factorMilli),
+              enteredMilli: body.enteredMilli,
+              unitCostSantim: body.kind === 'opening' ? (body.unitCostSantim ?? null) : null,
+              note: body.note ?? null,
+              occurredAt: body.occurredAt,
+            });
             // The audit log keeps the whole movement, cost included.
             await audit(tx, business.actor, `stock.${body.kind}`, 'stock_movement', movement.id, null, movement);
             await appendFeed(tx, business.actor, [balanceFeed(balance)]);
@@ -287,27 +220,17 @@ export class StockService {
               const difference = countedMilli - line.expectedMilli;
               if (difference === 0) continue;
 
-              await lockBalance(tx, body.locationId, line.productId);
-              const balance = await addToBalance(tx, businessId, body.locationId, line.productId, difference);
-              const [movement] = await tx
-                .insert(stockMovements)
-                .values({
-                  id: countMovementId(body.id, line.productId),
-                  businessId,
-                  locationId: body.locationId,
-                  productId: line.productId,
-                  kind: 'count',
-                  quantityMilli: difference,
-                  ...unitSnapshot(unit, line.factorMilli),
-                  enteredMilli: line.enteredMilli,
-                  countId: body.id,
-                  balanceMilli: balance.quantityMilli,
-                  balanceVersion: balance.version,
-                  actorUserId: business.actor.userId,
-                  deviceId: business.actor.deviceId,
-                  occurredAt: body.finishedAt,
-                })
-                .returning();
+              const { movement, balance } = await recordMovement(tx, business.actor, {
+                id: countMovementId(body.id, line.productId),
+                locationId: body.locationId,
+                productId: line.productId,
+                kind: 'count',
+                quantityMilli: difference,
+                ...unitSnapshot(unit, line.factorMilli),
+                enteredMilli: line.enteredMilli,
+                countId: body.id,
+                occurredAt: body.finishedAt,
+              });
               movements.push(toMovementResponse(movement, business.access));
               balances.push(toBalanceResponse(balance));
               feed.push(balanceFeed(balance));
@@ -416,50 +339,3 @@ export class StockService {
     return row;
   }
 }
-
-/** One writer at a time per product and location: the opening check and the balance stay consistent. */
-async function lockBalance(tx: Tx, locationId: string, productId: string) {
-  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`stock:${locationId}:${productId}`}))`);
-}
-
-/** Adds [quantityMilli] to the balance, creating it at the first movement; raises its version by one. */
-async function addToBalance(tx: Tx, businessId: string, locationId: string, productId: string, quantityMilli: number) {
-  const [balance] = await tx
-    .insert(stockBalances)
-    .values({ businessId, locationId, productId, quantityMilli, version: 1 })
-    .onConflictDoUpdate({
-      target: [stockBalances.locationId, stockBalances.productId],
-      set: {
-        quantityMilli: sql`${stockBalances.quantityMilli} + ${quantityMilli}`,
-        version: sql`${stockBalances.version} + 1`,
-        updatedAt: new Date(),
-      },
-    })
-    .returning();
-  return balance;
-}
-
-/** The base unit is always 1000 thousandths; any other unit's factor is the phone's (ADR 0001 §8). */
-function assertFactor(unit: ProductUnit, line: { factorMilli: number }) {
-  if (unit.isBase && line.factorMilli !== unit.factorMilli) {
-    throw unprocessable('unit_factor', 'The base unit’s factor is 1000.', { productId: unit.productId });
-  }
-}
-
-/** The unit as the movement used it: its factor is the one sent, not today's. */
-const unitSnapshot = (unit: ProductUnit, factorMilli: number) => ({
-  productUnitId: unit.id,
-  unitKey: unit.unitKey,
-  unitName: unit.name,
-  factorMilli,
-});
-
-/** Balances go to the phones that may see their location (slice 2 spec §4.7). */
-const balanceFeed = (balance: StockBalance): FeedEntry => ({
-  entity: STOCK_BALANCES,
-  entityId: balanceId(balance.locationId, balance.productId),
-  op: 'upsert',
-  data: toBalanceResponse(balance),
-  version: balance.version,
-  locationId: balance.locationId,
-});

@@ -2,10 +2,10 @@ name: api
 
 on:
   pull_request:
-    paths: ['apps/api/**', 'packages/api-contract/**', 'infra/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/workflows/api.yml']
+    paths: ['apps/api/**', 'packages/**', 'infra/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/workflows/api.yml']
   push:
     branches: [main]
-    paths: ['apps/api/**', 'packages/api-contract/**', 'infra/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/workflows/api.yml']
+    paths: ['apps/api/**', 'packages/**', 'infra/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/workflows/api.yml']
 
 concurrency:
   group: api-${{ github.ref }}

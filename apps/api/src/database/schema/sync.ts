@@ -75,7 +75,7 @@ export const quarantinedCommands = pgTable(
       .notNull()
       .references(() => users.id),
     deviceId: uuid('device_id').references(() => devices.id),
-    /** `actor_deactivated` or `permission_denied`. */
+    /** A `QuarantineReason`: `actor_deactivated`, `permission_denied`, … */
     reason: text('reason').notNull(),
     details: jsonb('details'),
     occurredAt: tstz('occurred_at'),
