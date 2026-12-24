@@ -104,7 +104,7 @@ class _ProductStockScreenState extends ConsumerState<ProductStockScreen> {
       final now = {for (final m in next.value ?? const <StockMove>[]) m.id};
       if ((previous?.value ?? const <StockMove>[]).any((m) => !now.contains(m.id))) unawaited(_reload(quiet: true));
     });
-    final access = ref.watch(accessProvider).value;
+    final access = ref.watch(knownAccessProvider);
     final canAdjust = access?.canAdjustStock(widget.locationId) ?? false;
 
     if (line == null) {

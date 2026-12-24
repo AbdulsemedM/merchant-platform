@@ -42,7 +42,7 @@ class _StockScreenState extends ConsumerState<StockScreen> with StockPaging {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final access = ref.watch(accessProvider).value;
+    final access = ref.watch(knownAccessProvider);
     final locations = ref.watch(stockLocationsProvider);
     final chosen = ref.watch(stockLocationProvider);
     // The choice comes from access alone; the list knows which locations are active.
@@ -128,7 +128,11 @@ class _StockScreenState extends ConsumerState<StockScreen> with StockPaging {
                 hintText: l10n.productsSearchHint,
                 suffixIcon: _search.text.isEmpty
                     ? null
-                    : IconButton(icon: const Icon(Icons.clear), onPressed: () => setState(_search.clear)),
+                    : IconButton(
+                        icon: const Icon(Icons.clear),
+                        tooltip: l10n.searchClear,
+                        onPressed: () => setState(_search.clear),
+                      ),
               ),
             ),
           ),

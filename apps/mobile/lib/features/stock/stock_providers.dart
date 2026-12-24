@@ -1,9 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/localization/app_settings.dart';
+import '../../app/session/chosen_location.dart';
 import '../../app/session/session_providers.dart';
 import '../../core/api/models.dart';
 import '../../core/stock/stock.dart';
@@ -25,7 +23,7 @@ extension StockPermissions on BusinessAccess {
 
 /// Active locations whose stock the person may see, in the business's order.
 final stockLocationsProvider = Provider.autoDispose<List<Location>>((ref) {
-  final access = ref.watch(accessProvider).value;
+  final access = ref.watch(knownAccessProvider);
   if (access == null) return const [];
   return [
     for (final l in ref.watch(locationsProvider).value ?? const <Location>[])
@@ -33,41 +31,18 @@ final stockLocationsProvider = Provider.autoDispose<List<Location>>((ref) {
   ];
 });
 
-/// The location whose stock is shown: the one last chosen in this business,
-/// remembered on the phone, else the first the person may see. It depends
-/// on the person's access only, not on the location list, which changes
-/// with every rename: Home watches it (spec §3.4).
+/// The location whose stock is shown. Home watches it (spec §3.4).
 final stockLocationProvider = NotifierProvider.autoDispose<StockLocation, String?>(StockLocation.new);
 
-class StockLocation extends Notifier<String?> {
-  String _key(String businessId) => 'stock.location.$businessId';
-
+class StockLocation extends ChosenLocation {
   @override
-  String? build() {
-    final business = ref.watch(selectedBusinessProvider);
-    final visible = ref.watch(
-      accessProvider.select(
-        (a) => [
-          for (final e in (a.value?.permissionsByLocation ?? const <String, Set<String>>{}).entries)
-            if (e.value.contains('stock.view')) e.key,
-        ].join(','),
-      ),
-    );
-    if (business == null || visible.isEmpty) return null;
-    final ids = visible.split(',');
-    final saved = ref.read(sharedPreferencesProvider).getString(_key(business.id));
-    return ids.contains(saved) ? saved : ids.first;
-  }
-
-  void choose(String locationId) {
-    state = locationId;
-    final business = ref.read(selectedBusinessProvider);
-    if (business != null) unawaited(ref.read(sharedPreferencesProvider).setString(_key(business.id), locationId));
-  }
+  String get name => 'stock';
+  @override
+  String get permission => 'stock.view';
 }
 
 /// What the Stock list shows at a location.
-typedef StockQuery = ({String locationId, String text, String? categoryId, StockFilter filter, bool withoutStock, int limit});
+typedef StockQuery = ({String locationId, String text, String? categoryId, StockFilter filter, bool withoutStock, bool activeOnly, int limit});
 
 final stockLinesProvider = StreamProvider.autoDispose.family<List<StockLine>, StockQuery>(
   (ref, q) => ref
@@ -79,6 +54,7 @@ final stockLinesProvider = StreamProvider.autoDispose.family<List<StockLine>, St
         categoryId: q.categoryId,
         filter: q.filter,
         withoutStock: q.withoutStock,
+        activeOnly: q.activeOnly,
         limit: q.limit,
       ),
 );
@@ -96,8 +72,9 @@ mixin StockPaging<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     String? categoryId,
     StockFilter filter = StockFilter.all,
     bool withoutStock = false,
+    bool activeOnly = false,
   }) {
-    final key = (locationId, text, categoryId, filter, withoutStock);
+    final key = (locationId, text, categoryId, filter, withoutStock, activeOnly);
     if (key != _key) {
       _key = key;
       _limit = productPage;
@@ -109,6 +86,7 @@ mixin StockPaging<T extends ConsumerStatefulWidget> on ConsumerState<T> {
         categoryId: categoryId,
         filter: filter,
         withoutStock: withoutStock,
+        activeOnly: activeOnly,
         limit: _limit,
       )),
     );

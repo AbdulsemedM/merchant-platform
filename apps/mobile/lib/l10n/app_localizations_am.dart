@@ -57,7 +57,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get comingSoon => 'በቅርቡ ይመጣል';
 
   @override
-  String get todaySales => 'የዛሬ ሽያጭ';
+  String get todaySales => 'ዛሬ በዚህ ስልክ የተሸጠ';
 
   @override
   String moneyAmount(String amount) {
@@ -1346,4 +1346,192 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get stockKindReturn => 'ተመላሽ';
+
+  @override
+  String get searchClear => 'ፍለጋውን አጽዳ';
+
+  @override
+  String get sellNoLocation => 'በየትኛውም ቦታ መሸጥ አይችሉም። ባለቤቱን ይጠይቁ።';
+
+  @override
+  String sellNoCode(String location) {
+    return '$location ገና ኮድ የለውም። አንድ ጊዜ ከኢንተርኔት ጋር ይገናኙ፣ ከዚያ ይሽጡ።';
+  }
+
+  @override
+  String get sellPriceLevelLabel => 'የዋጋ ደረጃ';
+
+  @override
+  String sellInCart(String quantity) {
+    return '$quantity ተመርጧል';
+  }
+
+  @override
+  String get cartTitle => 'የተመረጡ ዕቃዎች';
+
+  @override
+  String cartItems(int count) {
+    return '$count ዕቃ';
+  }
+
+  @override
+  String get cartEmpty => 'እስካሁን የተመረጠ ዕቃ የለም።';
+
+  @override
+  String get cartClearAction => 'ሁሉንም አስወግድ';
+
+  @override
+  String get cartClearConfirm => 'የተመረጡት ዕቃዎች በሙሉ ይወገዱ?';
+
+  @override
+  String cartStockLeft(String quantity) {
+    return 'እዚህ የቀረው $quantity';
+  }
+
+  @override
+  String get cartStockNone => 'እዚህ አልቋል';
+
+  @override
+  String cartPriceChanged(String before, String price, String product) {
+    return 'የ$product ዋጋ አሁን $price ነው (ቀድሞ $before)';
+  }
+
+  @override
+  String cartPriceKeep(String before) {
+    return '$before ይቆይ';
+  }
+
+  @override
+  String get cartPriceSeen => 'እሺ';
+
+  @override
+  String get cartMore => 'አንድ ጨምር';
+
+  @override
+  String get cartLess => 'አንድ ቀንስ';
+
+  @override
+  String get cartRemove => 'አስወግድ';
+
+  @override
+  String get discountAction => 'ቅናሽ';
+
+  @override
+  String get discountAmount => 'መጠን';
+
+  @override
+  String get discountPercent => 'በመቶ';
+
+  @override
+  String get discountRemove => 'ቅናሹን አስወግድ';
+
+  @override
+  String get discountTooLarge => 'ቅናሹ ከድምሩ ይበልጣል።';
+
+  @override
+  String get discountNotAllowed =>
+      'ዋጋ መቀየር ወይም ቅናሽ መስጠት አይችሉም። ያስወግዷቸው ወይም ሥራ አስኪያጁን ይጠይቁ።';
+
+  @override
+  String get reasonOptional => 'ምክንያት (አማራጭ)';
+
+  @override
+  String get priceEnter => 'ዋጋ ያስገቡ';
+
+  @override
+  String priceForOne(String unit) {
+    return 'የ1 $unit ዋጋ';
+  }
+
+  @override
+  String priceUseSet(String price) {
+    return 'የተቀመጠውን ዋጋ ተጠቀም ($price)';
+  }
+
+  @override
+  String get amountTooLarge => 'መጠኑ በጣም ትልቅ ነው።';
+
+  @override
+  String get saleSubtotal => 'ንዑስ ድምር';
+
+  @override
+  String get saleTotal => 'ድምር';
+
+  @override
+  String get payAction => 'ክፍያ';
+
+  @override
+  String get payDue => 'የሚከፈለው';
+
+  @override
+  String get payCash => 'ጥሬ ገንዘብ';
+
+  @override
+  String get payTelebirr => 'ቴሌብር';
+
+  @override
+  String get payCbeBirr => 'ሲቢኢ ብር';
+
+  @override
+  String get payBank => 'የባንክ ዝውውር';
+
+  @override
+  String get payOther => 'ሌላ';
+
+  @override
+  String get payGiven => 'ደንበኛው የሰጡት';
+
+  @override
+  String get payChange => 'መልስ';
+
+  @override
+  String get payReference => 'የማጣቀሻ ቁጥር (አማራጭ)';
+
+  @override
+  String get payAdd => 'ክፍያ ጨምር';
+
+  @override
+  String get payRemove => 'ክፍያውን አስወግድ';
+
+  @override
+  String payStillDue(String amount) {
+    return 'ገና የሚከፈል፦ $amount';
+  }
+
+  @override
+  String payTooMuch(String amount) {
+    return '$amount ትርፍ';
+  }
+
+  @override
+  String get payComplete => 'ጨርስ';
+
+  @override
+  String get saleNotSaved => 'ሽያጩ አልተቀመጠም። እንደገና ይሞክሩ።';
+
+  @override
+  String get saleDone => 'ሽያጩ ተመዝግቧል';
+
+  @override
+  String get newSaleAction => 'አዲስ ሽያጭ';
+
+  @override
+  String get receiptNotFiscal => 'ይህ የግብር (ፊስካል) ደረሰኝ አይደለም።';
+
+  @override
+  String get shareAction => 'አጋራ';
+
+  @override
+  String get shareImage => 'በምስል';
+
+  @override
+  String get shareText => 'በጽሑፍ';
+
+  @override
+  String get shareFailed => 'ደረሰኙን ማጋራት አልተቻለም።';
+
+  @override
+  String priceSetIs(String price) {
+    return 'የተቀመጠው ዋጋ፦ $price';
+  }
 }

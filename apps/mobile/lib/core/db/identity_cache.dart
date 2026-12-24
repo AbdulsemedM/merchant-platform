@@ -90,19 +90,21 @@ class IdentityCache {
     }
   });
 
-  Future<BusinessAccess?> access(String userId, String businessId) async {
-    final row = await (_db.select(
-      _db.cachedAccess,
-    )..where((a) => a.userId.equals(userId) & a.businessId.equals(businessId))).getSingleOrNull();
-    if (row == null) return null;
-    return BusinessAccess.fromJson({
-      'membershipId': row.membershipId,
-      'businessWideRole': row.businessWideRole,
-      'permissionsByLocation': jsonDecode(row.permissionsByLocation),
-      'deviceCode': row.deviceCode,
-      'lockAfterMinutes': row.lockAfterMinutes,
-    });
-  }
+  Future<BusinessAccess?> access(String userId, String businessId) => _accessQuery(userId, businessId).getSingleOrNull();
+
+  /// [access], again each time it changes.
+  Stream<BusinessAccess?> watchAccess(String userId, String businessId) => _accessQuery(userId, businessId).watchSingleOrNull();
+
+  Selectable<BusinessAccess> _accessQuery(String userId, String businessId) =>
+      (_db.select(_db.cachedAccess)..where((a) => a.userId.equals(userId) & a.businessId.equals(businessId))).map(
+        (row) => BusinessAccess.fromJson({
+          'membershipId': row.membershipId,
+          'businessWideRole': row.businessWideRole,
+          'permissionsByLocation': jsonDecode(row.permissionsByLocation),
+          'deviceCode': row.deviceCode,
+          'lockAfterMinutes': row.lockAfterMinutes,
+        }),
+      );
 
   /// Whether [userId] is an owner of at least one business saved on this phone.
   Future<bool> isOwnerAnywhere(String userId) async {

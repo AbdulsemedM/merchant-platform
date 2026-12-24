@@ -199,7 +199,7 @@ abstract class AppLocalizations {
   /// No description provided for @todaySales.
   ///
   /// In en, this message translates to:
-  /// **'Today\'s sales'**
+  /// **'Sold today on this phone'**
   String get todaySales;
 
   /// An amount of money in Ethiopian Birr. amount is already formatted, e.g. 1,234.50
@@ -2463,6 +2463,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Return'**
   String get stockKindReturn;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get searchClear;
+
+  /// No description provided for @sellNoLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'You can’t sell at any location. Ask the owner.'**
+  String get sellNoLocation;
+
+  /// No description provided for @sellNoCode.
+  ///
+  /// In en, this message translates to:
+  /// **'{location} has no code yet. Connect to the internet once, then sell.'**
+  String sellNoCode(String location);
+
+  /// No description provided for @sellPriceLevelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Price level'**
+  String get sellPriceLevelLabel;
+
+  /// No description provided for @sellInCart.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} in the cart'**
+  String sellInCart(String quantity);
+
+  /// No description provided for @cartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cart'**
+  String get cartTitle;
+
+  /// No description provided for @cartItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String cartItems(int count);
+
+  /// No description provided for @cartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the cart yet.'**
+  String get cartEmpty;
+
+  /// No description provided for @cartClearAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty the cart'**
+  String get cartClearAction;
+
+  /// No description provided for @cartClearConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove everything from the cart?'**
+  String get cartClearConfirm;
+
+  /// No description provided for @cartStockLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} left here'**
+  String cartStockLeft(String quantity);
+
+  /// No description provided for @cartStockNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None left here'**
+  String get cartStockNone;
+
+  /// No description provided for @cartPriceChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The price of {product} is now {price} (was {before})'**
+  String cartPriceChanged(String before, String price, String product);
+
+  /// No description provided for @cartPriceKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {before}'**
+  String cartPriceKeep(String before);
+
+  /// No description provided for @cartPriceSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get cartPriceSeen;
+
+  /// No description provided for @cartMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one'**
+  String get cartMore;
+
+  /// No description provided for @cartLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Take one off'**
+  String get cartLess;
+
+  /// No description provided for @cartRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get cartRemove;
+
+  /// No description provided for @discountAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get discountAction;
+
+  /// No description provided for @discountAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get discountAmount;
+
+  /// No description provided for @discountPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Percent'**
+  String get discountPercent;
+
+  /// No description provided for @discountRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove discount'**
+  String get discountRemove;
+
+  /// No description provided for @discountTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The discount is more than the total.'**
+  String get discountTooLarge;
+
+  /// No description provided for @discountNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You can’t change prices or give discounts. Take them out, or ask a manager.'**
+  String get discountNotAllowed;
+
+  /// No description provided for @reasonOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get reasonOptional;
+
+  /// No description provided for @priceEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price'**
+  String get priceEnter;
+
+  /// No description provided for @priceForOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Price of 1 {unit}'**
+  String priceForOne(String unit);
+
+  /// No description provided for @priceUseSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the set price ({price})'**
+  String priceUseSet(String price);
+
+  /// No description provided for @amountTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'An amount is too large.'**
+  String get amountTooLarge;
+
+  /// No description provided for @saleSubtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get saleSubtotal;
+
+  /// No description provided for @saleTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get saleTotal;
+
+  /// No description provided for @payAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get payAction;
+
+  /// No description provided for @payDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount due'**
+  String get payDue;
+
+  /// No description provided for @payCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get payCash;
+
+  /// No description provided for @payTelebirr.
+  ///
+  /// In en, this message translates to:
+  /// **'telebirr'**
+  String get payTelebirr;
+
+  /// No description provided for @payCbeBirr.
+  ///
+  /// In en, this message translates to:
+  /// **'CBE Birr'**
+  String get payCbeBirr;
+
+  /// No description provided for @payBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get payBank;
+
+  /// No description provided for @payOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get payOther;
+
+  /// No description provided for @payGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Given by the customer'**
+  String get payGiven;
+
+  /// No description provided for @payChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get payChange;
+
+  /// No description provided for @payReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference (optional)'**
+  String get payReference;
+
+  /// No description provided for @payAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add payment'**
+  String get payAdd;
+
+  /// No description provided for @payRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove payment'**
+  String get payRemove;
+
+  /// No description provided for @payStillDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Still due: {amount}'**
+  String payStillDue(String amount);
+
+  /// No description provided for @payTooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} too much'**
+  String payTooMuch(String amount);
+
+  /// No description provided for @payComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get payComplete;
+
+  /// No description provided for @saleNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The sale wasn’t saved. Try again.'**
+  String get saleNotSaved;
+
+  /// No description provided for @saleDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale recorded'**
+  String get saleDone;
+
+  /// No description provided for @newSaleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'New sale'**
+  String get newSaleAction;
+
+  /// No description provided for @receiptNotFiscal.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a fiscal (tax) receipt.'**
+  String get receiptNotFiscal;
+
+  /// No description provided for @shareAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareAction;
+
+  /// No description provided for @shareImage.
+  ///
+  /// In en, this message translates to:
+  /// **'As an image'**
+  String get shareImage;
+
+  /// No description provided for @shareText.
+  ///
+  /// In en, this message translates to:
+  /// **'As text'**
+  String get shareText;
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt couldn’t be shared.'**
+  String get shareFailed;
+
+  /// No description provided for @priceSetIs.
+  ///
+  /// In en, this message translates to:
+  /// **'Set price: {price}'**
+  String priceSetIs(String price);
 }
 
 class _AppLocalizationsDelegate

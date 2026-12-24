@@ -58,7 +58,7 @@ class AppLocalizationsOm extends AppLocalizations {
   String get comingSoon => 'Dhiheenyatti ni dhufa';
 
   @override
-  String get todaySales => 'Gurgurtaa har\'aa';
+  String get todaySales => 'Har\'a bilbila kanaan kan gurgurame';
 
   @override
   String moneyAmount(String amount) {
@@ -1379,4 +1379,193 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get stockKindReturn => 'Deebi\'aa';
+
+  @override
+  String get searchClear => 'Barbaacha haqi';
+
+  @override
+  String get sellNoLocation =>
+      'Bakka kamittuu gurguruu hin dandeessan. Abbaa qabeenyaa gaafadhaa.';
+
+  @override
+  String sellNoCode(String location) {
+    return '$location ammallee koodii hin qabu. Yeroo tokko interneetiin walqunnamaatii gurguraa.';
+  }
+
+  @override
+  String get sellPriceLevelLabel => 'Sadarkaa gatii';
+
+  @override
+  String sellInCart(String quantity) {
+    return '$quantity filatameera';
+  }
+
+  @override
+  String get cartTitle => 'Meeshaalee filataman';
+
+  @override
+  String cartItems(int count) {
+    return 'Meeshaa $count';
+  }
+
+  @override
+  String get cartEmpty => 'Ammaaf meeshaan filatame hin jiru.';
+
+  @override
+  String get cartClearAction => 'Hunda haqi';
+
+  @override
+  String get cartClearConfirm => 'Meeshaaleen filataman hundi haa haqaman?';
+
+  @override
+  String cartStockLeft(String quantity) {
+    return 'Kan as hafe $quantity';
+  }
+
+  @override
+  String get cartStockNone => 'As dhumeera';
+
+  @override
+  String cartPriceChanged(String before, String price, String product) {
+    return 'Gatiin $product amma $price dha (duraan $before)';
+  }
+
+  @override
+  String cartPriceKeep(String before) {
+    return '$before haa turu';
+  }
+
+  @override
+  String get cartPriceSeen => 'Tole';
+
+  @override
+  String get cartMore => 'Tokko dabali';
+
+  @override
+  String get cartLess => 'Tokko hir’isi';
+
+  @override
+  String get cartRemove => 'Haqi';
+
+  @override
+  String get discountAction => 'Hir’isa';
+
+  @override
+  String get discountAmount => 'Hamma';
+
+  @override
+  String get discountPercent => 'Dhibbeentaa';
+
+  @override
+  String get discountRemove => 'Hir’isa haqi';
+
+  @override
+  String get discountTooLarge => 'Hir’isni ida’ama caala.';
+
+  @override
+  String get discountNotAllowed =>
+      'Gatii jijjiiruu ykn hir’isa kennuu hin dandeessan. Haqaa ykn hogganaa gaafadhaa.';
+
+  @override
+  String get reasonOptional => 'Sababa (filannoo)';
+
+  @override
+  String get priceEnter => 'Gatii galchaa';
+
+  @override
+  String priceForOne(String unit) {
+    return 'Gatii $unit 1';
+  }
+
+  @override
+  String priceUseSet(String price) {
+    return 'Gatii murtaa’e fayyadami ($price)';
+  }
+
+  @override
+  String get amountTooLarge => 'Hammi tokko baay’ee guddaa dha.';
+
+  @override
+  String get saleSubtotal => 'Ida’ama xiqqaa';
+
+  @override
+  String get saleTotal => 'Ida’ama';
+
+  @override
+  String get payAction => 'Kaffaltii';
+
+  @override
+  String get payDue => 'Kan kaffalamu';
+
+  @override
+  String get payCash => 'Maallaqa callaa';
+
+  @override
+  String get payTelebirr => 'telebirr';
+
+  @override
+  String get payCbeBirr => 'CBE Birr';
+
+  @override
+  String get payBank => 'Dabarsa baankii';
+
+  @override
+  String get payOther => 'Kan biraa';
+
+  @override
+  String get payGiven => 'Kan maamilaan kenne';
+
+  @override
+  String get payChange => 'Deebii';
+
+  @override
+  String get payReference => 'Lakkoofsa wabii (filannoo)';
+
+  @override
+  String get payAdd => 'Kaffaltii dabali';
+
+  @override
+  String get payRemove => 'Kaffaltii haqi';
+
+  @override
+  String payStillDue(String amount) {
+    return 'Kan hafe: $amount';
+  }
+
+  @override
+  String payTooMuch(String amount) {
+    return '$amount caaleera';
+  }
+
+  @override
+  String get payComplete => 'Xumuri';
+
+  @override
+  String get saleNotSaved => 'Gurgurtaan hin kuufamne. Irra deebi’aa yaalaa.';
+
+  @override
+  String get saleDone => 'Gurgurtaan galmaa’eera';
+
+  @override
+  String get newSaleAction => 'Gurgurtaa haaraa';
+
+  @override
+  String get receiptNotFiscal => 'Kun nagahee gibiraa (fiskaalaa) miti.';
+
+  @override
+  String get shareAction => 'Qoodi';
+
+  @override
+  String get shareImage => 'Akka suuraatti';
+
+  @override
+  String get shareText => 'Akka barreeffamaatti';
+
+  @override
+  String get shareFailed => 'Nagahee qooduun hin danda’amne.';
+
+  @override
+  String priceSetIs(String price) {
+    return 'Gatii murtaa’e: $price';
+  }
 }

@@ -21,6 +21,7 @@ abstract final class Routes {
   static const sync = '/settings/sync';
   static const products = '/products';
   static const stock = '/stock';
+  static const sell = '/sell';
   static const prices = '/products/prices';
   static const categories = '/settings/categories';
   static const priceLevels = '/settings/price-levels';

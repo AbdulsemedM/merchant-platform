@@ -400,6 +400,21 @@ class SalesStore {
     );
   }
 
+  /// What was sold on this phone since [from], less what was given back on
+  /// it since then: [actorId]'s only, when given (Home).
+  Stream<int> watchSoldSince(String businessId, DateTime from, {String? actorId}) {
+    final who = actorId == null ? '' : ' AND actor_user_id = ?3';
+    return _db
+        .customSelect(
+          'SELECT (SELECT COALESCE(SUM(total_santim), 0) FROM local_sales WHERE business_id = ?1 AND occurred_at >= ?2$who) '
+          '- (SELECT COALESCE(SUM(total_santim), 0) FROM local_returns WHERE business_id = ?1 AND occurred_at >= ?2$who) AS santim',
+          variables: [Variable(businessId), Variable(from), if (actorId != null) Variable(actorId)],
+          readsFrom: {_db.localSales, _db.localReturns},
+        )
+        .watchSingle()
+        .map((r) => r.read<int>('santim'));
+  }
+
   /// A sale made here with its returns made here; null for another phone's.
   Stream<Sale?> watchSale(String id) => _changes().asyncMap((_) => sale(id));
 
