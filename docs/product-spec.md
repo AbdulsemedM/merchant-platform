@@ -980,12 +980,13 @@ Most importantly, a merchant should be able to complete common daily tasks witho
 | D-036 | Each person has an email, phone (required) and password, and a PIN per phone. Sign in with email or phone and password; email codes only to create an account (owners and invited employees) and for a forgotten password; passwords of at least 6 characters | Confirmed (v0.5.4) — ADR 0004 |
 | D-037 | Pilot email through Gmail (`vexonmailservice@gmail.com`) with an app password; a transactional provider on Vexon's domain before launch | Confirmed for the pilot (v0.5.4) |
 | D-038 | Inventory: append-only movement ledger per location; counts recorded as differences; damaged/expired/lost as adjustment reasons; no count approval, batches or expiry in the pilot; low-stock level per product | Proposed (v0.5.5), going ahead unless changed |
+| D-039 | Sales: one append-only command per completed sale, recorded as made even if the catalog changed; paid in full until slice 6; returns as reversing commands with a new `sales.return` permission; quarantine review moves from slice 10 to slice 5 | Proposed (slice 5 spec §11), awaiting review |
 
 ------------------------------------------------------------------------
 
 ## 15. Immediate next step
 
-Slices 0 to 3 are built (open items are listed in each slice's spec, §11). Next: passwords (`docs/slices/01b-passwords.md`, decided on 2026-12-10), then slice 4.
+Slices 0 to 3 and passwords (1b) are built and merged. Slice 4 is built and in review; it still needs a run on a phone. Next: answers to the slice 5 spec's open items (`docs/slices/05-sales.md` §11), then slice 5.
 
 ------------------------------------------------------------------------
 
