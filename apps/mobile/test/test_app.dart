@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:stock_mobile/app/app.dart';
@@ -53,6 +55,9 @@ class FakeApi extends ApiClient {
 
   /// Thrown by [access] when set, e.g. `ApiException(403, 'access_removed', '')`.
   Exception? accessError;
+
+  /// [access] answers once this completes: a slow server.
+  Completer<void>? accessGate;
 
   @override
   Future<Challenge> startSignIn(String identifier, String language) async {
@@ -150,6 +155,7 @@ class FakeApi extends ApiClient {
   @override
   Future<BusinessAccess> access(String businessId) async {
     calls.add('access $businessId');
+    await accessGate?.future;
     if (offline) throw const NetworkException();
     if (accessError case final e?) throw e;
     return accessResult;
@@ -321,6 +327,7 @@ Future<FakeApi> pumpApp(
   PinVault? vault,
   AppDatabase? db,
   FakeBiometrics? biometrics,
+  List<Override> overrides = const [],
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final instance = await SharedPreferences.getInstance();
@@ -348,6 +355,7 @@ Future<FakeApi> pumpApp(
       connectivityProvider.overrideWithValue(null),
       // No timers left behind: no periodic sync, and triggers run on the next pump.
       syncTimingProvider.overrideWithValue(const SyncTiming(interval: null, debounce: Duration.zero)),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);

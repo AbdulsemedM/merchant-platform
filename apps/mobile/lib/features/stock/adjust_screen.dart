@@ -91,7 +91,7 @@ class _AdjustScreenState extends ConsumerState<AdjustScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final access = ref.watch(accessProvider).value;
+    final access = ref.watch(knownAccessProvider);
     final canCost = access?.can('prices.change', widget.locationId) ?? false;
     final line = ref.watch(stockLineProvider((locationId: widget.locationId, productId: widget.product.id))).value;
     final reasons = _direction == 'in' ? reasonsIn : reasonsOut;

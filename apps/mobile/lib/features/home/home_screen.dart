@@ -11,12 +11,13 @@ import '../../core/stock/stock.dart';
 import '../../core/utils/money.dart';
 import '../business/business_screens.dart';
 import '../../l10n/app_localizations.dart';
+import '../sales/sales_providers.dart';
 import '../stock/stock_providers.dart';
 import '../sync/sync_widgets.dart';
 
-/// Placeholder home: the selected business, today's date in the chosen
-/// calendar, a sample money figure, and the main action tiles (icon + short
-/// label). The tiles are wired up in later slices.
+/// Home: the selected business, today's date in the chosen calendar, what this
+/// phone sold today, and the main action tiles (icon + short label). Tiles
+/// of later slices say "coming soon".
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -31,10 +32,12 @@ class HomeScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     // Products below zero and low at the chosen location (slice 4 spec §3.4).
     final flags = ref.watch(stockFlagsProvider).value;
+    final now = DateTime.now();
+    final sold = business == null ? null : ref.watch(soldTodayProvider(DateTime(now.year, now.month, now.day))).value;
 
     // A null route is a later slice: it says "coming soon".
     final actions = <(String, IconData, String, String?)>[
-      ('sell', Icons.point_of_sale, l10n.homeSell, null),
+      ('sell', Icons.point_of_sale, l10n.homeSell, Routes.sell),
       ('products', Icons.sell, l10n.homeProducts, Routes.products),
       ('stock', Icons.inventory_2, l10n.homeStock, Routes.stock),
       ('money', Icons.payments, l10n.homeMoney, null),
@@ -79,14 +82,15 @@ class HomeScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${l10n.todayLabel} · ${settings.dateDisplay.format(DateTime.now())}',
+                    '${l10n.todayLabel} · ${settings.dateDisplay.format(now)}',
                     key: const ValueKey('today-date'),
                     style: theme.textTheme.titleMedium,
                   ),
                   const SizedBox(height: 12),
                   Text(l10n.todaySales, style: theme.textTheme.bodyLarge),
                   Text(
-                    l10n.moneyAmount(Money.format(0)),
+                    key: const ValueKey('sold-today'),
+                    l10n.moneyAmount(Money.format(sold ?? 0)),
                     style: theme.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ],

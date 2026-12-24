@@ -81,6 +81,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> with ProductPag
                     ? null
                     : IconButton(
                         icon: const Icon(Icons.clear),
+                        tooltip: l10n.searchClear,
                         onPressed: () => setState(_search.clear),
                       ),
               ),

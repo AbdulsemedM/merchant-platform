@@ -58,7 +58,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comingSoon => 'Coming soon';
 
   @override
-  String get todaySales => 'Today\'s sales';
+  String get todaySales => 'Sold today on this phone';
 
   @override
   String moneyAmount(String amount) {
@@ -1457,4 +1457,198 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stockKindReturn => 'Return';
+
+  @override
+  String get searchClear => 'Clear search';
+
+  @override
+  String get sellNoLocation => 'You can’t sell at any location. Ask the owner.';
+
+  @override
+  String sellNoCode(String location) {
+    return '$location has no code yet. Connect to the internet once, then sell.';
+  }
+
+  @override
+  String get sellPriceLevelLabel => 'Price level';
+
+  @override
+  String sellInCart(String quantity) {
+    return '$quantity in the cart';
+  }
+
+  @override
+  String get cartTitle => 'Cart';
+
+  @override
+  String cartItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cartEmpty => 'Nothing in the cart yet.';
+
+  @override
+  String get cartClearAction => 'Empty the cart';
+
+  @override
+  String get cartClearConfirm => 'Remove everything from the cart?';
+
+  @override
+  String cartStockLeft(String quantity) {
+    return '$quantity left here';
+  }
+
+  @override
+  String get cartStockNone => 'None left here';
+
+  @override
+  String cartPriceChanged(String before, String price, String product) {
+    return 'The price of $product is now $price (was $before)';
+  }
+
+  @override
+  String cartPriceKeep(String before) {
+    return 'Keep $before';
+  }
+
+  @override
+  String get cartPriceSeen => 'OK';
+
+  @override
+  String get cartMore => 'Add one';
+
+  @override
+  String get cartLess => 'Take one off';
+
+  @override
+  String get cartRemove => 'Remove';
+
+  @override
+  String get discountAction => 'Discount';
+
+  @override
+  String get discountAmount => 'Amount';
+
+  @override
+  String get discountPercent => 'Percent';
+
+  @override
+  String get discountRemove => 'Remove discount';
+
+  @override
+  String get discountTooLarge => 'The discount is more than the total.';
+
+  @override
+  String get discountNotAllowed =>
+      'You can’t change prices or give discounts. Take them out, or ask a manager.';
+
+  @override
+  String get reasonOptional => 'Reason (optional)';
+
+  @override
+  String get priceEnter => 'Enter a price';
+
+  @override
+  String priceForOne(String unit) {
+    return 'Price of 1 $unit';
+  }
+
+  @override
+  String priceUseSet(String price) {
+    return 'Use the set price ($price)';
+  }
+
+  @override
+  String get amountTooLarge => 'An amount is too large.';
+
+  @override
+  String get saleSubtotal => 'Subtotal';
+
+  @override
+  String get saleTotal => 'Total';
+
+  @override
+  String get payAction => 'Pay';
+
+  @override
+  String get payDue => 'Amount due';
+
+  @override
+  String get payCash => 'Cash';
+
+  @override
+  String get payTelebirr => 'telebirr';
+
+  @override
+  String get payCbeBirr => 'CBE Birr';
+
+  @override
+  String get payBank => 'Bank transfer';
+
+  @override
+  String get payOther => 'Other';
+
+  @override
+  String get payGiven => 'Given by the customer';
+
+  @override
+  String get payChange => 'Change';
+
+  @override
+  String get payReference => 'Reference (optional)';
+
+  @override
+  String get payAdd => 'Add payment';
+
+  @override
+  String get payRemove => 'Remove payment';
+
+  @override
+  String payStillDue(String amount) {
+    return 'Still due: $amount';
+  }
+
+  @override
+  String payTooMuch(String amount) {
+    return '$amount too much';
+  }
+
+  @override
+  String get payComplete => 'Complete';
+
+  @override
+  String get saleNotSaved => 'The sale wasn’t saved. Try again.';
+
+  @override
+  String get saleDone => 'Sale recorded';
+
+  @override
+  String get newSaleAction => 'New sale';
+
+  @override
+  String get receiptNotFiscal => 'This is not a fiscal (tax) receipt.';
+
+  @override
+  String get shareAction => 'Share';
+
+  @override
+  String get shareImage => 'As an image';
+
+  @override
+  String get shareText => 'As text';
+
+  @override
+  String get shareFailed => 'The receipt couldn’t be shared.';
+
+  @override
+  String priceSetIs(String price) {
+    return 'Set price: $price';
+  }
 }

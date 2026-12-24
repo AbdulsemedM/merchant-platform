@@ -67,6 +67,20 @@ class PricedLine {
   bool get priceOverridden => listPriceSantim != null && line.typedPriceSantim != null && line.typedPriceSantim != listPriceSantim;
 }
 
+/// The largest amount the server takes (`sales.schemas.ts`).
+const maxSantim = 10000000000000;
+
+/// Why a cart can't be paid yet.
+enum CartProblem {
+  empty,
+  missingPrice,
+  discountTooLarge,
+  amountTooLarge,
+
+  /// It has a changed price or a discount, and the person may not give one (§4.3).
+  notAllowed,
+}
+
 /// A cart with its amounts.
 @immutable
 class PricedCart {
@@ -82,6 +96,19 @@ class PricedCart {
   bool get missingPrice => lines.any((l) => l.priceSantim == null);
   bool get discountTooLarge => !missingPrice && amounts == null;
   bool get needsDiscountPermission => cart.discountSantim > 0 || lines.any((l) => l.priceOverridden);
+
+  /// What must change before it's paid by someone who may give a discount, or not.
+  CartProblem? problem({required bool mayDiscount}) {
+    if (lines.isEmpty) return CartProblem.empty;
+    if (missingPrice) return CartProblem.missingPrice;
+    if (lines.any((l) => lineAmount(l.priceSantim!, l.line.quantityMilli) > maxSantim)) return CartProblem.amountTooLarge;
+    if (discountTooLarge) return CartProblem.discountTooLarge;
+    if (amountSantim > maxSantim || amounts!.totalSantim > maxSantim) return CartProblem.amountTooLarge;
+    return needsDiscountPermission && !mayDiscount ? CartProblem.notAllowed : null;
+  }
+
+  /// Whether a set price changed and the person hasn't seen it (§3.2).
+  bool get priceChanged => lines.any((l) => l.changedFrom != null);
 
   /// The lines before discount, those without a price left out.
   int get amountSantim => lines.fold(0, (sum, l) => sum + (l.priceSantim == null ? 0 : lineAmount(l.priceSantim!, l.line.quantityMilli)));
@@ -196,6 +223,13 @@ class CartStore {
   Future<void> setQuantity(String lineId, int quantityMilli) =>
       _line(lineId).write(CartLinesCompanion(quantityMilli: Value(quantityMilli)));
 
+  /// Adds [milli] to the line's quantity, or takes it off, from what it is
+  /// now: two quick taps count twice. Never to zero or less ([remove] does that).
+  Future<void> changeQuantity(String lineId, int milli) => _db.transaction(() async {
+    final row = await (_db.select(_db.cartLines)..where((l) => l.id.equals(lineId))).getSingleOrNull();
+    if (row != null && row.quantityMilli + milli > 0) await setQuantity(lineId, row.quantityMilli + milli);
+  });
+
   /// Sells the line in [unit] instead, at its own price.
   Future<void> setUnit(String lineId, ProductUnit unit, {int? setPriceSantim}) => _line(lineId).write(
     CartLinesCompanion(
@@ -214,7 +248,18 @@ class CartStore {
   Future<void> priceSeen(String lineId, int? setPriceSantim) =>
       _line(lineId).write(CartLinesCompanion(seenPriceSantim: Value(setPriceSantim)));
 
-  Future<void> remove(String lineId) => (_db.delete(_db.cartLines)..where((l) => l.id.equals(lineId))).go();
+  /// Takes a line out. The last one takes the cart along, so its discount
+  /// doesn't wait there for the next customer.
+  Future<void> remove(String lineId) => _db.transaction(() async {
+    final row = await (_db.select(_db.cartLines)..where((l) => l.id.equals(lineId))).getSingleOrNull();
+    if (row == null) return;
+    await (_db.delete(_db.cartLines)..where((l) => l.id.equals(lineId))).go();
+    final left = await (_db.select(_db.cartLines)
+          ..where((l) => l.cartId.equals(row.cartId))
+          ..limit(1))
+        .get();
+    if (left.isEmpty) await clear(row.cartId);
+  });
 
   Future<void> setDiscount(String cartId, int discountSantim, {String? reason}) => _cart(cartId).write(
     CartsCompanion(discountSantim: Value(discountSantim), discountReason: Value(discountSantim == 0 ? null : reason)),

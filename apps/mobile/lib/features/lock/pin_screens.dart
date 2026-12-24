@@ -264,7 +264,11 @@ class _LockScreenState extends ConsumerState<LockScreen> {
       appBar: AppBar(
         title: Text(chosen == null ? l10n.lockTitle : l10n.pinEnterTitle),
         automaticallyImplyLeading: false,
-        leading: chosen == null ? null : IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => _choose(null)),
+        leading: chosen == null ? null : IconButton(
+                icon: const Icon(Icons.arrow_back),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => _choose(null),
+              ),
       ),
       body: SafeArea(
         child: ListView(

@@ -110,7 +110,7 @@ class _OpeningStockScreenState extends ConsumerState<OpeningStockScreen> with St
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final canCost = ref.watch(accessProvider).value?.can('prices.change', widget.locationId) ?? false;
+    final canCost = ref.watch(knownAccessProvider)?.can('prices.change', widget.locationId) ?? false;
     final lines = pagedLines(locationId: widget.locationId, text: _search.text, withoutStock: true);
 
     return Scaffold(

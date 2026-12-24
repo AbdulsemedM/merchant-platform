@@ -24,6 +24,12 @@ class DateDisplay {
     }
   }
 
+  /// `14:05`.
+  String time(DateTime at) {
+    final local = at.toLocal();
+    return '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+  }
+
   String get _lang => _ethiopianMonths.containsKey(languageCode) ? languageCode : 'en';
 
   static const Map<String, List<String>> _ethiopianMonths = {

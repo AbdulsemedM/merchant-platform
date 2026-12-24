@@ -120,7 +120,8 @@ class StockStore {
   /// The products of [businessId] with their stock at [locationId]: active
   /// ones, and archived ones still holding stock. Names starting with
   /// [query] first; at most [limit]. [withoutStock]: only active products
-  /// with no movement there yet (opening stock, §3.1).
+  /// with no movement there yet (opening stock, §3.1). [activeOnly]: no
+  /// archived products, for selling.
   Stream<List<StockLine>> watchLines(
     String businessId,
     String locationId, {
@@ -128,6 +129,7 @@ class StockStore {
     String? categoryId,
     StockFilter filter = StockFilter.all,
     bool withoutStock = false,
+    bool activeOnly = false,
     int? limit,
   }) {
     final q = normalizeName(query);
@@ -144,7 +146,13 @@ class StockStore {
         ..add(Variable('%${_escape(q)}%'))
         ..add(Variable('${_escape(code)}%'));
     }
-    where.add(withoutStock ? 'archived = 0 AND NOT has_stock' : '(archived = 0 OR qty <> 0)');
+    where.add(
+      withoutStock
+          ? 'archived = 0 AND NOT has_stock'
+          : activeOnly
+          ? 'archived = 0'
+          : '(archived = 0 OR qty <> 0)',
+    );
     switch (filter) {
       case StockFilter.all:
         break;

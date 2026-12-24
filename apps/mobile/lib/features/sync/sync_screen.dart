@@ -83,9 +83,9 @@ class SyncScreen extends ConsumerWidget {
 /// `10:42` today, else the date in the person's calendar and the time.
 String _time(BuildContext context, WidgetRef ref, DateTime t) {
   final now = DateTime.now();
-  final clock = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-  if (t.year == now.year && t.month == now.month && t.day == now.day) return clock;
-  return '${ref.read(appSettingsProvider).dateDisplay.format(t)} $clock';
+  final dates = ref.read(appSettingsProvider).dateDisplay;
+  if (t.year == now.year && t.month == now.month && t.day == now.day) return dates.time(t);
+  return '${dates.format(t)} ${dates.time(t)}';
 }
 
 class _Header extends StatelessWidget {

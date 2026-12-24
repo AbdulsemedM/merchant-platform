@@ -309,6 +309,8 @@ void main() {
         [for (final s in await p.sales.watchSales('b1', 'l1', from: from, number: number, actorId: actorId).first) s.id];
     expect(await ids(), ['new', 'unsent', 'old']);
     expect((await p.sales.watchSales('b1', 'l1').first).first.returnedSantim, 4750);
+    expect(await p.sales.watchSoldSince('b1', at).first, 9500 - 4750);
+    expect(await p.sales.watchSoldSince('b1', at, actorId: 'u2').first, 0);
     expect(await ids(from: DateTime.utc(2026, 12, 24)), ['new']);
     expect(await ids(number: 'd01-000002'), ['unsent']);
     expect(await ids(actorId: 'u2'), isEmpty);
@@ -402,6 +404,42 @@ void main() {
       expect((await priced(p, 9500, tax: vat)).amounts!.taxSantim, 1174);
       await (p.db.update(p.db.cachedProducts)).write(const CachedProductsCompanion(taxExempt: Value(true)));
       expect((await priced(p, 9500, tax: vat)).amounts!.taxSantim, 0);
+    });
+
+    test('quick taps all count, and the last line takes the cart and its discount along', () async {
+      final p = await phone();
+      await add(p);
+      var cart = (await p.carts.cart('l1', 'u1'))!;
+      final id = cart.lines.single.id;
+      await Future.wait([p.carts.changeQuantity(id, 1000), p.carts.changeQuantity(id, 1000), p.carts.changeQuantity(id, 1000)]);
+      expect((await p.carts.cart('l1', 'u1'))!.lines.single.quantityMilli, 4000);
+      await p.carts.changeQuantity(id, -4000);
+      expect((await p.carts.cart('l1', 'u1'))!.lines.single.quantityMilli, 4000, reason: 'never to nothing');
+
+      await add(p, unit: carton, set: 108000);
+      await p.carts.setDiscount(cart.id, 500, reason: 'Friend');
+      await p.carts.remove(id);
+      expect((await p.carts.cart('l1', 'u1'))!.discountSantim, 500);
+      cart = (await p.carts.cart('l1', 'u1'))!;
+      await p.carts.remove(cart.lines.single.id);
+      expect(await p.carts.cart('l1', 'u1'), isNull);
+    });
+
+    test('says why it can’t be paid', () async {
+      final p = await phone();
+      await add(p);
+      final cart = (await p.carts.cart('l1', 'u1'))!;
+      expect((await priced(p, 9500)).problem(mayDiscount: false), isNull);
+      expect((await priced(p, null)).problem(mayDiscount: true), CartProblem.missingPrice);
+      await p.carts.setDiscount(cart.id, 100);
+      expect((await priced(p, 9500)).problem(mayDiscount: false), CartProblem.notAllowed);
+      expect((await priced(p, 9500)).problem(mayDiscount: true), isNull);
+      await p.carts.setDiscount(cart.id, 9501);
+      expect((await priced(p, 9500)).problem(mayDiscount: true), CartProblem.discountTooLarge);
+      await p.carts.setPrice(cart.lines.single.id, maxSantim);
+      await p.carts.setQuantity(cart.lines.single.id, 9999999000);
+      expect((await priced(p, 9500)).problem(mayDiscount: true), CartProblem.amountTooLarge);
+      await p.carts.remove(cart.lines.single.id);
     });
 
     test('tells its watchers about every change', () async {

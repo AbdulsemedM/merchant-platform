@@ -259,6 +259,23 @@ final accessProvider = FutureProvider<BusinessAccess?>((ref) async {
   }
 });
 
+/// What the active person may do, as far as this phone knows: [accessProvider]'s
+/// answer, and until it comes, or when it fails, the copy saved here. So a
+/// slow connection doesn't hold up a sale. Never someone else's: while the
+/// answer for a new person loads, [accessProvider] still has the last one's.
+final knownAccessProvider = Provider<BusinessAccess?>((ref) {
+  final userId = ref.watch(accountsProvider.select((a) => a.activeUserId));
+  final businessId = ref.watch(selectedBusinessProvider.select((b) => b?.id));
+  if (userId == null || businessId == null) return null;
+  final saved = ref.watch(_savedAccessProvider((userId: userId, businessId: businessId)));
+  final fresh = ref.watch(accessProvider);
+  return fresh.isLoading || fresh.hasError ? saved.value : fresh.value;
+});
+
+final _savedAccessProvider = StreamProvider.autoDispose.family<BusinessAccess?, ({String userId, String businessId})>(
+  (ref, k) => ref.read(identityCacheProvider).watchAccess(k.userId, k.businessId),
+);
+
 /// How long without a touch before the app locks: the selected business's
 /// setting (from access, saved for offline), 5 minutes until it is known.
 final lockAfterProvider = Provider<Duration>(
