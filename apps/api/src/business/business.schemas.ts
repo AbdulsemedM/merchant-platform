@@ -59,6 +59,13 @@ export const businessResponse = z.object({
 export const lockAfterMinutes = z.number().int().min(1).max(60);
 
 export const updateBusinessSchema = z.strictObject({
+  name: name.optional(),
+  /** Can be changed, not removed (D-030). */
+  phone: z.string().trim().max(20).optional(),
+  /** These three are on receipts when set (slice 5 spec §3.4); `null` removes one. */
+  city: optionalText(80).nullable(),
+  address: optionalText(200).nullable(),
+  tin: optionalText(20).nullable(),
   lockAfterMinutes: lockAfterMinutes.optional(),
   pricesPerLocation: z.boolean().optional(),
   /** `null` turns the tax off. */

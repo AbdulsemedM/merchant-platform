@@ -225,9 +225,13 @@ export class BusinessesService {
     };
   }
 
-  /** Business settings only an owner changes (the route requires `business.owner`): lock time, prices by location, tax. */
+  /** What only an owner changes (the route requires `business.owner`): the business's details, lock time, prices by location, tax. */
   async update(business: BusinessRequest, body: UpdateBusinessBody, write: WriteRequest) {
     const { businessId } = business.ctx;
+    const phone = body.phone === undefined ? undefined : normalizePhone(body.phone);
+    if (phone === null) {
+      throw new AppError(HttpStatus.BAD_REQUEST, 'invalid_phone', 'Enter an Ethiopian mobile number (09… or 07…).');
+    }
     const baseVersion = write.baseVersion ?? body.version;
     return this.db.inBusiness(business.ctx, (tx) => idempotent(tx, business.actor, write, async () => {
       const where = eq(businesses.id, businessId);
@@ -238,6 +242,11 @@ export class BusinessesService {
       const [after] = await tx
         .update(businesses)
         .set({
+          name: body.name,
+          phone,
+          city: body.city,
+          address: body.address,
+          tin: body.tin,
           lockAfterMinutes: body.lockAfterMinutes,
           pricesPerLocation: body.pricesPerLocation,
           ...(body.tax === undefined

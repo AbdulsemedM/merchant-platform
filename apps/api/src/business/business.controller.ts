@@ -96,11 +96,15 @@ export class BusinessController {
     return this.businesses.access(business);
   }
 
-  /** Business settings: the app's lock time (slice 1 spec §3.3), prices by location and tax (slice 3 spec §4.5, §4.11). Owners only. */
+  /**
+   * The business's details, on receipts too (slice 5 spec §3.4), and its settings: the app's lock
+   * time (slice 1 spec §3.3), prices by location and tax (slice 3 spec §4.5, §4.11). Owners only.
+   */
   @Patch()
   @RequirePermission('business.owner')
   @SyncWrite()
   @ApiResponse({ status: 200, standardSchema: businessResponse })
+  @ApiResponse({ status: 400, standardSchema: errorBody, description: 'invalid_phone' })
   @ApiResponse({ status: 412, standardSchema: errorBody, description: 'version_conflict (details.current holds the current state)' })
   async updateBusiness(
     @CurrentBusiness() business: BusinessRequest,
