@@ -34,12 +34,22 @@ class CartLine {
 /// The unfinished cart of one person at one location (slice 5 spec §3.2).
 @immutable
 class Cart {
-  const Cart({required this.id, required this.priceLevelId, this.discountSantim = 0, this.discountReason, this.lines = const []});
+  const Cart({
+    required this.id,
+    required this.priceLevelId,
+    this.discountSantim = 0,
+    this.discountReason,
+    this.customerId,
+    this.lines = const [],
+  });
 
   final String id;
   final String priceLevelId;
   final int discountSantim;
   final String? discountReason;
+
+  /// Who is buying, once chosen (slice 6 spec §3.1).
+  final String? customerId;
   final List<CartLine> lines;
 }
 
@@ -165,6 +175,7 @@ class CartStore {
       priceLevelId: row.priceLevelId,
       discountSantim: row.discountSantim,
       discountReason: row.discountReason,
+      customerId: row.customerId,
       lines: [
         for (final l in lines)
           if (products[l.productId] case final product?)
@@ -264,6 +275,9 @@ class CartStore {
   Future<void> setDiscount(String cartId, int discountSantim, {String? reason}) => _cart(cartId).write(
     CartsCompanion(discountSantim: Value(discountSantim), discountReason: Value(discountSantim == 0 ? null : reason)),
   );
+
+  /// Sells to [customerId]; null: a walk-in customer.
+  Future<void> setCustomer(String cartId, String? customerId) => _cart(cartId).write(CartsCompanion(customerId: Value(customerId)));
 
   /// Sells at another price level. The person chose it, so no line says its price changed.
   Future<void> setPriceLevel(String cartId, String priceLevelId) => _db.transaction(() async {

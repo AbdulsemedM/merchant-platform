@@ -12,6 +12,7 @@ import '../../core/customers/customers.dart';
 import '../../core/sales/sales.dart';
 import '../../core/utils/money.dart';
 import '../../l10n/app_localizations.dart';
+import '../sales/sale_screen.dart';
 import '../sales/sales_screen.dart' show saleStatusText;
 import '../stock/stock_widgets.dart';
 import 'collect_screen.dart';
@@ -307,7 +308,11 @@ class _EntryTile extends ConsumerWidget {
           ],
         ),
       ),
-      onTap: e.kind == 'payment' ? onOpen : null,
+      onTap: switch (e.kind) {
+        'payment' => onOpen,
+        'sale' => () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SaleScreen(saleId: e.id))),
+        _ => null,
+      },
     );
   }
 }

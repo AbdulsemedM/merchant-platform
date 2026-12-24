@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,7 @@ import '../../app/session/session_providers.dart';
 import '../../app/session/sync_providers.dart';
 import '../../core/api/models.dart';
 import '../../core/catalog/catalog.dart';
+import '../../core/customers/customers.dart';
 import '../../core/sales/sale_math.dart';
 import '../../core/sales/sales.dart';
 import '../../core/utils/money.dart';
@@ -15,6 +17,7 @@ import '../../core/utils/quantity.dart';
 import '../../l10n/app_localizations.dart';
 import '../admin/admin_common.dart';
 import '../catalog/catalog_providers.dart';
+import '../customers/customer_providers.dart';
 import '../stock/stock_widgets.dart';
 import 'sale_dialogs.dart';
 import 'sales_providers.dart';
@@ -22,6 +25,7 @@ import 'sales_providers.dart';
 /// Goods given back from a sale, and the money for them (slice 5 spec §3.5,
 /// §4.6): lines and quantities, whether they go back to stock, how the money
 /// goes back, and why. Returning everything cancels a sale made by mistake.
+/// From a customer, it's first taken off what they owe (slice 6 spec §3.4).
 class ReturnScreen extends ConsumerStatefulWidget {
   const ReturnScreen({super.key, required this.sale, required this.location});
 
@@ -49,6 +53,10 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
   };
   final _reason = TextEditingController();
   final _reference = TextEditingController();
+  final _offDebt = TextEditingController();
+
+  /// Whether the person chose how much is taken off the debt.
+  bool _offDebtTyped = false;
   late String _method = widget.sale.payments.firstOrNull?.method ?? 'cash';
   String? _reasonError;
   String? _error;
@@ -61,6 +69,7 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
     }
     _reason.dispose();
     _reference.dispose();
+    _offDebt.dispose();
     super.dispose();
   }
 
@@ -87,6 +96,21 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
   int _total(List<(SaleLine, int)> chosen) =>
       chosen.fold(0, (sum, c) => sum + returnAmounts(c.$1.sold, widget.sale.returnedOf(c.$1.id), c.$2).totalSantim);
 
+  /// What the customer owes: as this phone knows it, else what is left of the
+  /// sale's own credit, for someone who may not see customers.
+  int _owed(Customer? customer) {
+    final owed = customer?.owedSantim ?? widget.sale.creditSantim - widget.sale.creditedSantim;
+    return owed > 0 ? owed : 0;
+  }
+
+  /// How much of [total] is taken off the debt; null when what is typed can't be.
+  int? _creditOf(int total, Customer? customer) {
+    if (widget.sale.customerId == null) return 0;
+    if (!_offDebtTyped) return math.min(total, _owed(customer));
+    final typed = _offDebt.text.trim().isEmpty ? 0 : parseAmount(_offDebt.text);
+    return typed == null || typed > total ? null : typed;
+  }
+
   void _set(SaleLine l, int milli) => setState(() {
     _drafts[l.id]!.quantity.text = milli <= 0 ? '' : Quantity.format(milli).replaceAll(',', '');
     _error = null;
@@ -98,7 +122,7 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
     }
   }
 
-  Future<void> _save() async {
+  Future<void> _save(Customer? customer) async {
     final l10n = AppLocalizations.of(context);
     final chosen = _chosen(l10n);
     final reason = _reason.text.trim();
@@ -107,14 +131,15 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
       _reasonError = reason.isEmpty ? l10n.returnReasonRequired : null;
       _error = !wrong && chosen.isEmpty ? l10n.returnNothing : null;
     });
-    if (_busy || wrong || chosen.isEmpty || reason.isEmpty) return;
+    final total = _total(chosen);
+    final credit = _creditOf(total, customer);
+    if (_busy || wrong || chosen.isEmpty || reason.isEmpty || credit == null) return;
     final business = ref.read(selectedBusinessProvider);
     final accounts = ref.read(accountsProvider);
     final access = ref.read(knownAccessProvider);
     if (business == null || accounts.activeUserId == null || access == null) return;
     setState(() => _busy = true);
     final sync = ref.read(syncServiceProvider);
-    final total = _total(chosen);
     try {
       await sync.ready;
       await sync.sales.giveBack(
@@ -130,14 +155,15 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
         ],
         reason: reason,
         payments: [
-          if (total > 0)
+          if (total > credit)
             Payment(
               id: _paymentId,
               method: _method,
-              amountSantim: total,
+              amountSantim: total - credit,
               reference: _method == 'cash' || _reference.text.trim().isEmpty ? null : _reference.text.trim(),
             ),
         ],
+        creditSantim: credit,
         occurredAt: DateTime.now(),
       );
     } on Object catch (e, stack) {
@@ -160,6 +186,16 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final total = _total(_chosen(l10n));
+    final customerId = widget.sale.customerId;
+    final seesCustomers = ref.watch(knownAccessProvider)?.canSeeCustomers ?? false;
+    final customer = customerId == null || !seesCustomers ? null : ref.watch(customerProvider(customerId)).value;
+    final credit = _creditOf(total, customer);
+    // What the person didn't choose follows the lines.
+    if (!_offDebtTyped) {
+      final text = credit! == 0 ? '' : Money.format(credit).replaceAll(',', '');
+      if (_offDebt.text != text) _offDebt.text = text;
+    }
+    final money = total - (credit ?? 0);
 
     return PopScope(
       canPop: !_busy,
@@ -184,7 +220,7 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
                           fit: BoxFit.scaleDown,
                           alignment: AlignmentDirectional.centerEnd,
                           child: Text(
-                            l10n.moneyAmount(Money.format(total)),
+                            l10n.moneyAmount(Money.format(money)),
                             key: const ValueKey('return-total'),
                             style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
                           ),
@@ -199,7 +235,7 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
                       style: TextStyle(color: theme.colorScheme.error),
                     ),
                   const SizedBox(height: 8),
-                  SaveButton(key: const ValueKey('return-save'), busy: _busy, onPressed: _save, label: l10n.returnAction),
+                  SaveButton(key: const ValueKey('return-save'), busy: _busy, onPressed: () => _save(customer), label: l10n.returnAction),
                 ],
               ),
             ),
@@ -229,27 +265,46 @@ class _ReturnScreenState extends ConsumerState<ReturnScreen> {
               decoration: InputDecoration(labelText: l10n.returnReason, errorText: _reasonError, counterText: ''),
             ),
             const SizedBox(height: 16),
-            Text(l10n.returnGiveBack, style: theme.textTheme.titleMedium),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final m in paymentMethods)
-                  ChoiceChip(
-                    key: ValueKey('return-pay-$m'),
-                    label: Text(paymentLabel(m, l10n)),
-                    selected: _method == m,
-                    onSelected: (_) => setState(() => _method = m),
-                  ),
-              ],
-            ),
-            if (_method != 'cash') ...[
+            if (customerId != null) ...[
+              Text(widget.sale.customerName ?? '', style: theme.textTheme.titleMedium),
+              if (customer != null) Text(owedText(customer.owedSantim, l10n), key: const ValueKey('return-owed')),
               const SizedBox(height: 12),
               TextField(
-                key: const ValueKey('return-reference'),
-                controller: _reference,
-                maxLength: 100,
-                decoration: InputDecoration(labelText: l10n.payReference, counterText: ''),
+                key: const ValueKey('return-off-debt'),
+                controller: _offDebt,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: moneyInput,
+                onChanged: (_) => setState(() => _offDebtTyped = true),
+                decoration: InputDecoration(
+                  labelText: l10n.returnOffDebt,
+                  errorText: credit == null ? l10n.returnOffDebtMost(l10n.moneyAmount(Money.format(total))) : null,
+                ),
               ),
+              const SizedBox(height: 16),
+            ],
+            if (customerId == null || money > 0) ...[
+              Text(l10n.returnGiveBack, style: theme.textTheme.titleMedium),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final m in paymentMethods)
+                    ChoiceChip(
+                      key: ValueKey('return-pay-$m'),
+                      label: Text(paymentLabel(m, l10n)),
+                      selected: _method == m,
+                      onSelected: (_) => setState(() => _method = m),
+                    ),
+                ],
+              ),
+              if (_method != 'cash') ...[
+                const SizedBox(height: 12),
+                TextField(
+                  key: const ValueKey('return-reference'),
+                  controller: _reference,
+                  maxLength: 100,
+                  decoration: InputDecoration(labelText: l10n.payReference, counterText: ''),
+                ),
+              ],
             ],
           ],
         ),

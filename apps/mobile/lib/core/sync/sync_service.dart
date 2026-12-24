@@ -168,17 +168,19 @@ class SyncService {
 
   /// Drops a change that was not sent, and undoes it on the phone. Dropping
   /// a new record drops the later changes to it too, a sale the returns from
-  /// it, and a customer their payments: they have nothing to change.
+  /// it, and a customer their sales and payments: they have nothing to change.
   Future<void> discard(SyncOperation operation) => storage.runInTransaction(() async {
-    if (operation.operationType == SyncOperationType.create) {
-      for (final later in await waiting(operation.accountId)) {
-        if (later.id == operation.id) continue;
-        if (later.entityName == operation.entityName && later.entityId == operation.entityId) {
-          if (!later.status.isInFlight) await queue.cancel(later.id);
-        } else if (_needs(later, operation)) {
-          await queue.cancel(later.id);
-          await _undo(later);
-        }
+    final dropped = [operation];
+    // Oldest first, so that a sale to a dropped customer is dropped before its return.
+    for (final later in (await waiting(operation.accountId)).reversed) {
+      if (later.id == operation.id) continue;
+      final creates = dropped.where((d) => d.operationType == SyncOperationType.create);
+      if (creates.any((c) => later.entityName == c.entityName && later.entityId == c.entityId)) {
+        if (!later.status.isInFlight) await queue.cancel(later.id);
+      } else if (creates.any((c) => _needs(later, c))) {
+        await queue.cancel(later.id);
+        await _undo(later);
+        dropped.add(later);
       }
     }
     await queue.cancel(operation.id);
@@ -188,7 +190,7 @@ class SyncService {
   /// Whether [later] can't be recorded without the record [created] makes.
   static bool _needs(SyncOperation later, SyncOperation created) => switch ((created.entityName, later.entityName)) {
     (SyncedEntity.sales, SyncedEntity.saleReturns) => later.payload['saleId'] == created.entityId,
-    (SyncedEntity.customers, SyncedEntity.customerPayments) => later.payload['customerId'] == created.entityId,
+    (SyncedEntity.customers, SyncedEntity.customerPayments || SyncedEntity.sales) => later.payload['customerId'] == created.entityId,
     _ => false,
   };
 

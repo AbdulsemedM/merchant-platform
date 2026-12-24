@@ -2064,4 +2064,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncChangeCustomer(String name) {
     return 'Change customer $name';
   }
+
+  @override
+  String get payCustomer => 'Customer';
+
+  @override
+  String get payWalkIn => 'Walk-in';
+
+  @override
+  String get payChooseCustomer => 'Choose a customer';
+
+  @override
+  String get payRemoveCustomer => 'Remove customer';
+
+  @override
+  String get payOnCredit => 'On credit';
+
+  @override
+  String get payAllCredit => 'All on credit';
+
+  @override
+  String payCompleteCredit(String amount) {
+    return 'Complete, $amount on credit';
+  }
+
+  @override
+  String payAfter(String owed) {
+    return 'After this: $owed';
+  }
+
+  @override
+  String payChooseToOwe(String amount) {
+    return 'Choose a customer to leave $amount unpaid.';
+  }
+
+  @override
+  String payNoCredit(String amount) {
+    return '$amount is still to be paid. You can’t sell on credit.';
+  }
+
+  @override
+  String creditOverLimit(String limit, String name, String owed) {
+    return '$name may owe up to $limit and owes $owed.';
+  }
+
+  @override
+  String get creditAskManager => 'Ask a manager.';
+
+  @override
+  String get creditSellAnyway => 'Sell anyway';
+
+  @override
+  String get returnOffDebt => 'Take off what they owe';
+
+  @override
+  String returnOffDebtMost(String amount) {
+    return 'At most $amount.';
+  }
+
+  @override
+  String get returnOffDebtDone => 'Taken off the debt';
+
+  @override
+  String receiptCustomer(String name) {
+    return 'Customer: $name';
+  }
+
+  @override
+  String saleOnCredit(String amount) {
+    return '$amount on credit';
+  }
 }

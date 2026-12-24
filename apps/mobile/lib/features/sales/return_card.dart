@@ -49,6 +49,7 @@ class ReturnCard extends ConsumerWidget {
                 ),
             const SizedBox(height: 8),
             Text('${l10n.returnReason}: ${back.reason}'),
+            if (back.creditSantim > 0) Text('${l10n.returnOffDebtDone}: ${Money.format(back.creditSantim)}'),
             for (final p in back.payments) Text('${[paymentLabel(p.method, l10n), ?p.reference].join(' · ')}: ${Money.format(p.amountSantim)}'),
           ],
         ),

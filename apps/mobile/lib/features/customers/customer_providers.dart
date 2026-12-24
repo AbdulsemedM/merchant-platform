@@ -19,6 +19,7 @@ extension CustomerPermissions on BusinessAccess {
   /// Any of the three, anywhere. The phone may hold customers for someone else who uses it.
   bool get canSeeCustomers => can('sales.credit') || can('payments.customer_collect') || canManageCustomers;
   bool get canManageCustomers => can('customers.manage');
+  bool canCredit(String locationId) => can('sales.credit', locationId);
   bool canCollect([String? locationId]) => can('payments.customer_collect', locationId);
 }
 

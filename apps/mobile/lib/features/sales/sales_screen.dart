@@ -260,6 +260,8 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                               dates.time(s.occurredAt),
                               if (access.seesAllSales(location.id)) ?s.actorName,
                             ].join(' · '),
+                            if (s.customerName != null)
+                              [s.customerName!, if (s.creditSantim > 0) l10n.saleOnCredit(l10n.moneyAmount(Money.format(s.creditSantim)))].join(' · '),
                             ?saleStatusText(s.status, l10n),
                             if (s.returnedSantim > 0) l10n.saleReturned(l10n.moneyAmount(Money.format(s.returnedSantim))),
                           ].join('\n'),

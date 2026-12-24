@@ -1970,4 +1970,74 @@ class AppLocalizationsOm extends AppLocalizations {
   String syncChangeCustomer(String name) {
     return 'Maamila $name jijjiiruu';
   }
+
+  @override
+  String get payCustomer => 'Maamila';
+
+  @override
+  String get payWalkIn => 'Maamila hin galmoofne';
+
+  @override
+  String get payChooseCustomer => 'Maamila filadhaa';
+
+  @override
+  String get payRemoveCustomer => 'Maamila haqi';
+
+  @override
+  String get payOnCredit => 'Liqiidhaan';
+
+  @override
+  String get payAllCredit => 'Hunda liqiidhaan';
+
+  @override
+  String payCompleteCredit(String amount) {
+    return 'Xumuri, $amount liqiidhaan';
+  }
+
+  @override
+  String payAfter(String owed) {
+    return 'Kana booda: $owed';
+  }
+
+  @override
+  String payChooseToOwe(String amount) {
+    return '$amount osoo hin kaffalamin dhiisuuf maamila filadhaa.';
+  }
+
+  @override
+  String payNoCredit(String amount) {
+    return '$amount ammallee hin kaffalamne. Liqiidhaan gurguruu hin dandeessan.';
+  }
+
+  @override
+  String creditOverLimit(String limit, String name, String owed) {
+    return '$name hanga $limit liqeeffachuu danda’u; amma $owed qabu.';
+  }
+
+  @override
+  String get creditAskManager => 'Hogganaa gaafadhaa.';
+
+  @override
+  String get creditSellAnyway => 'Haa ta’uu gurguri';
+
+  @override
+  String get returnOffDebt => 'Liqii isaanii irraa hir’isi';
+
+  @override
+  String returnOffDebtMost(String amount) {
+    return 'Yoo baay’ate $amount.';
+  }
+
+  @override
+  String get returnOffDebtDone => 'Liqii irraa kan hir’ifame';
+
+  @override
+  String receiptCustomer(String name) {
+    return 'Maamila: $name';
+  }
+
+  @override
+  String saleOnCredit(String amount) {
+    return '$amount liqiidhaan';
+  }
 }

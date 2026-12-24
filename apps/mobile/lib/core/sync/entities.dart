@@ -165,6 +165,7 @@ SyncEntityRegistry syncEntities(AppDatabase db) => SyncEntityRegistry([
     endpoint: const RestEndpoint(create: '/sales'),
     references: const {
       productsKey: SyncedEntity.products,
+      'customerId': SyncedEntity.customers,
       'priceLevelId': SyncedEntity.priceLevels,
       'locationId': SyncedEntity.locations,
     },
