@@ -13,6 +13,10 @@ const beforeKey = '_before';
 /// (and fails with it); never sent.
 const productKey = '_product';
 
+/// The payload key listing the products of a sale's lines, so the sale waits
+/// for those added offline. Declared in its `references`; never sent.
+const productsKey = '_products';
+
 /// Sends sync requests to the business they belong to (ADR 0001: account =
 /// business). synclane's paths are the same for every business
 /// (`/locations`, `/sync/locations/changes`); this puts each request under

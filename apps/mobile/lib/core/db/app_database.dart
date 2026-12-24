@@ -13,7 +13,8 @@ part 'app_database.g.dart';
 // locations and the business rows are synced copies (sync adapters write
 // them; the location form writes them offline). Slice 3 adds the catalog,
 // synced the same way. Slice 4 adds stock: the server's balances, pulled,
-// and the movements made on this phone, pushed as commands.
+// and the movements made on this phone, pushed as commands. Slice 5 adds the
+// carts, and the sales and returns made on this phone.
 
 /// Businesses someone on this phone belongs to.
 @DataClassName('BusinessRow')
@@ -259,7 +260,7 @@ class StockMovements extends Table {
   TextColumn get locationId => text()();
   TextColumn get productId => text()();
 
-  /// `opening`, `adjustment` or `count`.
+  /// `opening`, `adjustment`, `count`, `sale` or `return`.
   TextColumn get kind => text()();
   TextColumn get reason => text().nullable()();
 
@@ -282,6 +283,197 @@ class StockMovements extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+// ---- Sales (schema 6, slice 5 spec §8) ----
+
+/// The unfinished cart of one person at one location (§3.2).
+@DataClassName('CartRow')
+class Carts extends Table {
+  @override
+  String get tableName => 'carts';
+
+  TextColumn get id => text()();
+  TextColumn get businessId => text().references(CachedBusinesses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get locationId => text()();
+  TextColumn get userId => text()();
+  TextColumn get priceLevelId => text()();
+  IntColumn get discountSantim => integer().withDefault(const Constant(0))();
+  TextColumn get discountReason => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {locationId, userId},
+  ];
+}
+
+@DataClassName('CartLineRow')
+@TableIndex(name: 'cart_lines_cart', columns: {#cartId})
+class CartLines extends Table {
+  @override
+  String get tableName => 'cart_lines';
+
+  TextColumn get id => text()();
+  TextColumn get cartId => text().references(Carts, #id, onDelete: KeyAction.cascade)();
+  IntColumn get position => integer()();
+  TextColumn get productId => text()();
+  TextColumn get productUnitId => text()();
+
+  /// Thousandths of the unit.
+  IntColumn get quantityMilli => integer()();
+
+  /// The price typed for this sale; null: the price that is set.
+  IntColumn get priceSantim => integer().nullable()();
+  TextColumn get priceReason => text().nullable()();
+
+  /// The set price the person last saw, to tell them when it changed (§3.2).
+  IntColumn get seenPriceSantim => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// The last sale or return number used on this phone, per business (§4.5).
+/// It doesn't go when the business's other rows do: sales not sent yet may
+/// still carry its numbers.
+@DataClassName('SaleCounterRow')
+class SaleCounters extends Table {
+  @override
+  String get tableName => 'sale_counters';
+
+  TextColumn get businessId => text()();
+  IntColumn get lastNumber => integer()();
+
+  @override
+  Set<Column> get primaryKey => {businessId};
+}
+
+/// Sales completed on this phone, as they were made. [status] is `pending`
+/// until the server answers, then `recorded`, or `quarantined` when it holds
+/// the sale for the owner. Kept 30 days after they're sent.
+@DataClassName('LocalSaleRow')
+@TableIndex(name: 'local_sales_time', columns: {#businessId, #locationId, #occurredAt})
+class LocalSales extends Table {
+  @override
+  String get tableName => 'local_sales';
+
+  TextColumn get id => text()();
+  TextColumn get businessId => text().references(CachedBusinesses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get locationId => text()();
+  TextColumn get number => text()();
+  TextColumn get priceLevelId => text()();
+  TextColumn get taxName => text().nullable()();
+  BoolColumn get taxIncluded => boolean()();
+  IntColumn get discountSantim => integer()();
+  TextColumn get discountReason => text().nullable()();
+  IntColumn get taxSantim => integer()();
+  IntColumn get totalSantim => integer()();
+  TextColumn get actorUserId => text()();
+  TextColumn get actorName => text().nullable()();
+  DateTimeColumn get occurredAt => dateTime()();
+  TextColumn get status => text().withDefault(const Constant('pending'))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// A sold line. Its stock movement has the same id.
+@DataClassName('LocalSaleLineRow')
+@TableIndex(name: 'local_sale_lines_sale', columns: {#saleId})
+class LocalSaleLines extends Table {
+  @override
+  String get tableName => 'local_sale_lines';
+
+  TextColumn get id => text()();
+  TextColumn get saleId => text().references(LocalSales, #id, onDelete: KeyAction.cascade)();
+  IntColumn get position => integer()();
+  TextColumn get productId => text()();
+  TextColumn get productName => text()();
+  TextColumn get productUnitId => text()();
+  TextColumn get unitKey => text().nullable()();
+  TextColumn get unitName => text().nullable()();
+  IntColumn get factorMilli => integer()();
+  IntColumn get quantityMilli => integer()();
+  IntColumn get listPriceSantim => integer().nullable()();
+  IntColumn get priceSantim => integer()();
+  TextColumn get priceReason => text().nullable()();
+  IntColumn get amountSantim => integer()();
+  IntColumn get discountSantim => integer()();
+  IntColumn get taxRateBp => integer()();
+  IntColumn get taxSantim => integer()();
+  IntColumn get totalSantim => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Returns made on this phone. The sale may be another phone's.
+@DataClassName('LocalReturnRow')
+@TableIndex(name: 'local_returns_sale', columns: {#saleId})
+class LocalReturns extends Table {
+  @override
+  String get tableName => 'local_returns';
+
+  TextColumn get id => text()();
+  TextColumn get businessId => text().references(CachedBusinesses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get saleId => text()();
+  TextColumn get locationId => text()();
+  TextColumn get number => text()();
+  TextColumn get reason => text()();
+  IntColumn get taxSantim => integer()();
+  IntColumn get totalSantim => integer()();
+  TextColumn get actorUserId => text()();
+  TextColumn get actorName => text().nullable()();
+  DateTimeColumn get occurredAt => dateTime()();
+  TextColumn get status => text().withDefault(const Constant('pending'))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Part of a sold line given back. When it goes back to stock, its movement has the same id.
+@DataClassName('LocalReturnLineRow')
+@TableIndex(name: 'local_return_lines_return', columns: {#returnId})
+class LocalReturnLines extends Table {
+  @override
+  String get tableName => 'local_return_lines';
+
+  TextColumn get id => text()();
+  TextColumn get returnId => text().references(LocalReturns, #id, onDelete: KeyAction.cascade)();
+  TextColumn get saleLineId => text()();
+  IntColumn get quantityMilli => integer()();
+  BoolColumn get restock => boolean()();
+  IntColumn get taxSantim => integer()();
+  IntColumn get totalSantim => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// The money of a sale, or given back with a return: always positive.
+@DataClassName('LocalPaymentRow')
+@TableIndex(name: 'local_payments_sale', columns: {#saleId})
+@TableIndex(name: 'local_payments_return', columns: {#returnId})
+class LocalPayments extends Table {
+  @override
+  String get tableName => 'local_payments';
+
+  TextColumn get id => text()();
+  TextColumn get saleId => text().nullable().references(LocalSales, #id, onDelete: KeyAction.cascade)();
+  TextColumn get returnId => text().nullable().references(LocalReturns, #id, onDelete: KeyAction.cascade)();
+  IntColumn get position => integer()();
+  TextColumn get method => text()();
+  IntColumn get amountSantim => integer()();
+
+  /// Cash only: what the customer gave.
+  IntColumn get tenderedSantim => integer().nullable()();
+  TextColumn get reference => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     CachedBusinesses,
@@ -295,6 +487,14 @@ class StockMovements extends Table {
     CachedPrices,
     CachedStockBalances,
     StockMovements,
+    Carts,
+    CartLines,
+    SaleCounters,
+    LocalSales,
+    LocalSaleLines,
+    LocalReturns,
+    LocalReturnLines,
+    LocalPayments,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -304,7 +504,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.onDevice() => AppDatabase(driftDatabase(name: 'stock'));
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -333,6 +533,14 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(cachedStockBalances);
         await m.createTable(stockMovements);
         await m.createIndex(stockMovementsProduct);
+      }
+      if (from < 6) {
+        for (final TableInfo<Table, Object?> table in [carts, cartLines, saleCounters, localSales, localSaleLines, localReturns, localReturnLines, localPayments]) {
+          await m.createTable(table);
+        }
+        for (final index in [cartLinesCart, localSalesTime, localSaleLinesSale, localReturnsSale, localReturnLinesReturn, localPaymentsSale, localPaymentsReturn]) {
+          await m.createIndex(index);
+        }
       }
     },
     // Deleting a business removes its rows in the other tables.

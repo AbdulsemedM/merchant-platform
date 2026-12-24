@@ -52,7 +52,7 @@ Future<void> _forgetIncluded(AppDatabase db, String locationId, String productId
         .go();
 
 /// Whether the server held a command for the owner's review (`202`, slice 2 spec §4.10).
-bool _quarantined(SyncResponse response) =>
+bool isQuarantined(SyncResponse response) =>
     response.statusCode == 202 || (response.body is Map && (response.body! as Map)['status'] == 'quarantined');
 
 /// Writes pulled balances into `cached_stock_balances`.
@@ -99,7 +99,7 @@ class StockMovementsAdapter extends SyncEntityAdapter {
     final id = acknowledgement.entityId;
     final row = _db.update(_db.stockMovements)..where((m) => m.id.equals(id));
     final body = acknowledgement.response.body;
-    if (_quarantined(acknowledgement.response)) {
+    if (isQuarantined(acknowledgement.response)) {
       await row.write(const StockMovementsCompanion(status: Value('quarantined')));
       return;
     }
@@ -124,7 +124,7 @@ class StockCountsAdapter extends SyncEntityAdapter {
   Future<void> applyAcknowledgement(SyncAcknowledgement acknowledgement) async {
     final countId = acknowledgement.entityId;
     final mine = _db.update(_db.stockMovements)..where((m) => m.countId.equals(countId) & m.status.equals('pending'));
-    if (_quarantined(acknowledgement.response)) {
+    if (isQuarantined(acknowledgement.response)) {
       await mine.write(const StockMovementsCompanion(status: Value('quarantined')));
       return;
     }

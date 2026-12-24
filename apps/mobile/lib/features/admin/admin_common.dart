@@ -33,6 +33,7 @@ String roleLabel(Role role, AppLocalizations l10n) => switch (role) {
 String permissionLabel(String permission, AppLocalizations l10n) => switch (permission) {
   'sales.create' => l10n.permSalesCreate,
   'sales.discount' => l10n.permSalesDiscount,
+  'sales.return' => l10n.permSalesReturn,
   'prices.change' => l10n.permPricesChange,
   'products.manage' => l10n.permProductsManage,
   'costs.view' => l10n.permCostsView,

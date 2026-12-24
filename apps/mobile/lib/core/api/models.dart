@@ -139,6 +139,7 @@ class BusinessAccess {
     required this.permissionsByLocation,
     required this.deviceCode,
     this.lockAfterMinutes = 5,
+    this.lastNumber = 0,
   });
 
   final String membershipId;
@@ -150,6 +151,10 @@ class BusinessAccess {
 
   /// The business's lock time: the app locks after this many minutes without a touch.
   final int lockAfterMinutes;
+
+  /// The highest sale or return counter the server knows for this device
+  /// here (slice 5 spec §4.5). Kept in `sale_counters`, not with the access.
+  final int lastNumber;
 
   bool get isOwner => businessWideRole == 'owner';
 
@@ -167,6 +172,7 @@ class BusinessAccess {
     },
     deviceCode: json['deviceCode'] as String,
     lockAfterMinutes: json['lockAfterMinutes'] as int? ?? 5,
+    lastNumber: json['lastNumber'] as int? ?? 0,
   );
 
   Map<String, dynamic> toJson() => {
@@ -222,6 +228,7 @@ enum Role { owner, manager, cashier, storekeeper }
 const overridablePermissions = [
   'sales.create',
   'sales.discount',
+  'sales.return',
   'prices.change',
   'products.manage',
   'costs.view',

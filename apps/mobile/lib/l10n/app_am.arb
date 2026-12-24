@@ -388,5 +388,10 @@
   "productLowStockInvalid": "ቁጥር ያስገቡ፤ እስከ 3 የአስርዮሽ ቦታ።",
   "syncStockOpening": "የ{name} መነሻ ክምችት",
   "syncStockAdjust": "የ{name} ክምችት ማስተካከያ",
-  "syncStockCount": "የ{count} ዕቃዎች ቆጠራ"
+  "syncStockCount": "የ{count} ዕቃዎች ቆጠራ",
+  "permSalesReturn": "የተመለሰ ዕቃ መቀበል",
+  "syncSale": "ሽያጭ {number}",
+  "syncSaleReturn": "ተመላሽ {number}",
+  "stockKindSale": "ሽያጭ",
+  "stockKindReturn": "ተመላሽ"
 }

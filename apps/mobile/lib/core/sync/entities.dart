@@ -4,6 +4,7 @@ import 'package:synclane/synclane.dart';
 import '../catalog/name_search.dart';
 import '../db/app_database.dart';
 import 'business_transport.dart';
+import 'sale_writes.dart';
 import 'stock_sync.dart';
 
 // The synced entities (slice 2 spec §8). The account of every change is a
@@ -22,6 +23,8 @@ abstract final class SyncedEntity {
   static const stockBalances = 'stock-balances';
   static const stockMovements = 'stock-movements';
   static const stockCounts = 'stock-counts';
+  static const sales = 'sales';
+  static const saleReturns = 'sale-returns';
 }
 
 /// The registry, in pull order: the business row first, then its locations.
@@ -122,6 +125,28 @@ SyncEntityRegistry syncEntities(AppDatabase db) => SyncEntityRegistry([
     serverIdFrom: null,
     pull: null,
     adapter: StockCountsAdapter(db),
+  ),
+  // Sales and returns are commands too (slice 5 spec §4). A return waits
+  // for its sale, and fails with it (§4.7).
+  SyncEntity(
+    name: SyncedEntity.sales,
+    endpoint: const RestEndpoint(create: '/sales'),
+    references: const {
+      productsKey: SyncedEntity.products,
+      'priceLevelId': SyncedEntity.priceLevels,
+      'locationId': SyncedEntity.locations,
+    },
+    serverIdFrom: null,
+    pull: null,
+    adapter: SaleCommandsAdapter.sales(db),
+  ),
+  SyncEntity(
+    name: SyncedEntity.saleReturns,
+    endpoint: const RestEndpoint(create: '/sale-returns'),
+    references: const {'saleId': SyncedEntity.sales},
+    serverIdFrom: null,
+    pull: null,
+    adapter: SaleCommandsAdapter.returns(db),
   ),
 ]);
 

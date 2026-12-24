@@ -80,6 +80,14 @@ class IdentityCache {
             fetchedAt: DateTime.now(),
           ),
         );
+    // After the app's data was cleared, numbers go on from the server's last one.
+    if (access.lastNumber > 0) {
+      await _db.customStatement(
+        'INSERT INTO sale_counters (business_id, last_number) VALUES (?, ?) '
+        'ON CONFLICT (business_id) DO UPDATE SET last_number = max(last_number, excluded.last_number)',
+        [business.id, access.lastNumber],
+      );
+    }
   });
 
   Future<BusinessAccess?> access(String userId, String businessId) async {
@@ -142,6 +150,7 @@ class IdentityCache {
 
   /// [userId] left this phone (signed out, forgot their PIN, refresh refused).
   Future<void> forgetUser(String userId) => _db.transaction(() async {
+    await (_db.delete(_db.carts)..where((c) => c.userId.equals(userId))).go();
     await (_db.delete(_db.cachedAccess)..where((a) => a.userId.equals(userId))).go();
     await (_db.delete(_db.cachedMemberships)..where((m) => m.userId.equals(userId))).go();
     await _prune();

@@ -1360,4 +1360,23 @@ class AppLocalizationsOm extends AppLocalizations {
   String syncStockCount(int count) {
     return 'Lakkoofsa meeshaalee $count';
   }
+
+  @override
+  String get permSalesReturn => 'Meeshaa deebi\'e fudhachuu';
+
+  @override
+  String syncSale(String number) {
+    return 'Gurgurtaa $number';
+  }
+
+  @override
+  String syncSaleReturn(String number) {
+    return 'Deebi\'aa $number';
+  }
+
+  @override
+  String get stockKindSale => 'Gurgurtaa';
+
+  @override
+  String get stockKindReturn => 'Deebi\'aa';
 }

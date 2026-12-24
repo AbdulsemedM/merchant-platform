@@ -2433,6 +2433,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Stock count of 1 product} other{Stock count of {count} products}}'**
   String syncStockCount(int count);
+
+  /// No description provided for @permSalesReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Take returns'**
+  String get permSalesReturn;
+
+  /// No description provided for @syncSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale {number}'**
+  String syncSale(String number);
+
+  /// No description provided for @syncSaleReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return {number}'**
+  String syncSaleReturn(String number);
+
+  /// No description provided for @stockKindSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get stockKindSale;
+
+  /// No description provided for @stockKindReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get stockKindReturn;
 }
 
 class _AppLocalizationsDelegate

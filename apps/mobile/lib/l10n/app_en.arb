@@ -917,5 +917,12 @@
         "type": "int"
       }
     }
-  }
+  },
+  "permSalesReturn": "Take returns",
+  "syncSale": "Sale {number}",
+  "@syncSale": {"placeholders": {"number": {"type": "String"}}},
+  "syncSaleReturn": "Return {number}",
+  "@syncSaleReturn": {"placeholders": {"number": {"type": "String"}}},
+  "stockKindSale": "Sale",
+  "stockKindReturn": "Return"
 }

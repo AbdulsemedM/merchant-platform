@@ -6,11 +6,13 @@ import 'package:synclane_drift/synclane_drift.dart';
 import 'package:synclane_flutter/synclane_flutter.dart';
 
 import '../db/app_database.dart';
+import '../sales/sales.dart';
 import 'business_transport.dart';
 import 'catalog_writes.dart';
 import 'classifier.dart';
 import 'entities.dart';
 import 'location_writes.dart';
+import 'sale_writes.dart';
 import 'stock_writes.dart';
 
 /// synclane wired into the app (slice 2 spec §8): its tables in the app's
@@ -45,6 +47,8 @@ class SyncService {
     locations = LocationWrites(db, queue);
     catalog = CatalogWrites(db, queue);
     stock = StockWrites(db, queue);
+    sales = SaleWrites(db, queue);
+    _madeHere = SalesStore(db);
     ready = _initialize();
   }
 
@@ -58,6 +62,8 @@ class SyncService {
   late final LocationWrites locations;
   late final CatalogWrites catalog;
   late final StockWrites stock;
+  late final SaleWrites sales;
+  late final SalesStore _madeHere;
 
   /// Completes once the storage is ready: wait for it before queueing.
   late final Future<void> ready;
@@ -73,6 +79,8 @@ class SyncService {
   Future<void> _initialize() async {
     await storage.initialize();
     await engine.initialize();
+    // This phone's sales are kept 30 days; older ones are read online (D-023).
+    await _madeHere.forgetBefore(DateTime.now().subtract(const Duration(days: 30)));
   }
 
   /// Starts syncing on its own: now, on resume, when the network returns,
@@ -151,12 +159,17 @@ class SyncService {
   }
 
   /// Drops a change that was not sent, and undoes it on the phone. Dropping
-  /// a new record drops the later changes to it too: they have nothing to change.
+  /// a new record drops the later changes to it too, and a sale the returns
+  /// from it: they have nothing to change.
   Future<void> discard(SyncOperation operation) => storage.runInTransaction(() async {
     if (operation.operationType == SyncOperationType.create) {
       for (final later in await waiting(operation.accountId)) {
         if (later.id != operation.id && later.entityName == operation.entityName && later.entityId == operation.entityId) {
           if (!later.status.isInFlight) await queue.cancel(later.id);
+        }
+        if (operation.entityName == SyncedEntity.sales && later.entityName == SyncedEntity.saleReturns && later.payload['saleId'] == operation.entityId) {
+          await queue.cancel(later.id);
+          await sales.undo(later);
         }
       }
     }
@@ -164,6 +177,7 @@ class SyncService {
     await locations.undo(operation);
     await catalog.undo(operation);
     await stock.undo(operation);
+    await sales.undo(operation);
   });
 
   Future<void> dispose() async {
