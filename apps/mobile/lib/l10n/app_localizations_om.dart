@@ -2040,4 +2040,144 @@ class AppLocalizationsOm extends AppLocalizations {
   String saleOnCredit(String amount) {
     return '$amount liqiidhaan';
   }
+
+  @override
+  String get debtOpeningAction => 'Duraan liqii qabu turan';
+
+  @override
+  String get debtOpeningHelp =>
+      'Liqii Vexon dura dabtara irra ture. Yeroo tokko qofa galmaa’a.';
+
+  @override
+  String get debtCorrectAction => 'Liqii sirreessaa';
+
+  @override
+  String get debtLess => 'Liqiin isaanii ni xiqqaata';
+
+  @override
+  String get debtMore => 'Liqiin isaanii ni caala';
+
+  @override
+  String get debtMistake => 'Dogoggora';
+
+  @override
+  String get debtNotSaved => 'Kun hin kuufamne. Irra deebi’aa yaalaa.';
+
+  @override
+  String get customerOpeningExists =>
+      'Liqiin isaanii duraanii kanaan dura galmaa’eera. Kanaa mannaa liqii sirreessaa.';
+
+  @override
+  String get paymentCancelAction => 'Kaffaltii kana haqaa';
+
+  @override
+  String paymentCancelMessage(String amount, String name) {
+    return '$amount gara liqii ${name}tti deebi’a. Kana duubatti deebisuun hin danda’amu.';
+  }
+
+  @override
+  String get paymentCancelWhy => 'Maaliif akka haqamu barreessaa.';
+
+  @override
+  String get paymentCancelKeep => 'Haa turu';
+
+  @override
+  String get paymentCancelOffline =>
+      'Kaffaltii kana haquuf interneetiin walqunnamaa.';
+
+  @override
+  String get paymentCancelDone => 'Kaffaltiin haqameera.';
+
+  @override
+  String get paymentCancelAlready => 'Kaffaltiin kun kanaan dura haqameera.';
+
+  @override
+  String get statementTitle => 'Ibsa herregaa';
+
+  @override
+  String get statementThisMonth => 'Ji’a kana';
+
+  @override
+  String get statementLastMonth => 'Ji’a darbe';
+
+  @override
+  String get statementAll => 'Hunda';
+
+  @override
+  String get statementStart => 'Jalqaba irratti';
+
+  @override
+  String get statementEnd => 'Dhuma irratti';
+
+  @override
+  String statementGivenBack(String amount) {
+    return '$amount deebi’eera';
+  }
+
+  @override
+  String get statementEmpty => 'Yeroo kana keessa homtuu hin jiru.';
+
+  @override
+  String get statementOffline => 'Ibsa qopheessuuf interneetiin walqunnamaa.';
+
+  @override
+  String statementMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Galmeewwan bilbila kanaan hojjetaman $count ammaaf hin fudhatamne, kanaaf as hin jiran.',
+      one:
+          'Galmeen bilbila kanaan hojjetame 1 ammaaf hin fudhatamne, kanaaf as hin jiru.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String conflictAsk(String name) {
+    return '$name bilbila biraa irrattis jijjiirameera. Isa kamtu haa turu?';
+  }
+
+  @override
+  String conflictMine(String value) {
+    return 'Kan keessan: $value';
+  }
+
+  @override
+  String conflictTheirs(String value) {
+    return 'Kan biraa: $value';
+  }
+
+  @override
+  String get conflictNothing => 'hin jiru';
+
+  @override
+  String get conflictKeepMine => 'Kan koo haa turu';
+
+  @override
+  String get conflictKeepTheirs => 'Kan biraa haa turu';
+
+  @override
+  String get conflictPhone => 'Lakkoofsa bilbilaa';
+
+  @override
+  String get conflictNote => 'Yaadannoo';
+
+  @override
+  String get conflictLimit => 'Daangaa liqii';
+
+  @override
+  String reviewNoCredit(String person) {
+    return 'Yeroo kun ga’u $person liqiin gurguruuf hayyama hin qaban turan.';
+  }
+
+  @override
+  String syncDebtOpening(String name) {
+    return 'Liqii duraanii $name';
+  }
+
+  @override
+  String syncDebtCorrect(String name) {
+    return 'Sirreeffama liqii $name';
+  }
 }

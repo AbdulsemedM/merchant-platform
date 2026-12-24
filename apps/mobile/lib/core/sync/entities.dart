@@ -30,6 +30,7 @@ abstract final class SyncedEntity {
   static const customers = 'customers';
   static const customerBalances = 'customer-balances';
   static const customerPayments = 'customer-payments';
+  static const customerEntries = 'customer-entries';
 }
 
 /// The registry, in pull order: the business row first, then its locations.
@@ -157,6 +158,15 @@ SyncEntityRegistry syncEntities(AppDatabase db) => SyncEntityRegistry([
     serverIdFrom: null,
     pull: null,
     adapter: CustomerPaymentsAdapter(db),
+  ),
+  // Old debts and corrections.
+  SyncEntity(
+    name: SyncedEntity.customerEntries,
+    endpoint: const RestEndpoint(create: '/customer-entries'),
+    references: const {'customerId': SyncedEntity.customers, 'locationId': SyncedEntity.locations},
+    serverIdFrom: null,
+    pull: null,
+    adapter: CustomerEntriesAdapter(db),
   ),
   // Sales and returns are commands too (slice 5 spec §4). A return waits
   // for its sale, and fails with it (§4.7).

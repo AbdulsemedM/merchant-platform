@@ -16,6 +16,9 @@ import '../../core/utils/quantity.dart';
 import '../../l10n/app_localizations.dart';
 import '../admin/admin_common.dart';
 import '../catalog/catalog_providers.dart';
+import '../customers/customer_providers.dart';
+import '../customers/customer_screen.dart';
+import '../customers/statement.dart' show entryAmount;
 import '../sales/receipt.dart';
 import '../sales/return_card.dart';
 import '../sales/sale_screen.dart';
@@ -77,9 +80,14 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
   }
 
   Future<void> _dismiss(int returns) async {
-    final note = await showDialog<String>(
-      context: context,
-      builder: (_) => _DismissDialog(returns: returns),
+    final l10n = AppLocalizations.of(context);
+    final note = await askReason(
+      context,
+      title: l10n.reviewDismissTitle,
+      message: [l10n.reviewDismissMessage, if (returns > 0) l10n.reviewDismissReturns(returns)].join(' '),
+      missing: l10n.reviewWhyRequired,
+      action: l10n.reviewDismiss,
+      actionKey: const ValueKey('review-dismiss-confirm'),
     );
     if (note != null && mounted) await _review(accept: false, note: note);
   }
@@ -87,7 +95,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
   /// Why a decision wasn't taken, and what the owner can still do.
   String _errorText(Object error, AppLocalizations l10n) {
     if (error is! ApiException || (error.status != 422 && error.status != 409)) return errorText(error, l10n);
-    final known = errorText(error, l10n);
+    final known = refusalText(error, _held.entity, l10n);
     return known == l10n.errorGeneric ? l10n.reviewCantRecord : '$known ${l10n.reviewCanDismiss}';
   }
 
@@ -176,6 +184,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                     SyncedEntity.saleReturns => _return(heldSale),
                     SyncedEntity.stockMovements => [_Movement(_held)],
                     SyncedEntity.stockCounts => [_StockPlace(_held)],
+                    SyncedEntity.customerPayments => _payment(l10n),
+                    SyncedEntity.customerEntries => _debt(l10n, theme),
                     _ => const [],
                   },
                 ],
@@ -215,6 +225,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         ),
         const SizedBox(height: 12),
       ],
+      if (sale.customerId case final id?) _CustomerCard(id, fallback: sale.customerName ?? ''),
       ReceiptView(receipt),
       if (returns.isNotEmpty) ...[
         const SizedBox(height: 24),
@@ -223,6 +234,48 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         for (final r in returns)
           if (r.saleReturn case final back?) ReturnCard(back, key: ValueKey('held-return-${r.id}'), sale: sale),
       ],
+    ];
+  }
+
+  List<Widget> _payment(AppLocalizations l10n) {
+    final business = ref.watch(selectedBusinessProvider);
+    final id = _held.customerId;
+    final payment = id == null ? null : _held.payment(ref.watch(customerProvider(id)).value?.name ?? '');
+    if (payment == null || business == null) return const [];
+    return [
+      _CustomerCard(id!),
+      ReceiptView(
+        Receipt.ofPayment(
+          payment,
+          business: business,
+          location: _locationName(ref, payment.locationId),
+          l10n: l10n,
+          dates: ref.watch(appSettingsProvider).dateDisplay,
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _debt(AppLocalizations l10n, ThemeData theme) {
+    final entry = _held.customerEntry;
+    final id = _held.customerId;
+    if (entry == null || id == null) return const [];
+    return [
+      _CustomerCard(id),
+      Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(entryLabel(entry, l10n), style: theme.textTheme.titleMedium),
+              Text(entryAmount(entry, l10n), key: const ValueKey('review-debt'), style: theme.textTheme.headlineSmall),
+              if (entry.note case final note?) Text(note),
+              Text('${l10n.stockLocationLabel}: ${_locationName(ref, entry.locationId)}'),
+            ],
+          ),
+        ),
+      ),
     ];
   }
 
@@ -247,6 +300,34 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           ),
         ),
     ];
+  }
+}
+
+/// Whose debt it changes, and what they owe without it.
+class _CustomerCard extends ConsumerWidget {
+  const _CustomerCard(this.customerId, {this.fallback = ''});
+
+  final String customerId;
+
+  /// Their name, when this phone doesn't have them.
+  final String fallback;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final customer = ref.watch(customerProvider(customerId)).value;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        key: const ValueKey('review-customer'),
+        leading: const Icon(Icons.person_outline),
+        title: Text(customer?.name ?? fallback),
+        subtitle: customer == null ? null : Text(owedText(customer.owedSantim, AppLocalizations.of(context))),
+        trailing: customer == null ? null : const Icon(Icons.chevron_right),
+        onTap: customer == null
+            ? null
+            : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CustomerScreen(customerId: customerId))),
+      ),
+    );
   }
 }
 
@@ -342,69 +423,6 @@ class _CountLine extends ConsumerWidget {
       subtitle: Text(
         l10n.reviewCountLine(_typed(line, product, l10n), product == null ? Quantity.format(expected) : baseQuantity(expected, product, l10n)),
       ),
-    );
-  }
-}
-
-/// Asks why, before something is dismissed for good. Answers the reason.
-class _DismissDialog extends StatefulWidget {
-  const _DismissDialog({required this.returns});
-
-  /// Returns of the sale that are dismissed with it.
-  final int returns;
-
-  @override
-  State<_DismissDialog> createState() => _DismissDialogState();
-}
-
-class _DismissDialogState extends State<_DismissDialog> {
-  final _note = TextEditingController();
-  String? _error;
-
-  @override
-  void dispose() {
-    _note.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    final note = _note.text.trim();
-    if (note.isEmpty) {
-      setState(() => _error = AppLocalizations.of(context).reviewWhyRequired);
-    } else {
-      Navigator.of(context).pop(note);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      scrollable: true,
-      title: Text(l10n.reviewDismissTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text([l10n.reviewDismissMessage, if (widget.returns > 0) l10n.reviewDismissReturns(widget.returns)].join(' ')),
-          const SizedBox(height: 16),
-          TextField(
-            key: const ValueKey('review-note'),
-            controller: _note,
-            autofocus: true,
-            maxLength: 500,
-            maxLines: null,
-            onChanged: (_) {
-              if (_error != null) setState(() => _error = null);
-            },
-            decoration: InputDecoration(labelText: l10n.returnReason, errorText: _error, counterText: ''),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancelAction)),
-        FilledButton(key: const ValueKey('review-dismiss-confirm'), onPressed: _save, child: Text(l10n.reviewDismiss)),
-      ],
     );
   }
 }

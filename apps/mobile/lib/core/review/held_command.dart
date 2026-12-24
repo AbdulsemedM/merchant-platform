@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../customers/customers.dart';
 import '../sales/sales.dart';
 import '../sync/entities.dart';
 
@@ -23,7 +24,8 @@ class HeldCommand {
 
   final String id;
 
-  /// What it writes: one of [SyncedEntity]'s sales, returns, stock movements or counts.
+  /// What it writes: one of [SyncedEntity]'s sales, returns, stock
+  /// movements or counts, money received, or changes to a debt.
   final String entity;
   final String entityId;
 
@@ -60,6 +62,45 @@ class HeldCommand {
 
   /// The held return; null as for [sale].
   SaleReturn? get saleReturn => entity != SyncedEntity.saleReturns ? null : _read(() => SaleReturn.fromJson(_made));
+
+  /// Whose debt it changes; null for a walk-in sale, a return or stock.
+  String? get customerId => body['customerId'] as String?;
+
+  /// Held money received. [customerName] is as this phone has it.
+  CustomerPayment? payment(String customerName) => entity != SyncedEntity.customerPayments
+      ? null
+      : _read(
+          () => CustomerPayment(
+            id: entityId,
+            customerId: customerId!,
+            customerName: customerName,
+            locationId: body['locationId'] as String,
+            number: body['number'] as String,
+            totalSantim: body['totalSantim'] as int,
+            payments: [for (final p in body['payments'] as List) Payment.fromJson(p as Map<String, dynamic>)],
+            owedAfterSantim: null,
+            actorName: actorName,
+            occurredAt: madeAt,
+            status: SaleStatus.quarantined,
+          ),
+        );
+
+  /// A held old debt or correction.
+  CustomerEntry? get customerEntry => entity != SyncedEntity.customerEntries
+      ? null
+      : _read(
+          () => CustomerEntry(
+            id: entityId,
+            kind: body['kind'] as String,
+            reason: body['reason'] as String?,
+            amountSantim: body['amountSantim'] as int,
+            note: body['note'] as String?,
+            actorName: actorName,
+            locationId: body['locationId'] as String,
+            occurredAt: madeAt,
+            status: SaleStatus.quarantined,
+          ),
+        );
 
   Map<String, dynamic> get _made => {...body, 'actorUserId': actorUserId, 'actorName': actorName};
 

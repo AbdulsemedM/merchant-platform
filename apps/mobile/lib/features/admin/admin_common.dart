@@ -97,6 +97,23 @@ class ErrorRetry extends StatelessWidget {
   }
 }
 
+/// An amount at the end of a list row. Millions in large text get smaller
+/// rather than push the row's text out.
+class TileAmount extends StatelessWidget {
+  const TileAmount(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.35),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+    ),
+  );
+}
+
 /// A full-width save button that shows a spinner while [busy].
 class SaveButton extends StatelessWidget {
   const SaveButton({super.key, required this.busy, required this.onPressed, required this.label});
@@ -111,6 +128,96 @@ class SaveButton extends StatelessWidget {
     onPressed: busy ? null : onPressed,
     child: busy ? const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 3)) : Text(label),
   );
+}
+
+/// Asks why, before something is done for good. Answers the reason, or null
+/// when the person changes their mind ([keep], or Cancel).
+Future<String?> askReason(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String missing,
+  required String action,
+  required Key actionKey,
+  String? keep,
+}) => showDialog<String>(
+  context: context,
+  builder: (_) => _ReasonDialog(title: title, message: message, missing: missing, action: action, actionKey: actionKey, keep: keep),
+);
+
+class _ReasonDialog extends StatefulWidget {
+  const _ReasonDialog({
+    required this.title,
+    required this.message,
+    required this.missing,
+    required this.action,
+    required this.actionKey,
+    required this.keep,
+  });
+
+  final String title;
+  final String message;
+
+  /// Said when no reason is given.
+  final String missing;
+  final String action;
+  final Key actionKey;
+  final String? keep;
+
+  @override
+  State<_ReasonDialog> createState() => _ReasonDialogState();
+}
+
+class _ReasonDialogState extends State<_ReasonDialog> {
+  final _reason = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final reason = _reason.text.trim();
+    if (reason.isEmpty) {
+      setState(() => _error = widget.missing);
+    } else {
+      Navigator.of(context).pop(reason);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      scrollable: true,
+      title: Text(widget.title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(widget.message),
+          const SizedBox(height: 16),
+          TextField(
+            key: const ValueKey('reason-field'),
+            controller: _reason,
+            autofocus: true,
+            maxLength: 500,
+            maxLines: null,
+            onChanged: (_) {
+              if (_error != null) setState(() => _error = null);
+            },
+            decoration: InputDecoration(labelText: l10n.returnReason, errorText: _error, counterText: ''),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(widget.keep ?? l10n.cancelAction)),
+        FilledButton(key: widget.actionKey, onPressed: _save, child: Text(widget.action)),
+      ],
+    );
+  }
 }
 
 /// Asks before something that can't be undone from this screen.

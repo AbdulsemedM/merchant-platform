@@ -1,6 +1,14 @@
 import '../../l10n/app_localizations.dart';
 import '../catalog/catalog.dart' show maxActivePriceLevels;
+import '../sync/entities.dart';
 import 'api_error.dart';
+
+/// Why a queued [entity] was refused. The API uses `opening_exists` for
+/// stock and for what a customer already owed.
+String refusalText(Object error, String entity, AppLocalizations l10n) =>
+    error is ApiException && error.code == 'opening_exists' && entity == SyncedEntity.customerEntries
+    ? l10n.customerOpeningExists
+    : errorText(error, l10n);
 
 /// A message for the person, in their language, for a failed API call
 /// (slice 1 spec §9).
@@ -36,6 +44,7 @@ String errorText(Object error, AppLocalizations l10n) {
     'member_exists' => l10n.errorMemberExists,
     'not_accepted' => l10n.errorNotAccepted,
     'opening_exists' => l10n.stockOpeningExists,
+    'already_cancelled' => l10n.paymentCancelAlready,
     'quantity_precision' => l10n.stockQuantityPrecision,
     'product_archived' => l10n.stockProductArchived,
     _ => l10n.errorGeneric,

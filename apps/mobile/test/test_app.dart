@@ -360,6 +360,13 @@ class FakeApi extends ApiClient {
   int historyPage = 50;
 
   @override
+  Future<Map<String, Object?>> cancelCustomerPayment(String businessId, String paymentId, {required String reason}) async {
+    if (offline || sync.offline) throw const NetworkException();
+    await _write({'op': 'cancel', 'id': paymentId, 'reason': reason});
+    return sync.cancelPayment(paymentId, reason: reason);
+  }
+
+  @override
   Future<HeldCommands> heldCommands(String businessId) async {
     calls.add('held');
     if (sync.offline) throw const NetworkException();
@@ -627,6 +634,7 @@ class FakeSyncServer implements SyncTransport {
           SyncedEntity.saleReturns => _giveBack(body),
           SyncedEntity.stockCounts => _count(body),
           SyncedEntity.customerPayments => _receive(body),
+          SyncedEntity.customerEntries => _correct(body),
           _ => _move(body),
         };
         if (answer.statusCode >= 400) throw ApiException(answer.statusCode, (answer.body! as Map)['code'] as String, '');
@@ -705,6 +713,7 @@ class FakeSyncServer implements SyncTransport {
       return path == 'sales' ? _sell(body) : _giveBack(body);
     }
     if (path == 'customer-payments') return quarantineCustomers ? hold(path, body) : _receive(body);
+    if (path == 'customer-entries') return quarantineCustomers ? hold(path, body) : _correct(body);
     if (catalog.containsKey(entity)) return _writeCatalog(request, entity, body);
     if (request.method == SyncHttpMethod.post && path == 'locations') {
       final created = Location(
@@ -839,6 +848,31 @@ class FakeSyncServer implements SyncTransport {
   }
 
   Map<String, Object?> _owed(Map<String, Object?> entry) => {'entry': entry, 'balance': customerBalances[entry['customerId']]};
+
+  SyncResponse _correct(Map<String, Object?> body) {
+    if (!catalog[SyncedEntity.customers]!.containsKey(body['customerId'])) return _error(422, 'customer_not_found');
+    if (body['kind'] == 'opening' && customerEntries.any((e) => e['customerId'] == body['customerId'] && e['kind'] == 'opening')) {
+      return _error(422, 'opening_exists');
+    }
+    return SyncResponse(statusCode: 201, body: {'customer': _owed(_owe({...body}))});
+  }
+
+  /// Gives money received back, once; answers what the customer owes now.
+  Map<String, Object?> cancelPayment(String id, {String reason = 'Mistake'}) {
+    final payment = customerEntries.firstWhere((e) => e['id'] == id);
+    if (payment['cancelled'] == true) throw const ApiException(422, 'already_cancelled', '');
+    payment['cancelled'] = true;
+    _owe({
+      ...payment,
+      'id': 'cancel-$id',
+      'kind': 'payment_cancelled',
+      'amountSantim': -(payment['amountSantim']! as int),
+      'cancelled': false,
+      'note': reason,
+      'occurredAt': DateTime.now().toUtc().toIso8601String(),
+    });
+    return customerBalances[payment['customerId']]!;
+  }
 
   SyncResponse _receive(Map<String, Object?> body) {
     if (!catalog[SyncedEntity.customers]!.containsKey(body['customerId'])) return _error(422, 'customer_not_found');

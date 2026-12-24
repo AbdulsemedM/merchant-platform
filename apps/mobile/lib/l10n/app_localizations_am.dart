@@ -1996,4 +1996,140 @@ class AppLocalizationsAm extends AppLocalizations {
   String saleOnCredit(String amount) {
     return '$amount በዱቤ';
   }
+
+  @override
+  String get debtOpeningAction => 'ቀድሞ ዕዳ ነበረባቸው';
+
+  @override
+  String get debtOpeningHelp =>
+      'ከVexon በፊት በደብተር ላይ የነበረው ዕዳ። አንድ ጊዜ ብቻ ይመዘገባል።';
+
+  @override
+  String get debtCorrectAction => 'ዕዳውን ያርሙ';
+
+  @override
+  String get debtLess => 'ዕዳቸው ያነሰ ነው';
+
+  @override
+  String get debtMore => 'ዕዳቸው የበለጠ ነው';
+
+  @override
+  String get debtMistake => 'ስህተት';
+
+  @override
+  String get debtNotSaved => 'ይህ አልተቀመጠም። እንደገና ይሞክሩ።';
+
+  @override
+  String get customerOpeningExists => 'የቀድሞ ዕዳቸው አስቀድሞ ተመዝግቧል። ይልቁንም ዕዳውን ያርሙ።';
+
+  @override
+  String get paymentCancelAction => 'ይህን ክፍያ ይሰርዙ';
+
+  @override
+  String paymentCancelMessage(String amount, String name) {
+    return '$amount ወደ $name ዕዳ ይመለሳል። ይህን መቀልበስ አይቻልም።';
+  }
+
+  @override
+  String get paymentCancelWhy => 'ለምን እንደሚሰረዝ ይጻፉ።';
+
+  @override
+  String get paymentCancelKeep => 'ይቆይ';
+
+  @override
+  String get paymentCancelOffline => 'ይህን ክፍያ ለመሰረዝ ከኢንተርኔት ጋር ይገናኙ።';
+
+  @override
+  String get paymentCancelDone => 'ክፍያው ተሰርዟል።';
+
+  @override
+  String get paymentCancelAlready => 'ይህ ክፍያ አስቀድሞ ተሰርዟል።';
+
+  @override
+  String get statementTitle => 'የሂሳብ መግለጫ';
+
+  @override
+  String get statementThisMonth => 'በዚህ ወር';
+
+  @override
+  String get statementLastMonth => 'ባለፈው ወር';
+
+  @override
+  String get statementAll => 'ሁሉም';
+
+  @override
+  String get statementStart => 'በመጀመሪያ';
+
+  @override
+  String get statementEnd => 'በመጨረሻ';
+
+  @override
+  String statementGivenBack(String amount) {
+    return '$amount ተመልሷል';
+  }
+
+  @override
+  String get statementEmpty => 'በዚህ ጊዜ ውስጥ ምንም የለም።';
+
+  @override
+  String get statementOffline => 'መግለጫ ለማዘጋጀት ከኢንተርኔት ጋር ይገናኙ።';
+
+  @override
+  String statementMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'በዚህ ስልክ የተሠሩ $count መዝገቦች ገና ስላልተቀበሉ እዚህ የሉም።',
+      one: 'በዚህ ስልክ የተሠራ 1 መዝገብ ገና ስላልተቀበለ እዚህ የለም።',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String conflictAsk(String name) {
+    return '$name በሌላ ስልክም ተቀይሯል። የትኛው ይቆይ?';
+  }
+
+  @override
+  String conflictMine(String value) {
+    return 'የእርስዎ፦ $value';
+  }
+
+  @override
+  String conflictTheirs(String value) {
+    return 'የሌላው፦ $value';
+  }
+
+  @override
+  String get conflictNothing => 'የለም';
+
+  @override
+  String get conflictKeepMine => 'የእኔ ይቆይ';
+
+  @override
+  String get conflictKeepTheirs => 'የሌላው ይቆይ';
+
+  @override
+  String get conflictPhone => 'ስልክ ቁጥር';
+
+  @override
+  String get conflictNote => 'ማስታወሻ';
+
+  @override
+  String get conflictLimit => 'የዱቤ ጣሪያ';
+
+  @override
+  String reviewNoCredit(String person) {
+    return 'ይህ ሲደርስ $person በዱቤ ለመሸጥ ፈቃድ አልነበራቸውም።';
+  }
+
+  @override
+  String syncDebtOpening(String name) {
+    return 'የ$name የቀድሞ ዕዳ';
+  }
+
+  @override
+  String syncDebtCorrect(String name) {
+    return 'የ$name ዕዳ ማረሚያ';
+  }
 }

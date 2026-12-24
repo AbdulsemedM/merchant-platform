@@ -16,6 +16,7 @@ import '../sales/sale_dialogs.dart';
 import 'customer_payment_screen.dart';
 import 'customer_providers.dart';
 import 'customers_screen.dart' show owedStyle;
+import 'location_field.dart';
 
 /// Money received from [customer] (slice 6 spec §3.3, §4.4): starts with all
 /// they owe; the person changes it to what they were given.
@@ -188,17 +189,12 @@ class _CollectScreenState extends ConsumerState<CollectScreen> {
               style: owedStyle(theme.textTheme.titleMedium, customer.owedSantim, theme),
             ),
             const SizedBox(height: 16),
-            if (locations.length > 1) ...[
-              DropdownButtonFormField<String>(
-                key: const ValueKey('collect-location'),
-                initialValue: location.id,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l10n.stockLocationLabel),
-                items: [for (final l in locations) DropdownMenuItem(value: l.id, child: Text(l.name, overflow: TextOverflow.ellipsis))],
-                onChanged: _busy ? null : (v) => v == null ? null : ref.read(collectLocationProvider.notifier).choose(v),
-              ),
-              const SizedBox(height: 16),
-            ],
+            LocationField(
+              fieldKey: const ValueKey('collect-location'),
+              locations: locations,
+              location: location,
+              onChanged: _busy ? null : ref.read(collectLocationProvider.notifier).choose,
+            ),
             TextField(
               key: const ValueKey('collect-amount'),
               controller: _amount,

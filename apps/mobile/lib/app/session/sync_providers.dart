@@ -116,7 +116,7 @@ final syncServiceProvider = Provider<SyncService>((ref) {
 Future<void> _onEvent(Ref ref, SyncService service, SyncEvent event) async {
   switch (event) {
     // The server's version won (slice 2 spec §3.4, slice 3 §3.5): tell the person.
-    case ConflictResolved(:final operation, resolution: UseRemote()):
+    case ConflictResolved(:final operation, resolution: UseRemote()) when !service.wasAsked(operation.id):
       final notice = await conflictNotice(ref.read(appDatabaseProvider), operation);
       if (notice != null) ref.read(syncNoticeProvider.notifier).show(notice);
     case OperationRejected(:final operation) when apiErrorCode(operation.lastError) == 'device_revoked':

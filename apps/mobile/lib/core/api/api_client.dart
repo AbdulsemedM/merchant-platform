@@ -257,6 +257,13 @@ class ApiClient {
     );
   }
 
+  /// Gives a payment recorded by mistake back (slice 6 spec §4.4). Answers
+  /// what the customer owes now, as the `customer-balances` feed has it.
+  Future<Map<String, Object?>> cancelCustomerPayment(String businessId, String paymentId, {required String reason}) async {
+    final json = await _post('/businesses/$businessId/customer-payments/$paymentId/cancel', {'reason': reason});
+    return (json['customer'] as Map<String, dynamic>)['balance'] as Map<String, dynamic>;
+  }
+
   /// Owners only: what the server held back for them to decide on (slice 5 spec §3.6).
   Future<HeldCommands> heldCommands(String businessId) async => HeldCommands.fromJson(await _get('/businesses/$businessId/quarantine'));
 

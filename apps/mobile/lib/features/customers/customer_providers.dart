@@ -87,6 +87,24 @@ class CollectLocation extends SellLocation {
   bool allows(Set<String> permissions) => permissions.contains('payments.customer_collect');
 }
 
+/// Where the person may correct debts, in the business's order; null while it loads.
+final manageLocationsProvider = Provider.autoDispose<List<Location>?>((ref) {
+  final access = ref.watch(knownAccessProvider);
+  final locations = ref.watch(locationsProvider).value;
+  if (access == null || locations == null) return null;
+  return [
+    for (final l in locations)
+      if (l.active && access.can('customers.manage', l.id)) l,
+  ];
+});
+
+final manageLocationProvider = NotifierProvider.autoDispose<ManageLocation, String?>(ManageLocation.new);
+
+class ManageLocation extends SellLocation {
+  @override
+  bool allows(Set<String> permissions) => permissions.contains('customers.manage');
+}
+
 /// "Owes 500.00 Birr", or that they paid ahead: never a minus sign (§4.2).
 String owedText(int santim, AppLocalizations l10n) {
   final amount = l10n.moneyAmount(Money.format(santim.abs()));

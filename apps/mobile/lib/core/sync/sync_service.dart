@@ -74,6 +74,7 @@ class SyncService {
   /// Completes once the storage is ready: wait for it before queueing.
   late final Future<void> ready;
 
+  final _asked = <String>{};
   SyncLaneFlutter? _lane;
   bool _wanted = false;
   bool _disposed = false;
@@ -166,9 +167,34 @@ class SyncService {
     unawaited(syncNow());
   }
 
+  /// The server's version that [operationId]'s change ran into, while the
+  /// person hasn't chosen (slice 6 spec §3.7).
+  Future<SyncConflict?> conflict(String operationId) => storage.getConflict(operationId);
+
+  /// Settles a change of a customer the person was asked about: sends
+  /// theirs, or keeps the other person's version of the details both changed.
+  Future<void> settle(SyncOperation operation, {required bool keepMine}) async {
+    _asked.add(operation.id);
+    await storage.runInTransaction(() async {
+      final conflict = await storage.getConflict(operation.id);
+      if (conflict == null) return; // Settled by a tap just before.
+      final left = keepMine ? null : await customers.keepTheirs(operation, conflict);
+      await engine.resolveConflict(operation.id, switch (left) {
+        _ when keepMine => const UseLocal(),
+        final payload? => MergeResolution(payload),
+        null => const UseRemote(),
+      });
+    });
+    unawaited(syncNow());
+  }
+
+  /// Whether the person chose how to settle [operationId], and needn't be told.
+  bool wasAsked(String operationId) => _asked.contains(operationId);
+
   /// Drops a change that was not sent, and undoes it on the phone. Dropping
   /// a new record drops the later changes to it too, a sale the returns from
-  /// it, and a customer their sales and payments: they have nothing to change.
+  /// it, and a customer their sales, payments and corrections: they have
+  /// nothing to change.
   Future<void> discard(SyncOperation operation) => storage.runInTransaction(() async {
     final dropped = [operation];
     // Oldest first, so that a sale to a dropped customer is dropped before its return.
@@ -190,7 +216,8 @@ class SyncService {
   /// Whether [later] can't be recorded without the record [created] makes.
   static bool _needs(SyncOperation later, SyncOperation created) => switch ((created.entityName, later.entityName)) {
     (SyncedEntity.sales, SyncedEntity.saleReturns) => later.payload['saleId'] == created.entityId,
-    (SyncedEntity.customers, SyncedEntity.customerPayments || SyncedEntity.sales) => later.payload['customerId'] == created.entityId,
+    (SyncedEntity.customers, SyncedEntity.customerPayments || SyncedEntity.customerEntries || SyncedEntity.sales) =>
+      later.payload['customerId'] == created.entityId,
     _ => false,
   };
 
