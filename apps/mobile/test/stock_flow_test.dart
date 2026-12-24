@@ -202,6 +202,7 @@ void main() {
     await tap(tester, 'stock-count');
     // Just synced: no warning.
     expect(find.byKey(const ValueKey('count-anyway')), findsNothing);
+    expect(tester.getSize(find.byKey(const ValueKey('count-unit-p1'))).height, greaterThanOrEqualTo(48), reason: 'easy to tap');
     await enter(tester, 'count-quantity-p1', '18');
     await enter(tester, 'count-quantity-p2', '10');
     await tap(tester, 'count-finish');

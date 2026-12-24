@@ -27,4 +27,12 @@ void main() {
       }
     });
   }
+
+  // Home shows both tiles: once they were the singular and the plural of one word.
+  test('stock and products have different words in every language', () {
+    for (final lang in ['en', 'am', 'om']) {
+      final arb = load(lang);
+      expect(arb['homeProducts'], isNot(startsWith(arb['homeStock'] as String)), reason: lang);
+    }
+  });
 }

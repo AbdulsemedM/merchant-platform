@@ -45,7 +45,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get homeSell => 'ሽያጭ';
 
   @override
-  String get homeStock => 'ዕቃ';
+  String get homeStock => 'ክምችት';
 
   @override
   String get homeMoney => 'ገንዘብ';
@@ -213,6 +213,12 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get pinSetExplain =>
       'ከ4 እስከ 6 አሃዝ። በዚህ ስልክ መተግበሪያውን ለመክፈት ይጠቀሙበታል፤ ያለ ኢንተርኔትም ይሰራል።';
+
+  @override
+  String get pinDeleteDigit => 'የመጨረሻውን አሃዝ ሰርዝ';
+
+  @override
+  String get pinConfirmAction => 'ፒኑን አረጋግጥ';
 
   @override
   String get pinMismatch => 'ፒኖቹ አይመሳሰሉም። እንደገና ይሞክሩ።';
@@ -422,16 +428,16 @@ class AppLocalizationsAm extends AppLocalizations {
   String get permExpensesRecord => 'ወጪ መመዝገብ';
 
   @override
-  String get permStockView => 'ዕቃ ማየት';
+  String get permStockView => 'ክምችት ማየት';
 
   @override
   String get permStockReceive => 'ዕቃ መረከብ';
 
   @override
-  String get permStockAdjust => 'የዕቃ መጠን ማስተካከል';
+  String get permStockAdjust => 'የክምችት መጠን ማስተካከል';
 
   @override
-  String get permStockCount => 'ዕቃ መቁጠር';
+  String get permStockCount => 'ክምችት መቁጠር';
 
   @override
   String get permTransfersApprove => 'የዕቃ ዝውውር ማጽደቅ';
@@ -1042,10 +1048,10 @@ class AppLocalizationsAm extends AppLocalizations {
       'ይህ ደረጃ ጊዜው አልፏል። እንደገና ይጀምሩ፤ አዲስ ኮድ ይጠይቁ።';
 
   @override
-  String get stockTitle => 'ዕቃ';
+  String get stockTitle => 'ክምችት';
 
   @override
-  String get stockNoLocation => 'በየትኛውም ቦታ ያለውን ዕቃ ማየት አይችሉም። ባለቤቱን ይጠይቁ።';
+  String get stockNoLocation => 'በየትኛውም ቦታ ያለውን ክምችት ማየት አይችሉም። ባለቤቱን ይጠይቁ።';
 
   @override
   String get stockLocationLabel => 'ቦታ';
@@ -1086,39 +1092,39 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get stockOpeningAction => 'መነሻ ዕቃ';
+  String get stockOpeningAction => 'መነሻ ክምችት';
 
   @override
-  String get stockOpeningTitle => 'መነሻ ዕቃ';
+  String get stockOpeningTitle => 'መነሻ ክምችት';
 
   @override
-  String get stockOpeningHint => 'እዚህ ገና ዕቃ የሌላቸው ምርቶች። አሁን ያለዎትን ያስገቡ።';
+  String get stockOpeningHint => 'እዚህ ገና ክምችት የሌላቸው ዕቃዎች። አሁን ያለዎትን ያስገቡ።';
 
   @override
-  String get stockOpeningNone => 'ሁሉም ምርቶች እዚህ ዕቃ አላቸው። ለመቀየር ማስተካከያን ይጠቀሙ።';
+  String get stockOpeningNone => 'ሁሉም ዕቃዎች እዚህ ክምችት አላቸው። ለመቀየር ማስተካከያን ይጠቀሙ።';
 
   @override
-  String get stockOpeningNothing => 'ቢያንስ ለአንድ ምርት መጠን ያስገቡ።';
+  String get stockOpeningNothing => 'ቢያንስ ለአንድ ዕቃ መጠን ያስገቡ።';
 
   @override
   String stockOpeningSaved(int count) {
-    return 'ለ$count ምርቶች መነሻ ዕቃ ተቀምጧል';
+    return 'ለ$count ዕቃዎች መነሻ ክምችት ተቀምጧል';
   }
 
   @override
-  String get stockOpeningExists => 'ይህ ምርት እዚህ መነሻ ዕቃ አለው። ማስተካከያን ይጠቀሙ።';
+  String get stockOpeningExists => 'ይህ ዕቃ እዚህ መነሻ ክምችት አለው። ማስተካከያን ይጠቀሙ።';
 
   @override
-  String get stockProductArchived => 'ይህ ምርት ተቀምጧል፤ መነሻ ዕቃ ሊኖረው አይችልም።';
+  String get stockProductArchived => 'ይህ ዕቃ ተቀምጧል፤ መነሻ ክምችት ሊኖረው አይችልም።';
 
   @override
   String get stockAdjustAction => 'አስተካክል';
 
   @override
-  String get stockAdjustTitle => 'ዕቃ አስተካክል';
+  String get stockAdjustTitle => 'ክምችት አስተካክል';
 
   @override
-  String get stockOnHand => 'ያለ ዕቃ';
+  String get stockOnHand => 'ያለ ክምችት';
 
   @override
   String stockOnHandNow(String quantity) {
@@ -1197,7 +1203,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get reasonOther => 'ሌላ';
 
   @override
-  String get stockKindOpening => 'መነሻ ዕቃ';
+  String get stockKindOpening => 'መነሻ ክምችት';
 
   @override
   String get stockKindAdjustment => 'ማስተካከያ';
@@ -1229,7 +1235,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get stockCountAction => 'ቁጠር';
 
   @override
-  String get stockCountTitle => 'የዕቃ ቆጠራ';
+  String get stockCountTitle => 'የክምችት ቆጠራ';
 
   @override
   String get stockCountHint => 'የቆጠሩትን ያስገቡ። የሚጠበቀው መጠን ሲጨርሱ ይታያል።';
@@ -1240,7 +1246,7 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get stockCountNothing => 'ቢያንስ አንድ ምርት ይቁጠሩ።';
+  String get stockCountNothing => 'ቢያንስ አንድ ዕቃ ይቁጠሩ።';
 
   @override
   String stockCountSummary(int counted, int differing) {
@@ -1281,24 +1287,24 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get stockCountNeverSynced =>
-      'ይህ ስልክ ገና ዕቃ አላመሳሰለም። የሌሎች ስልኮች ሽያጭ ላይካተት ይችላል። መጀመሪያ ይመሳሰል?';
+      'ይህ ስልክ ገና ክምችት አላመሳሰለም። የሌሎች ስልኮች ሽያጭ ላይካተት ይችላል። መጀመሪያ ይመሳሰል?';
 
   @override
   String get stockCountAnyway => 'ቢሆንም ቁጠር';
 
   @override
   String homeStockNegative(int count) {
-    return '$count ምርቶች ከዜሮ በታች';
+    return '$count ዕቃዎች ከዜሮ በታች';
   }
 
   @override
   String homeStockLow(int count) {
-    return '$count ምርቶች ዝቅተኛ';
+    return '$count ዕቃዎች ዝቅተኛ';
   }
 
   @override
   String productLowStockLabel(String unit) {
-    return 'ዝቅተኛ ዕቃ ደረጃ ($unit፣ አማራጭ)';
+    return 'ዝቅተኛ የክምችት ደረጃ ($unit፣ አማራጭ)';
   }
 
   @override
@@ -1309,16 +1315,16 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String syncStockOpening(String name) {
-    return 'የ$name መነሻ ዕቃ';
+    return 'የ$name መነሻ ክምችት';
   }
 
   @override
   String syncStockAdjust(String name) {
-    return 'የ$name ዕቃ ማስተካከያ';
+    return 'የ$name ክምችት ማስተካከያ';
   }
 
   @override
   String syncStockCount(int count) {
-    return 'የ$count ምርቶች ቆጠራ';
+    return 'የ$count ዕቃዎች ቆጠራ';
   }
 }

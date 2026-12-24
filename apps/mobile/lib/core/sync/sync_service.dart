@@ -38,6 +38,9 @@ class SyncService {
       activeAccount: activeBusiness,
       entities: entities,
       classifier: const ApiResponseClassifier(),
+      // One at a time, in the order they were made: a later count must not
+      // reach the ledger before an earlier adjustment of the same product.
+      config: const SyncEngineConfig(maxConcurrentOperations: 1),
     );
     locations = LocationWrites(db, queue);
     catalog = CatalogWrites(db, queue);

@@ -161,6 +161,7 @@ class _OpeningStockScreenState extends ConsumerState<OpeningStockScreen> with St
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(d.product.name, style: theme.textTheme.titleMedium),
+                                const SizedBox(height: 12),
                                 Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -170,16 +171,18 @@ class _OpeningStockScreenState extends ConsumerState<OpeningStockScreen> with St
                                         controller: d.quantity,
                                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                         textInputAction: TextInputAction.next,
-                                        decoration: InputDecoration(labelText: l10n.stockQuantityLabel, errorText: d.error, isDense: true),
+                                        decoration: rowFieldDecoration(l10n.stockQuantityLabel, error: d.error),
                                       ),
                                     ),
                                     const SizedBox(width: 8),
-                                    UnitDropdown(
-                                      dropdownKey: ValueKey('opening-unit-${d.product.id}'),
-                                      product: d.product,
-                                      value: d.unit,
-                                      dense: true,
-                                      onChanged: (u) => setState(() => d.unit = u),
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 4),
+                                      child: UnitDropdown(
+                                        dropdownKey: ValueKey('opening-unit-${d.product.id}'),
+                                        product: d.product,
+                                        value: d.unit,
+                                        onChanged: (u) => setState(() => d.unit = u),
+                                      ),
                                     ),
                                     if (canCost) ...[
                                       const SizedBox(width: 8),
@@ -190,7 +193,7 @@ class _OpeningStockScreenState extends ConsumerState<OpeningStockScreen> with St
                                           controller: d.cost,
                                           keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                           textInputAction: TextInputAction.next,
-                                          decoration: InputDecoration(labelText: l10n.stockCostShort, isDense: true),
+                                          decoration: rowFieldDecoration(l10n.stockCostShort),
                                         ),
                                       ),
                                     ],
