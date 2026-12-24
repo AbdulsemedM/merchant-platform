@@ -388,5 +388,10 @@
   "productLowStockInvalid": "Lakkoofsa galchaa, hanga tuqaa booda 3.",
   "syncStockOpening": "Kuusaa jalqabaa {name}",
   "syncStockAdjust": "Sirreeffama kuusaa {name}",
-  "syncStockCount": "Lakkoofsa meeshaalee {count}"
+  "syncStockCount": "Lakkoofsa meeshaalee {count}",
+  "permSalesReturn": "Meeshaa deebi'e fudhachuu",
+  "syncSale": "Gurgurtaa {number}",
+  "syncSaleReturn": "Deebi'aa {number}",
+  "stockKindSale": "Gurgurtaa",
+  "stockKindReturn": "Deebi'aa"
 }

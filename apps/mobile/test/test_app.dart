@@ -18,6 +18,7 @@ import 'package:stock_mobile/core/auth/pin_vault.dart';
 import 'package:stock_mobile/core/auth/session_store.dart';
 import 'package:stock_mobile/core/db/app_database.dart';
 import 'package:stock_mobile/core/stock/stock.dart';
+import 'package:stock_mobile/core/sales/sale_math.dart';
 import 'package:stock_mobile/core/sync/entities.dart';
 import 'package:synclane/synclane.dart';
 
@@ -466,6 +467,12 @@ class FakeSyncServer implements SyncTransport {
   /// Stock commands answer `202` quarantined while set (the actor lost the permission).
   bool quarantineStock = false;
 
+  /// Sales and returns recorded (slice 5), by id, as the API answers them.
+  final Map<String, Map<String, Object?>> sales = {};
+
+  /// Sales and returns answer `202` quarantined while set.
+  bool quarantineSales = false;
+
   /// The business's price and tax settings once the owner set them.
   Map<String, Object?>? business;
 
@@ -523,6 +530,10 @@ class FakeSyncServer implements SyncTransport {
     if (path == 'stock/movements' || path == 'stock/counts') {
       if (quarantineStock) return SyncResponse(statusCode: 202, body: {'status': 'quarantined', 'reason': 'permission_denied'});
       return path == 'stock/counts' ? _count(body) : _move(body);
+    }
+    if (path == 'sales' || path == 'sale-returns') {
+      if (quarantineSales) return SyncResponse(statusCode: 202, body: {'status': 'quarantined', 'reason': 'permission_denied'});
+      return path == 'sales' ? _sell(body) : _giveBack(body);
     }
     if (catalog.containsKey(entity)) return _writeCatalog(request, entity, body);
     if (request.method == SyncHttpMethod.post && path == 'locations') {
@@ -678,6 +689,65 @@ class FakeSyncServer implements SyncTransport {
         'balances': [for (final m in movements) stockBalances['${m['locationId']}/${m['productId']}']],
       },
     );
+  }
+
+  /// Checks a sale's arithmetic and moves its stock, as the API does.
+  SyncResponse _sell(Map<String, Object?> body) {
+    final lines = (body['lines']! as List<Object?>).cast<Map<String, Object?>>();
+    if (lines.any((l) => !catalog[SyncedEntity.products]!.containsKey(l['productId']))) return _error(422, 'product_not_found');
+    final amounts = saleAmounts(
+      lines: [
+        for (final l in lines)
+          (priceSantim: l['priceSantim']! as int, quantityMilli: l['quantityMilli']! as int, taxRateBp: l['taxRateBp']! as int),
+      ],
+      discountSantim: body['discountSantim']! as int,
+      taxIncluded: body['taxIncluded']! as bool,
+    );
+    if (amounts?.totalSantim != body['totalSantim'] || amounts?.taxSantim != body['taxSantim']) return _error(422, 'sale_math');
+    if (_paid(body) != body['totalSantim']) return _error(422, 'payments_mismatch');
+    final sale = sales[body['id']! as String] = {'discountReason': null, ...body, 'returns': <Object?>[], 'actorUserId': 'u1', 'actorName': 'Almaz'};
+    return _moved('sale', sale, [
+      for (final l in lines) {...l, 'locationId': body['locationId'], 'kind': 'sale', 'sign': -1},
+    ]);
+  }
+
+  SyncResponse _giveBack(Map<String, Object?> body) {
+    final sale = sales[body['saleId']];
+    if (sale == null) return _error(422, 'sale_not_found');
+    if (_paid(body) != body['totalSantim']) return _error(422, 'payments_mismatch');
+    final sold = {for (final l in (sale['lines']! as List<Object?>).cast<Map<String, Object?>>()) l['id']: l};
+    final back = {...body, 'actorName': 'Almaz'};
+    (sale['returns']! as List<Object?>).add(back);
+    return _moved('return', back, [
+      for (final l in (body['lines']! as List<Object?>).cast<Map<String, Object?>>())
+        if (l['restock']! as bool)
+          {...sold[l['saleLineId']]!, 'id': l['id'], 'quantityMilli': l['quantityMilli'], 'locationId': body['locationId'], 'kind': 'return', 'sign': 1},
+    ]);
+  }
+
+  int _paid(Map<String, Object?> body) =>
+      (body['payments']! as List<Object?>).fold(0, (sum, p) => sum + ((p! as Map<String, Object?>)['amountSantim']! as int));
+
+  SyncResponse _moved(String key, Map<String, Object?> record, List<Map<String, Object?>> lines) {
+    final movements = [
+      for (final l in lines)
+        _apply({
+          'id': l['id'],
+          'locationId': l['locationId'],
+          'productId': l['productId'],
+          'kind': l['kind'],
+          'reason': null,
+          'quantityMilli': (l['sign']! as int) * ((l['quantityMilli']! as int) * (l['factorMilli']! as int) ~/ 1000),
+          'productUnitId': l['productUnitId'],
+          'unitKey': l['unitKey'],
+          'factorMilli': l['factorMilli'],
+          'enteredMilli': l['quantityMilli'],
+          'countId': null,
+          'occurredAt': record['occurredAt'],
+        }),
+    ];
+    final balances = {for (final m in movements) '${m['locationId']}/${m['productId']}'};
+    return SyncResponse(statusCode: 201, body: {key: record, 'movements': movements, 'balances': [for (final b in balances) stockBalances[b]]});
   }
 
   /// Another phone moved [quantityMilli] of [productId] at [locationId] (a sale, later).

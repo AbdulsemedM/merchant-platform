@@ -1327,4 +1327,23 @@ class AppLocalizationsAm extends AppLocalizations {
   String syncStockCount(int count) {
     return 'የ$count ዕቃዎች ቆጠራ';
   }
+
+  @override
+  String get permSalesReturn => 'የተመለሰ ዕቃ መቀበል';
+
+  @override
+  String syncSale(String number) {
+    return 'ሽያጭ $number';
+  }
+
+  @override
+  String syncSaleReturn(String number) {
+    return 'ተመላሽ $number';
+  }
+
+  @override
+  String get stockKindSale => 'ሽያጭ';
+
+  @override
+  String get stockKindReturn => 'ተመላሽ';
 }

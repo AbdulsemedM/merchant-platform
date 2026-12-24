@@ -188,6 +188,10 @@ class _OperationTile extends ConsumerWidget {
         return operation.payload['kind'] == 'opening' ? l10n.syncStockOpening(name) : l10n.syncStockAdjust(name);
       case SyncedEntity.stockCounts:
         return l10n.syncStockCount(((operation.payload['lines'] as List<Object?>?) ?? const []).length);
+      case SyncedEntity.sales:
+        return l10n.syncSale(operation.payload['number'] as String? ?? '');
+      case SyncedEntity.saleReturns:
+        return l10n.syncSaleReturn(operation.payload['number'] as String? ?? '');
       default:
         return l10n.syncOtherChange;
     }

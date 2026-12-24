@@ -1438,4 +1438,23 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get permSalesReturn => 'Take returns';
+
+  @override
+  String syncSale(String number) {
+    return 'Sale $number';
+  }
+
+  @override
+  String syncSaleReturn(String number) {
+    return 'Return $number';
+  }
+
+  @override
+  String get stockKindSale => 'Sale';
+
+  @override
+  String get stockKindReturn => 'Return';
 }

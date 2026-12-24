@@ -157,5 +157,7 @@ String reasonLabel(String reason, AppLocalizations l10n) => switch (reason) {
 String moveLabel(StockMove move, AppLocalizations l10n) => switch (move.kind) {
   'opening' => l10n.stockKindOpening,
   'count' => l10n.stockKindCount,
+  'sale' => l10n.stockKindSale,
+  'return' => l10n.stockKindReturn,
   _ => move.reason == null ? l10n.stockKindAdjustment : reasonLabel(move.reason!, l10n),
 };
