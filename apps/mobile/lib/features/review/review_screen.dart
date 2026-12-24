@@ -202,7 +202,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       if (sale.discountSantim > 0) ['${l10n.discountAction}: ${Money.format(sale.discountSantim)}', ?sale.discountReason].join(' · '),
     ];
     return [
-      if (changed.isNotEmpty)
+      if (changed.isNotEmpty) ...[
         Card(
           key: const ValueKey('review-changed'),
           child: Padding(
@@ -213,6 +213,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 12),
+      ],
       ReceiptView(receipt),
       if (returns.isNotEmpty) ...[
         const SizedBox(height: 24),

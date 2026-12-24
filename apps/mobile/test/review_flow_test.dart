@@ -73,7 +73,7 @@ void main() {
     await openHeld(tester, 'held-held-1');
     expect(
       textOf(tester, 'review-reason'),
-      'Dawit no longer had permission to change a price or give a discount when this arrived.',
+      'Dawit didn’t have permission to change a price or give a discount when this arrived.',
     );
     expect(find.text('ዘይት 1 ሊትር: sold at 90.00, the set price is 95.00 · Regular customer'), findsOneWidget);
     expect(find.text('2 bottle × 90.00'), findsOneWidget);

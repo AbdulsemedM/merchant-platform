@@ -1769,12 +1769,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reviewNoPermission(String person) {
-    return '$person no longer had permission for this when it arrived.';
+    return '$person didn’t have permission for this when it arrived.';
   }
 
   @override
   String reviewNoDiscount(String person) {
-    return '$person no longer had permission to change a price or give a discount when this arrived.';
+    return '$person didn’t have permission to change a price or give a discount when this arrived.';
   }
 
   @override

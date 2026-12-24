@@ -2989,13 +2989,13 @@ abstract class AppLocalizations {
   /// No description provided for @reviewNoPermission.
   ///
   /// In en, this message translates to:
-  /// **'{person} no longer had permission for this when it arrived.'**
+  /// **'{person} didn’t have permission for this when it arrived.'**
   String reviewNoPermission(String person);
 
   /// No description provided for @reviewNoDiscount.
   ///
   /// In en, this message translates to:
-  /// **'{person} no longer had permission to change a price or give a discount when this arrived.'**
+  /// **'{person} didn’t have permission to change a price or give a discount when this arrived.'**
   String reviewNoDiscount(String person);
 
   /// No description provided for @reviewExceeds.
