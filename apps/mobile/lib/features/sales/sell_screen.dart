@@ -277,6 +277,7 @@ class _ProductTile extends StatelessWidget {
       final santim? => Money.format(santim),
       null => l10n.priceNone,
     };
+    final priceStyle = theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700);
     final cartText = [for (final l in inCart) '${Quantity.format(l.quantityMilli)} ${unitLabel(l.unit, l10n)}'].join(' + ');
 
     return Card(
@@ -333,12 +334,19 @@ class _ProductTile extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(price(unit), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                      Text(unitLabel(unit, l10n), style: theme.textTheme.bodySmall),
-                    ],
+                  // A long "no price" wraps; an amount is never broken in two.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.4),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        if (priceOf(unit) == null)
+                          Text(price(unit), textAlign: TextAlign.end, style: priceStyle)
+                        else
+                          FittedBox(fit: BoxFit.scaleDown, child: Text(price(unit), style: priceStyle)),
+                        Text(unitLabel(unit, l10n), textAlign: TextAlign.end, style: theme.textTheme.bodySmall),
+                      ],
+                    ),
                   ),
                 ],
               ),

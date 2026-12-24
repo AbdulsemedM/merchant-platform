@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stock_mobile/core/api/models.dart';
+import 'package:stock_mobile/core/catalog/catalog.dart';
 import 'package:stock_mobile/core/customers/customers.dart';
 import 'package:stock_mobile/core/db/app_database.dart';
 import 'package:stock_mobile/core/db/identity_cache.dart';
@@ -14,6 +15,8 @@ import 'test_app.dart';
 // received, online or not.
 
 const shopLocation = Location(id: 'l1', kind: LocationKind.shop, name: 'Merkato shop', code: 'ME', canSell: true, active: true, version: 1);
+const bottle = ProductUnit(id: 'p1-bottle', key: 'bottle', factorMilli: 1000, isBase: true);
+const oil = Product(id: 'p1', name: 'ዘይት 1 ሊትር', version: 1, units: [bottle]);
 final at = DateTime.utc(2026, 12, 24, 9);
 
 class Phone {
@@ -44,6 +47,54 @@ class Phone {
     payments: payments ?? [Payment(id: '$id-pay', method: 'cash', amountSantim: santim)],
     occurredAt: occurredAt ?? at,
   );
+
+  /// [bottles] of oil at 95.00; what isn't paid is on credit.
+  Future<String> sell(String id, {String? customerId, int bottles = 1, required int paidSantim, int? creditSantim}) async {
+    final customer = customerId == null ? null : await one(customerId);
+    return sync.sales.complete(
+      'b1',
+      id: id,
+      actorId: 'u1',
+      location: shopLocation,
+      deviceCode: 'D01',
+      priceLevelId: 'pl-retail',
+      tax: null,
+      lines: [
+        (
+          id: '$id-line',
+          product: oil,
+          unit: bottle,
+          quantityMilli: bottles * 1000,
+          listPriceSantim: 9500,
+          priceSantim: 9500,
+          priceReason: null,
+          taxRateBp: 0,
+        ),
+      ],
+      payments: [if (paidSantim > 0) Payment(id: '$id-pay', method: 'cash', amountSantim: paidSantim)],
+      customer: customer,
+      creditSantim: creditSantim ?? (customer == null ? 0 : bottles * 9500 - paidSantim),
+      occurredAt: at,
+    );
+  }
+
+  /// One bottle of [saleId] back.
+  Future<String> giveBack(String id, String saleId, {required int creditSantim, int moneySantim = 0}) async {
+    final sale = (await SalesStore(db).sale(saleId))!;
+    return sync.sales.giveBack(
+      'b1',
+      id: id,
+      actorId: 'u1',
+      sale: sale,
+      location: shopLocation,
+      deviceCode: 'D01',
+      lines: [(id: '$id-line', line: sale.lines.single, quantityMilli: 1000, restock: true)],
+      reason: 'Broken',
+      payments: [if (moneySantim > 0) Payment(id: '$id-pay', method: 'cash', amountSantim: moneySantim)],
+      creditSantim: creditSantim,
+      occurredAt: at,
+    );
+  }
 }
 
 /// A phone of [shop]; [seed] puts customers on the server first.
@@ -299,6 +350,117 @@ void main() {
     expect(await p.customers.payment('m1'), isNull);
     expect((await p.customers.payment('m2'))!.payments, hasLength(1));
     expect(await p.owed('c1'), 48000);
+  });
+
+  group('selling on credit (§4.3, §4.5)', () {
+    Future<Phone> withOil({int owedSantim = 0}) async {
+      final api = FakeApi();
+      api.sync
+        ..catalog[SyncedEntity.products]!['p1'] = {
+          'id': 'p1',
+          'name': oil.name,
+          'categoryId': null,
+          'code': null,
+          'taxExempt': false,
+          'archived': false,
+          'lowStockMilli': null,
+          'version': 1,
+          'units': [
+            {'id': bottle.id, 'key': 'bottle', 'name': null, 'factorMilli': 1000, 'isBase': true, 'sort': 0, 'archived': false},
+          ],
+        }
+        ..seedCustomer('c1', 'Abebe', owedSantim: owedSantim);
+      return phone(api: api);
+    }
+
+    test('criterion 1: offline, a new customer owes the rest at once; both reach the server once, in order', () async {
+      final p = await withOil();
+      p.api.sync.offline = true;
+      await p.add('c2', 'Meron');
+      await p.sell('s1', customerId: 'c2', bottles: 3, paidSantim: 10000);
+      expect(await p.owed('c2'), 18500);
+      expect((await SalesStore(p.db).sale('s1'))!.creditSantim, 18500);
+      p.api.sync.offline = false;
+      await p.sync.syncNow();
+      expect([for (final w in p.api.sync.writes) w.path.split('/').last], ['customers', 'sales']);
+      expect(p.api.sync.customerBalances['c2']!['balanceSantim'], 18500);
+      expect(await p.owed('c2'), 18500);
+      expect(await p.waiting('c2'), isEmpty);
+      await p.sync.syncNow();
+      expect(await p.owed('c2'), 18500);
+    });
+
+    test('a sale paid in full by a customer is in their history, and owes nothing', () async {
+      final p = await withOil(owedSantim: 700);
+      p.api.sync.offline = true;
+      await p.sell('s1', customerId: 'c1', paidSantim: 9500);
+      expect(await p.owed('c1'), 700);
+      final entry = (await p.waiting('c1')).single;
+      expect((entry.kind, entry.amountSantim, entry.totalSantim), ('sale', 0, 9500));
+    });
+
+    test('nobody owes without a customer, and the parts must be the total', () async {
+      final p = await withOil();
+      await expectLater(p.sell('s1', paidSantim: 9000), throwsArgumentError);
+      await expectLater(p.sell('s1', customerId: 'c1', paidSantim: 9000, creditSantim: 400), throwsArgumentError);
+      expect(await p.waiting('c1'), isEmpty);
+    });
+
+    test('criterion 2: held, neither the debt nor the stock changes until it’s accepted', () async {
+      final p = await withOil(owedSantim: 700);
+      p.api.sync.quarantineSales = true;
+      await p.sell('s1', customerId: 'c1', paidSantim: 0);
+      expect(await p.owed('c1'), 10200);
+      await p.sync.syncNow();
+      expect(await p.owed('c1'), 700);
+      expect((await p.waiting('c1')).single.status, SaleStatus.quarantined);
+      p.api.sync.review('held-1', accept: true);
+      await p.sync.syncNow();
+      expect(await p.owed('c1'), 10200);
+    });
+
+    test('criterion 5: returned in three parts, the debt goes down by exactly what they were worth', () async {
+      final p = await withOil(owedSantim: 700);
+      await p.sell('s1', customerId: 'c1', bottles: 3, paidSantim: 0);
+      p.api.sync.offline = true;
+      for (final (i, owed) in [19700, 10200, 700].indexed) {
+        await p.giveBack('r$i', 's1', creditSantim: 9500);
+        expect(await p.owed('c1'), owed);
+      }
+      p.api.sync.offline = false;
+      await p.sync.syncNow();
+      expect(await p.owed('c1'), 700);
+      expect(p.api.sync.customerBalances['c1']!['balanceSantim'], 700);
+      final returns = p.api.sync.writes.where((w) => w.path.endsWith('sale-returns'));
+      expect(returns.map((w) => (w.body! as Map)['payments']), everyElement(isEmpty));
+    });
+
+    test('part of a return is money when the debt is less', () async {
+      final p = await withOil();
+      await p.sell('s1', customerId: 'c1', bottles: 2, paidSantim: 15000);
+      await p.giveBack('r1', 's1', creditSantim: 4000, moneySantim: 5500);
+      expect(await p.owed('c1'), 0);
+      await p.sync.syncNow();
+      expect(p.api.sync.customerBalances['c1']!['balanceSantim'], 0);
+    });
+
+    test('discarding a new customer drops their sale and its return; discarding a sale puts the debt back', () async {
+      final p = await withOil(owedSantim: 700);
+      p.api.sync.offline = true;
+      await p.sell('s1', customerId: 'c1', paidSantim: 0);
+      await p.sync.discard((await p.sync.waiting('b1')).single);
+      expect(await p.owed('c1'), 700);
+
+      await p.add('c2', 'Meron');
+      await p.sell('s2', customerId: 'c2', paidSantim: 0);
+      await p.giveBack('r2', 's2', creditSantim: 9500);
+      await p.sync.discard((await p.sync.waiting('b1')).last);
+      expect(await p.sync.unsent('b1'), 0);
+      expect(await p.db.select(p.db.localSales).get(), isEmpty);
+      expect(await p.db.select(p.db.localReturns).get(), isEmpty);
+      expect(await p.db.select(p.db.localCustomerEntries).get(), isEmpty);
+      expect(await p.db.select(p.db.stockMovements).get(), isEmpty);
+    });
   });
 
   test('money received must be what its parts add up to, and above zero', () async {

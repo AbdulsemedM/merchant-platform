@@ -186,6 +186,7 @@ class SaleReturn {
     required this.reason,
     required this.taxSantim,
     required this.totalSantim,
+    this.creditSantim = 0,
     this.actorName,
     required this.occurredAt,
     this.status = SaleStatus.recorded,
@@ -199,6 +200,9 @@ class SaleReturn {
   final String reason;
   final int taxSantim;
   final int totalSantim;
+
+  /// The part taken off what the customer owes (slice 6 §4.5); the rest is [payments].
+  final int creditSantim;
   final String? actorName;
   final DateTime occurredAt;
   final SaleStatus status;
@@ -212,6 +216,7 @@ class SaleReturn {
     reason: json['reason'] as String,
     taxSantim: json['taxSantim'] as int,
     totalSantim: json['totalSantim'] as int,
+    creditSantim: json['creditSantim'] as int? ?? 0,
     actorName: json['actorName'] as String?,
     occurredAt: DateTime.parse(json['occurredAt'] as String),
     lines: [for (final l in json['lines'] as List) ReturnLine.fromJson(l as Map<String, dynamic>)],
@@ -228,6 +233,8 @@ class SaleSummary {
     required this.number,
     required this.totalSantim,
     this.returnedSantim = 0,
+    this.customerName,
+    this.creditSantim = 0,
     required this.actorUserId,
     this.actorName,
     required this.occurredAt,
@@ -241,6 +248,12 @@ class SaleSummary {
 
   /// Given back so far.
   final int returnedSantim;
+
+  /// Null for a walk-in customer.
+  final String? customerName;
+
+  /// Left unpaid when it was sold.
+  final int creditSantim;
   final String actorUserId;
   final String? actorName;
   final DateTime occurredAt;
@@ -252,6 +265,8 @@ class SaleSummary {
     number: number,
     totalSantim: totalSantim,
     returnedSantim: returnedSantim,
+    customerName: customerName,
+    creditSantim: creditSantim,
     actorUserId: actorUserId,
     actorName: actorName,
     occurredAt: occurredAt,
@@ -264,6 +279,8 @@ class SaleSummary {
     number: json['number'] as String,
     totalSantim: json['totalSantim'] as int,
     returnedSantim: json['returnedSantim'] as int,
+    customerName: json['customerName'] as String?,
+    creditSantim: json['creditSantim'] as int? ?? 0,
     actorUserId: json['actorUserId'] as String,
     actorName: json['actorName'] as String?,
     occurredAt: DateTime.parse(json['occurredAt'] as String),
@@ -316,6 +333,9 @@ class Sale {
     this.discountReason,
     required this.taxSantim,
     required this.totalSantim,
+    this.customerId,
+    this.customerName,
+    this.creditSantim = 0,
     required this.actorUserId,
     this.actorName,
     required this.occurredAt,
@@ -334,6 +354,15 @@ class Sale {
   final String? discountReason;
   final int taxSantim;
   final int totalSantim;
+
+  /// Null for a walk-in customer.
+  final String? customerId;
+
+  /// As it was when they bought.
+  final String? customerName;
+
+  /// Left unpaid (slice 6 §4.3); the rest is [payments].
+  final int creditSantim;
   final String actorUserId;
   final String? actorName;
   final DateTime occurredAt;
@@ -344,6 +373,7 @@ class Sale {
 
   /// The lines before discount and added tax.
   int get amountSantim => lines.fold(0, (sum, l) => sum + l.amounts.amountSantim);
+  int get creditedSantim => returns.fold(0, (sum, r) => sum + r.creditSantim);
   int get returnedSantim => returns.fold(0, (sum, r) => sum + r.totalSantim);
 
   /// What was given back of [lineId], returns the owner still has to review included.
@@ -369,6 +399,9 @@ class Sale {
     discountReason: discountReason,
     taxSantim: taxSantim,
     totalSantim: totalSantim,
+    customerId: customerId,
+    customerName: customerName,
+    creditSantim: creditSantim,
     actorUserId: actorUserId,
     actorName: actorName,
     occurredAt: occurredAt,
@@ -388,6 +421,9 @@ class Sale {
     discountReason: json['discountReason'] as String?,
     taxSantim: json['taxSantim'] as int,
     totalSantim: json['totalSantim'] as int,
+    customerId: json['customerId'] as String?,
+    customerName: json['customerName'] as String?,
+    creditSantim: json['creditSantim'] as int? ?? 0,
     actorUserId: json['actorUserId'] as String,
     actorName: json['actorName'] as String?,
     occurredAt: DateTime.parse(json['occurredAt'] as String),
@@ -436,6 +472,8 @@ class SalesStore {
               number: row.number,
               totalSantim: row.totalSantim,
               returnedSantim: r.read(returned) ?? 0,
+              customerName: row.customerName,
+              creditSantim: row.creditSantim,
               actorUserId: row.actorUserId,
               actorName: row.actorName,
               occurredAt: row.occurredAt,
@@ -480,6 +518,9 @@ class SalesStore {
       discountReason: row.discountReason,
       taxSantim: row.taxSantim,
       totalSantim: row.totalSantim,
+      customerId: row.customerId,
+      customerName: row.customerName,
+      creditSantim: row.creditSantim,
       actorUserId: row.actorUserId,
       actorName: row.actorName,
       occurredAt: row.occurredAt,
@@ -527,6 +568,7 @@ class SalesStore {
           reason: r.reason,
           taxSantim: r.taxSantim,
           totalSantim: r.totalSantim,
+          creditSantim: r.creditSantim,
           actorName: r.actorName,
           occurredAt: r.occurredAt,
           status: SaleStatus.values.byName(r.status),

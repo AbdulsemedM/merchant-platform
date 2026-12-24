@@ -143,7 +143,7 @@ void main() {
     await tap(tester, 'pay-add');
     await enter(tester, 'pay-amount-0', '50');
     await enter(tester, 'pay-amount-1', '40');
-    expect(textOf(tester, 'pay-left'), 'Still due: 5.00 Birr');
+    expect(textOf(tester, 'pay-left'), 'Choose a customer to leave 5.00 Birr unpaid.');
     expect(enabled(tester, 'pay-complete'), isFalse);
     await enter(tester, 'pay-amount-1', '50');
     expect(textOf(tester, 'pay-left'), '5.00 Birr too much');

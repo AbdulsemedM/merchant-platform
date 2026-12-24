@@ -3453,6 +3453,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change customer {name}'**
   String syncChangeCustomer(String name);
+
+  /// No description provided for @payCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get payCustomer;
+
+  /// No description provided for @payWalkIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-in'**
+  String get payWalkIn;
+
+  /// No description provided for @payChooseCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a customer'**
+  String get payChooseCustomer;
+
+  /// No description provided for @payRemoveCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove customer'**
+  String get payRemoveCustomer;
+
+  /// No description provided for @payOnCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'On credit'**
+  String get payOnCredit;
+
+  /// No description provided for @payAllCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'All on credit'**
+  String get payAllCredit;
+
+  /// No description provided for @payCompleteCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete, {amount} on credit'**
+  String payCompleteCredit(String amount);
+
+  /// No description provided for @payAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After this: {owed}'**
+  String payAfter(String owed);
+
+  /// No description provided for @payChooseToOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a customer to leave {amount} unpaid.'**
+  String payChooseToOwe(String amount);
+
+  /// No description provided for @payNoCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is still to be paid. You can’t sell on credit.'**
+  String payNoCredit(String amount);
+
+  /// No description provided for @creditOverLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} may owe up to {limit} and owes {owed}.'**
+  String creditOverLimit(String limit, String name, String owed);
+
+  /// No description provided for @creditAskManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a manager.'**
+  String get creditAskManager;
+
+  /// No description provided for @creditSellAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell anyway'**
+  String get creditSellAnyway;
+
+  /// No description provided for @returnOffDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'Take off what they owe'**
+  String get returnOffDebt;
+
+  /// No description provided for @returnOffDebtMost.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {amount}.'**
+  String returnOffDebtMost(String amount);
+
+  /// No description provided for @returnOffDebtDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken off the debt'**
+  String get returnOffDebtDone;
+
+  /// No description provided for @receiptCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer: {name}'**
+  String receiptCustomer(String name);
+
+  /// No description provided for @saleOnCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} on credit'**
+  String saleOnCredit(String amount);
 }
 
 class _AppLocalizationsDelegate

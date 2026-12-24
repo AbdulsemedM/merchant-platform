@@ -942,8 +942,19 @@ class FakeSyncServer implements SyncTransport {
   }
 
   /// Another phone sold [quantityMilli] bottles of [productId] at 95.00 each.
-  void sellElsewhere(String id, String productId, int quantityMilli, {required DateTime at, String number = 'ME-D07-000001', String actorId = 'u7'}) {
-    final answer = _sell(saleBody(id, productId, quantityMilli, at: at, number: number));
+  void sellElsewhere(String id, String productId, int quantityMilli, {required DateTime at, String number = 'ME-D07-000001', String actorId = 'u7', String? customerId, int creditSantim = 0}) {
+    final body = saleBody(id, productId, quantityMilli, at: at, number: number);
+    if (customerId != null) {
+      body.addAll({
+        'customerId': customerId,
+        'customerName': catalog[SyncedEntity.customers]![customerId]!['name'],
+        'creditSantim': creditSantim,
+        'payments': [
+          {'id': '$id-pay', 'method': 'cash', 'amountSantim': (body['totalSantim']! as int) - creditSantim},
+        ],
+      });
+    }
+    final answer = _sell(body);
     assert(answer.statusCode == 201, 'the sale is right');
     sales[id]!
       ..['actorUserId'] = actorId
@@ -1011,17 +1022,31 @@ class FakeSyncServer implements SyncTransport {
       taxIncluded: body['taxIncluded']! as bool,
     );
     if (amounts?.totalSantim != body['totalSantim'] || amounts?.taxSantim != body['taxSantim']) return _error(422, 'sale_math');
-    if (_paid(body) != body['totalSantim']) return _error(422, 'payments_mismatch');
-    final sale = sales[body['id']! as String] = {'discountReason': null, ...body, 'returns': <Object?>[], 'actorUserId': 'u1', 'actorName': 'Almaz'};
+    final credit = body['creditSantim'] as int? ?? 0;
+    if (credit > 0 && body['customerId'] == null) return _error(422, 'credit_without_customer');
+    if (body['customerId'] != null && !catalog[SyncedEntity.customers]!.containsKey(body['customerId'])) return _error(422, 'customer_not_found');
+    if (_paid(body) + credit != body['totalSantim']) return _error(422, 'payments_mismatch');
+    final sale = sales[body['id']! as String] = {
+      'discountReason': null,
+      'customerId': null,
+      'customerName': null,
+      'creditSantim': 0,
+      ...body,
+      'returns': <Object?>[],
+      'actorUserId': 'u1',
+      'actorName': 'Almaz',
+    };
     return _moved('sale', sale, [
       for (final l in lines) {...l, 'locationId': body['locationId'], 'kind': 'sale', 'sign': -1},
-    ]);
+    ], customerId: body['customerId'] as String?, owes: credit);
   }
 
   SyncResponse _giveBack(Map<String, Object?> body) {
     final sale = sales[body['saleId']];
     if (sale == null) return _error(422, 'sale_not_found');
-    if (_paid(body) != body['totalSantim']) return _error(422, 'payments_mismatch');
+    final credit = body['creditSantim'] as int? ?? 0;
+    if (credit > 0 && sale['customerId'] == null) return _error(422, 'credit_without_customer');
+    if (_paid(body) + credit != body['totalSantim']) return _error(422, 'payments_mismatch');
     final sold = {for (final l in (sale['lines']! as List<Object?>).cast<Map<String, Object?>>()) l['id']: l};
     final back = {...body, 'actorName': 'Almaz'};
     (sale['returns']! as List<Object?>).add(back);
@@ -1029,13 +1054,13 @@ class FakeSyncServer implements SyncTransport {
       for (final l in (body['lines']! as List<Object?>).cast<Map<String, Object?>>())
         if (l['restock']! as bool)
           {...sold[l['saleLineId']]!, 'id': l['id'], 'quantityMilli': l['quantityMilli'], 'locationId': body['locationId'], 'kind': 'return', 'sign': 1},
-    ]);
+    ], customerId: sale['customerId'] as String?, owes: -credit);
   }
 
   int _paid(Map<String, Object?> body) =>
       (body['payments']! as List<Object?>).fold(0, (sum, p) => sum + ((p! as Map<String, Object?>)['amountSantim']! as int));
 
-  SyncResponse _moved(String key, Map<String, Object?> record, List<Map<String, Object?>> lines) {
+  SyncResponse _moved(String key, Map<String, Object?> record, List<Map<String, Object?>> lines, {String? customerId, int owes = 0}) {
     final movements = [
       for (final l in lines)
         _apply({
@@ -1054,7 +1079,29 @@ class FakeSyncServer implements SyncTransport {
         }),
     ];
     final balances = {for (final m in movements) '${m['locationId']}/${m['productId']}'};
-    return SyncResponse(statusCode: 201, body: {key: record, 'movements': movements, 'balances': [for (final b in balances) stockBalances[b]]});
+    final entry = customerId == null
+        ? null
+        : _owe({
+            'id': record['id'],
+            'customerId': customerId,
+            'locationId': record['locationId'],
+            'kind': key,
+            'saleId': key == 'sale' ? record['id'] : null,
+            'returnId': key == 'return' ? record['id'] : null,
+            'amountSantim': owes,
+            'number': record['number'],
+            'totalSantim': record['totalSantim'],
+            'occurredAt': record['occurredAt'],
+          });
+    return SyncResponse(
+      statusCode: 201,
+      body: {
+        key: record,
+        'movements': movements,
+        'balances': [for (final b in balances) stockBalances[b]],
+        'customer': entry == null ? null : _owed(entry),
+      },
+    );
   }
 
   /// Another phone moved [quantityMilli] of [productId] at [locationId] (a sale, later).

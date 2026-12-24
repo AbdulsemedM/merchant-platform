@@ -27,7 +27,9 @@ class PaymentPart {
 }
 
 /// How a total is paid, by one method or several (slice 5 spec §4.2):
-/// for a sale, and for money received from a customer.
+/// for a sale, and for money received from a customer. With [mayOwe], what
+/// the parts don't cover is left on credit, all of it when there are none
+/// (slice 6 spec §3.1).
 class PaymentParts extends ChangeNotifier {
   PaymentParts([this._total = 0]);
 
@@ -37,6 +39,19 @@ class PaymentParts extends ChangeNotifier {
   int get total => _total;
   int _total;
   set total(int value) => _change(() => _total = value);
+
+  bool get mayOwe => _mayOwe;
+  bool _mayOwe = false;
+  set mayOwe(bool value) {
+    if (value == _mayOwe) return;
+    _change(() {
+      _mayOwe = value;
+      if (value) return;
+      // Everything is to be paid again.
+      if (parts.isEmpty) parts.add(PaymentPart('cash'));
+      if (parts.length == 1) parts.single.typed = false;
+    });
+  }
 
   @override
   void dispose() {
@@ -64,22 +79,28 @@ class PaymentParts extends ChangeNotifier {
 
   int get paid => parts.fold(0, (sum, p) => sum + (amountOf(p) ?? 0));
 
-  /// Whether the parts are the total, each with an amount.
+  /// What is left unpaid, for a customer who may owe.
+  int get credit => _mayOwe && paid < _total ? _total - paid : 0;
+
+  /// Whether the parts, with what is on credit, are the total, each with an
+  /// amount; one left empty is no payment when the rest may be on credit.
   bool get covered =>
-      paid == _total && parts.every((p) => !givenWrong(p) && amountOf(p) != null && (_total == 0 || amountOf(p)! > 0));
+      paid + credit == _total &&
+      parts.every((p) => !givenWrong(p) && amountOf(p) != null && (_total == 0 || _mayOwe || amountOf(p)! > 0));
 
   /// Why the parts aren't the total, for the person; null when they are.
   String? problem(AppLocalizations l10n) {
-    final left = _total - paid;
+    if (parts.any((p) => amountOf(p) == null)) return l10n.priceInvalid;
+    final left = _total - paid - credit;
     if (left > 0) return l10n.payStillDue(l10n.moneyAmount(Money.format(left)));
     if (left < 0) return l10n.payTooMuch(l10n.moneyAmount(Money.format(-left)));
-    return _total > 0 && parts.any((p) => (amountOf(p) ?? 0) == 0) ? l10n.priceInvalid : null;
+    return _total > 0 && !_mayOwe && parts.any((p) => amountOf(p) == 0) ? l10n.priceInvalid : null;
   }
 
   /// To record; none when there is nothing to pay.
   List<Payment> payments() => [
-    if (_total > 0)
-      for (final p in parts)
+    for (final p in parts)
+      if (amountOf(p)! > 0)
         Payment(
           id: p.id,
           method: p.method,
@@ -120,9 +141,17 @@ class PaymentParts extends ChangeNotifier {
   void remove(PaymentPart part) {
     _change(() {
       parts.remove(part);
-      if (parts.length == 1) parts.single.typed = false;
+      // The last one pays it all, unless the rest may be on credit.
+      if (parts.length == 1 && !_mayOwe) parts.single.typed = false;
     });
     WidgetsBinding.instance.addPostFrameCallback((_) => part.dispose());
+  }
+
+  /// Leaves the whole total on credit.
+  void clear() {
+    for (final p in [...parts]) {
+      remove(p);
+    }
   }
 }
 
@@ -151,13 +180,22 @@ class PaymentPartsEditor extends StatelessWidget {
             label: Text(l10n.payAdd),
             onPressed: parts.parts.length >= 10 || busy ? null : parts.add,
           ),
+          if (parts.mayOwe && parts.parts.isNotEmpty)
+            TextButton.icon(
+              key: const ValueKey('pay-all-credit'),
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+              icon: const Icon(Icons.schedule),
+              label: Text(l10n.payAllCredit),
+              onPressed: busy ? null : parts.clear,
+            ),
         ],
       ),
     );
   }
 
   Widget _card(int i, PaymentPart part, AppLocalizations l10n, ThemeData theme) {
-    final several = parts.parts.length > 1;
+    // Alone it's the whole total, unless it may be less.
+    final several = parts.parts.length > 1 || parts.mayOwe;
     final amount = parts.amountOf(part);
     final given = parts.givenOf(part);
     final givenWrong = parts.givenWrong(part);
@@ -201,7 +239,7 @@ class PaymentPartsEditor extends StatelessWidget {
                 controller: part.amount,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: moneyInput,
-                autofocus: part.typed && i == parts.parts.length - 2,
+                autofocus: part.typed && parts.parts.length > 1 && i == parts.parts.length - 2,
                 onChanged: (_) => parts.typed(part),
                 decoration: InputDecoration(labelText: l10n.discountAmount, errorText: amount == null ? l10n.priceInvalid : null),
               ),

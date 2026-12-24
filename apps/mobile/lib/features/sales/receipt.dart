@@ -28,7 +28,7 @@ class Receipt {
 
   final String business;
 
-  /// Address, phone, TIN, location, number, date and time, cashier.
+  /// Address, phone, TIN, location, number, date and time, cashier, customer.
   final List<String> head;
   final List<({String name, String detail, String amount})> lines;
 
@@ -36,7 +36,7 @@ class Receipt {
   final List<({String label, String amount})> sums;
   final ({String label, String amount}) total;
 
-  /// Each payment, what was given and the change.
+  /// Each payment, what was given and the change; for a sale, what is on credit.
   final List<({String label, String amount})> payments;
 
   /// What the customer owes now; empty when they aren't known.
@@ -60,6 +60,7 @@ class Receipt {
         sale.number,
         '${dates.format(sale.occurredAt)} ${dates.time(sale.occurredAt)}',
         if (sale.actorName != null) '${l10n.roleCashier}: ${sale.actorName}',
+        if (sale.customerName case final name?) l10n.receiptCustomer(name),
       ],
       lines: [
         for (final l in sale.lines)
@@ -79,7 +80,10 @@ class Receipt {
           ),
       ],
       total: (label: l10n.saleTotal, amount: l10n.moneyAmount(Money.format(sale.totalSantim))),
-      payments: _payments(sale.payments, l10n),
+      payments: [
+        ..._payments(sale.payments, l10n),
+        if (sale.creditSantim > 0) (label: l10n.payOnCredit, amount: Money.format(sale.creditSantim)),
+      ],
       note: l10n.receiptNotFiscal,
     );
   }

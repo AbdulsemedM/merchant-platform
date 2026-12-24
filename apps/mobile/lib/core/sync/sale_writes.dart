@@ -3,11 +3,13 @@ import 'package:synclane/synclane.dart';
 
 import '../api/models.dart';
 import '../catalog/catalog.dart';
+import '../customers/customers.dart';
 import '../db/app_database.dart';
 import '../sales/sale_math.dart';
 import '../sales/sales.dart';
 import '../stock/stock.dart';
 import 'business_transport.dart';
+import 'customer_sync.dart';
 import 'entities.dart';
 import 'payment_writes.dart';
 import 'stock_sync.dart';
@@ -37,8 +39,10 @@ class SaleWrites {
   final AppDatabase _db;
   final OperationQueue _queue;
 
-  /// Records a sale paid in full and empties [cartId]. The caller makes [id]
-  /// once per sale: completing it again changes nothing. Answers its number.
+  /// Records a sale and empties [cartId]. [payments] and [creditSantim], what
+  /// [customer] leaves unpaid, add up to its total (slice 6 spec §4.3). The
+  /// caller makes [id] once per sale: completing it again changes nothing.
+  /// Answers its number.
   Future<String> complete(
     String businessId, {
     required String id,
@@ -52,6 +56,8 @@ class SaleWrites {
     int discountSantim = 0,
     String? discountReason,
     required List<Payment> payments,
+    Customer? customer,
+    int creditSantim = 0,
     required DateTime occurredAt,
     String? cartId,
   }) => _db.transaction(() async {
@@ -65,7 +71,8 @@ class SaleWrites {
       taxIncluded: included,
     );
     if (lines.isEmpty || amounts == null) throw ArgumentError('Not a sale: no lines, or a discount above them.');
-    checkPaid(payments, amounts.totalSantim);
+    if (creditSantim < 0 || (creditSantim > 0 && customer == null)) throw ArgumentError('Only a known customer can owe.');
+    checkPaid(payments, amounts.totalSantim - creditSantim);
     final sold = [
       for (final (i, l) in lines.indexed)
         SaleLine(
@@ -101,6 +108,9 @@ class SaleWrites {
             discountReason: Value(discountReason),
             taxSantim: amounts.taxSantim,
             totalSantim: amounts.totalSantim,
+            customerId: Value(customer?.id),
+            customerName: Value(customer?.name),
+            creditSantim: Value(creditSantim),
             actorUserId: actorId,
             actorName: Value(actorName),
             occurredAt: occurredAt,
@@ -134,6 +144,23 @@ class SaleWrites {
       await _move(businessId, location.id, l, id: l.id, kind: 'sale', quantityMilli: l.quantityMilli, actorId: actorId, occurredAt: occurredAt);
     }
     await savePayments(_db, payments, saleId: id);
+    // Also when nothing is owed: their history shows all they bought (§4.2).
+    if (customer != null) {
+      await saveCustomerEntry(
+        _db,
+        businessId,
+        id: id,
+        customerId: customer.id,
+        locationId: location.id,
+        kind: 'sale',
+        amountSantim: creditSantim,
+        number: number,
+        totalSantim: amounts.totalSantim,
+        actorId: actorId,
+        actorName: actorName,
+        occurredAt: occurredAt,
+      );
+    }
     if (cartId != null) await (_db.delete(_db.carts)..where((c) => c.id.equals(cartId))).go();
 
     await _queue.enqueue(
@@ -151,6 +178,7 @@ class SaleWrites {
           'discountReason': ?discountReason,
           'taxSantim': amounts.taxSantim,
           'totalSantim': amounts.totalSantim,
+          if (customer != null) ...{'customerId': customer.id, 'customerName': customer.name, 'creditSantim': creditSantim},
           'lines': [for (final l in sold) l.toJson()],
           'payments': [for (final p in payments) p.toJson()],
           'occurredAt': occurredAt.toUtc().toIso8601String(),
@@ -164,7 +192,9 @@ class SaleWrites {
   });
 
   /// Records goods given back from [sale], and the money for them (§4.6).
-  /// [sale] carries the returns this phone knows of. Answers its number.
+  /// [creditSantim] of it is taken off what the customer owes, the rest is
+  /// [payments] (slice 6 spec §4.5). [sale] carries the returns this phone
+  /// knows of. Answers its number.
   Future<String> giveBack(
     String businessId, {
     required String id,
@@ -176,6 +206,7 @@ class SaleWrites {
     required List<ReturnDraftLine> lines,
     required String reason,
     required List<Payment> payments,
+    int creditSantim = 0,
     required DateTime occurredAt,
   }) => _db.transaction(() async {
     final done = await (_db.select(_db.localReturns)..where((r) => r.id.equals(id))).getSingleOrNull();
@@ -198,7 +229,8 @@ class SaleWrites {
     }
     final total = back.fold(0, (sum, l) => sum + l.totalSantim);
     final tax = back.fold(0, (sum, l) => sum + l.taxSantim);
-    checkPaid(payments, total);
+    if (creditSantim < 0 || (creditSantim > 0 && sale.customerId == null)) throw ArgumentError('Only a known customer can owe.');
+    checkPaid(payments, total - creditSantim);
 
     final number = await nextNumber(_db, businessId, location, deviceCode);
     await _db
@@ -213,6 +245,7 @@ class SaleWrites {
             reason: reason,
             taxSantim: tax,
             totalSantim: total,
+            creditSantim: Value(creditSantim),
             actorUserId: actorId,
             actorName: Value(actorName),
             occurredAt: occurredAt,
@@ -237,6 +270,22 @@ class SaleWrites {
       }
     }
     await savePayments(_db, payments, returnId: id);
+    if (sale.customerId case final customerId?) {
+      await saveCustomerEntry(
+        _db,
+        businessId,
+        id: id,
+        customerId: customerId,
+        locationId: location.id,
+        kind: 'return',
+        amountSantim: -creditSantim,
+        number: number,
+        totalSantim: total,
+        actorId: actorId,
+        actorName: actorName,
+        occurredAt: occurredAt,
+      );
+    }
 
     await _queue.enqueue(
       SyncMutation.create(
@@ -250,6 +299,7 @@ class SaleWrites {
           'reason': reason,
           'taxSantim': tax,
           'totalSantim': total,
+          if (sale.customerId != null) 'creditSantim': creditSantim,
           'lines': [for (final l in back) l.toJson()],
           'payments': [for (final p in payments) p.toJson()],
           'occurredAt': occurredAt.toUtc().toIso8601String(),
@@ -268,9 +318,11 @@ class SaleWrites {
     switch (operation.entityName) {
       case SyncedEntity.sales:
         await _forgetMovements(_saleMovements(_db, id));
+        await forgetCustomerEntry(_db, id);
         await (_db.delete(_db.localSales)..where((s) => s.id.equals(id))).go();
       case SyncedEntity.saleReturns:
         await _forgetMovements(_returnMovements(_db, id));
+        await forgetCustomerEntry(_db, id);
         await (_db.delete(_db.localReturns)..where((r) => r.id.equals(id))).go();
       default:
     }
@@ -322,7 +374,7 @@ BaseSelectStatement<Object?> _returnMovements(AppDatabase db, String returnId) =
   ..where(db.localReturnLines.returnId.equals(returnId));
 
 /// The server's answer to a sale or a return: `{ movements: [...],
-/// balances: [...] }` with the record, or a quarantine.
+/// balances: [...], customer }` with the record, or a quarantine.
 class SaleCommandsAdapter extends SyncEntityAdapter {
   const SaleCommandsAdapter.sales(this._db) : _isSale = true;
   const SaleCommandsAdapter.returns(this._db) : _isSale = false;
@@ -344,6 +396,7 @@ class SaleCommandsAdapter extends SyncEntityAdapter {
       }
     }
 
+    await settleCustomerEntry(_db, acknowledgement, id);
     if (isQuarantined(acknowledgement.response)) {
       final ids = _isSale ? _saleMovements(_db, id) : _returnMovements(_db, id);
       await (_db.update(_db.stockMovements)..where((m) => m.id.isInQuery(ids))).write(

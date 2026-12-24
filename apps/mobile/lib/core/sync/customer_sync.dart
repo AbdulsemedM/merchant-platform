@@ -44,6 +44,43 @@ Future<void> storeCustomerBalance(AppDatabase db, String businessId, Map<String,
       .go();
 }
 
+/// Saves a change to a debt made on this phone, in the transaction that
+/// saves the sale, return or payment it's from, whose [id] it has.
+Future<void> saveCustomerEntry(
+  AppDatabase db,
+  String businessId, {
+  required String id,
+  required String customerId,
+  required String locationId,
+  required String kind,
+  required int amountSantim,
+  String? number,
+  int? totalSantim,
+  required String actorId,
+  String? actorName,
+  required DateTime occurredAt,
+}) => db
+    .into(db.localCustomerEntries)
+    .insert(
+      LocalCustomerEntriesCompanion.insert(
+        id: id,
+        businessId: businessId,
+        customerId: customerId,
+        locationId: locationId,
+        kind: kind,
+        amountSantim: amountSantim,
+        number: Value(number),
+        totalSantim: Value(totalSantim),
+        actorUserId: actorId,
+        actorName: Value(actorName),
+        occurredAt: occurredAt,
+      ),
+    );
+
+/// Drops an entry the server never recorded, when what made it is discarded.
+Future<void> forgetCustomerEntry(AppDatabase db, String id) =>
+    (db.delete(db.localCustomerEntries)..where((e) => e.id.equals(id) & e.status.equals('pending'))).go();
+
 /// What the server did with this phone's entry [id]: held it for the owner,
 /// or recorded it, answering `{ entry: { balanceVersion }, balance }`.
 Future<void> settleCustomerEntry(AppDatabase db, SyncAcknowledgement acknowledgement, String id) async {

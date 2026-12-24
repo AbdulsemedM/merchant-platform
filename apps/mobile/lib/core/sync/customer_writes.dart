@@ -8,6 +8,7 @@ import '../db/app_database.dart';
 import '../sales/sales.dart';
 import 'business_transport.dart';
 import 'catalog_writes.dart' show Change;
+import 'customer_sync.dart';
 import 'entities.dart';
 import 'payment_writes.dart';
 
@@ -127,23 +128,20 @@ class CustomerWrites {
           ),
         );
     await savePayments(_db, payments, customerPaymentId: id);
-    await _db
-        .into(_db.localCustomerEntries)
-        .insert(
-          LocalCustomerEntriesCompanion.insert(
-            id: id,
-            businessId: businessId,
-            customerId: customer.id,
-            locationId: location.id,
-            kind: 'payment',
-            amountSantim: -total,
-            number: Value(number),
-            totalSantim: Value(total),
-            actorUserId: actorId,
-            actorName: Value(actorName),
-            occurredAt: occurredAt,
-          ),
-        );
+    await saveCustomerEntry(
+      _db,
+      businessId,
+      id: id,
+      customerId: customer.id,
+      locationId: location.id,
+      kind: 'payment',
+      amountSantim: -total,
+      number: number,
+      totalSantim: total,
+      actorId: actorId,
+      actorName: actorName,
+      occurredAt: occurredAt,
+    );
     await _queue.enqueue(
       SyncMutation.create(
         entity: SyncedEntity.customerPayments,
@@ -174,7 +172,7 @@ class CustomerWrites {
       case SyncedEntity.customers:
         if (operation.payload[beforeKey] case final Map<String, Object?> before) await _write(id, before);
       case SyncedEntity.customerPayments:
-        await (_db.delete(_db.localCustomerEntries)..where((e) => e.id.equals(id) & e.status.equals('pending'))).go();
+        await forgetCustomerEntry(_db, id);
         await (_db.delete(_db.localCustomerPayments)..where((p) => p.id.equals(id) & p.status.equals('pending'))).go();
       default:
     }

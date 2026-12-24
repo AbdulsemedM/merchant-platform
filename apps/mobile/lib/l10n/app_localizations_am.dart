@@ -1926,4 +1926,74 @@ class AppLocalizationsAm extends AppLocalizations {
   String syncChangeCustomer(String name) {
     return 'ደንበኛ $name መቀየር';
   }
+
+  @override
+  String get payCustomer => 'ደንበኛ';
+
+  @override
+  String get payWalkIn => 'ያልተመዘገበ ደንበኛ';
+
+  @override
+  String get payChooseCustomer => 'ደንበኛ ይምረጡ';
+
+  @override
+  String get payRemoveCustomer => 'ደንበኛውን አስወግድ';
+
+  @override
+  String get payOnCredit => 'በዱቤ';
+
+  @override
+  String get payAllCredit => 'ሁሉንም በዱቤ';
+
+  @override
+  String payCompleteCredit(String amount) {
+    return 'ጨርስ፣ $amount በዱቤ';
+  }
+
+  @override
+  String payAfter(String owed) {
+    return 'ከዚህ በኋላ፦ $owed';
+  }
+
+  @override
+  String payChooseToOwe(String amount) {
+    return '$amount ሳይከፈል ለመተው ደንበኛ ይምረጡ።';
+  }
+
+  @override
+  String payNoCredit(String amount) {
+    return '$amount ገና አልተከፈለም። በዱቤ መሸጥ አይችሉም።';
+  }
+
+  @override
+  String creditOverLimit(String limit, String name, String owed) {
+    return '$name እስከ $limit ድረስ ዕዳ ሊኖርባቸው ይችላል፤ አሁን ያለባቸው $owed ነው።';
+  }
+
+  @override
+  String get creditAskManager => 'ስራ አስኪያጁን ይጠይቁ።';
+
+  @override
+  String get creditSellAnyway => 'ቢሆንም ሽጥ';
+
+  @override
+  String get returnOffDebt => 'ከዕዳቸው ላይ ቀንስ';
+
+  @override
+  String returnOffDebtMost(String amount) {
+    return 'ቢበዛ $amount።';
+  }
+
+  @override
+  String get returnOffDebtDone => 'ከዕዳ የተቀነሰ';
+
+  @override
+  String receiptCustomer(String name) {
+    return 'ደንበኛ፦ $name';
+  }
+
+  @override
+  String saleOnCredit(String amount) {
+    return '$amount በዱቤ';
+  }
 }
