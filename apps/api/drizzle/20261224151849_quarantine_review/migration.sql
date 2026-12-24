@@ -1,0 +1,1 @@
+ALTER TABLE "quarantined_commands" ADD COLUMN "review_note" text;

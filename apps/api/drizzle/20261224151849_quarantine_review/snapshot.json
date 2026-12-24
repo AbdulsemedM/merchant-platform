@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0912dd83-eac2-469c-927d-2a2648c5f382",
+  "prevIds": [
+    "ac04d1d6-f6c5-46ea-8b19-bb0d7564ef4f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "quarantined_commands",
+        "review_note"
+      ],
+      "writes": [
+        "s|col|public.quarantined_commands.review_note",
+        "n|col|public.quarantined_commands.review_note",
+        "e|col|public.quarantined_commands.review_note"
+      ],
+      "reads": [
+        "n|tbl|public.quarantined_commands",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "quarantined_commands",
+        "name": "review_note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

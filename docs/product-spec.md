@@ -1006,7 +1006,7 @@ Each slice begins with a spec in `docs/slices/NN-*.md` that is reviewed before c
 | 7 | Purchases & suppliers | Direct receive, supplier ledger, payables, supplier payment |
 | 8 | Money | Income/expense categories, daily cash summary |
 | 9 | Dashboards & reports | Branch dashboard per profile, owner consolidated view, reports |
-| 10 | Pilot hardening | Deactivation/revocation, quarantine review, backups, crash reporting, low-end performance, APK size |
+| 10 | Pilot hardening | Deactivation/revocation, backups, crash reporting, low-end performance, APK size |
 
 Parallel track: merchant interviews and prototype testing (§11) before slice 5 UI is finalized.
 

@@ -32,6 +32,10 @@ import {
 } from './ledger.js';
 import type { CreateCountBody, CreateMovementBody, HistoryQuery } from './stock.schemas.js';
 
+/** Command entities, as quarantine stores them. */
+export const STOCK_MOVEMENTS = 'stock-movements';
+export const STOCK_COUNTS = 'stock-counts';
+
 /**
  * The stock ledger (slice 4 spec §4). Every write is a command (ADR 0001):
  * applied once, or quarantined when its actor lost the permission while the
@@ -43,210 +47,204 @@ export class StockService {
 
   /** Opening stock or an adjustment: 201, 200 for a movement already recorded, or 202 quarantined. */
   move(business: BusinessRequest, body: CreateMovementBody, write: WriteRequest) {
-    const { businessId } = business.ctx;
+    const spec = {
+      entity: STOCK_MOVEMENTS,
+      entityId: body.id,
+      permission: 'stock.adjust' as const,
+      locationId: body.locationId,
+      body,
+      occurredAt: body.occurredAt,
+    };
     return this.db.inBusiness(business.ctx, (tx) =>
-      idempotent(tx, business.actor, write, () =>
-        command(
-          tx,
-          business,
-          {
-            entity: 'stock-movements',
-            entityId: body.id,
-            permission: 'stock.adjust',
-            locationId: body.locationId,
-            body,
-            occurredAt: body.occurredAt,
-          },
-          async (): Promise<WriteResult> => {
-            const existing = await this.movement(tx, businessId, body.id);
-            if (existing) {
-              return {
-                status: 200,
-                body: { movement: toMovementResponse(existing, business.access), balance: await this.balance(tx, existing) },
-              };
-            }
-            await this.assertLocation(tx, businessId, body.locationId);
-            const product = await this.product(tx, businessId, body.productId);
-            if (body.kind === 'opening' && product.archivedAt) {
-              throw unprocessable('product_archived', 'An archived product gets no opening stock.');
-            }
-            const unit = await this.unit(tx, businessId, body.productId, body.productUnitId);
-            assertFactor(unit, body);
-            const base = toBaseMilli(body.enteredMilli, body.factorMilli);
-            const quantityMilli = body.direction === 'out' ? -base : base;
+      idempotent(tx, business.actor, write, () => command(tx, business, spec, () => this.applyMovement(tx, business, body))),
+    );
+  }
 
-            await lockBalance(tx, body.locationId, body.productId);
-            if (body.kind === 'opening') {
-              const [opening] = await tx
-                .select({ id: stockMovements.id })
-                .from(stockMovements)
-                .where(
-                  and(
-                    eq(stockMovements.locationId, body.locationId),
-                    eq(stockMovements.productId, body.productId),
-                    eq(stockMovements.kind, 'opening'),
-                  ),
-                );
-              if (opening) {
-                throw new AppError(
-                  HttpStatus.CONFLICT,
-                  'opening_exists',
-                  'This product already has opening stock here. Use an adjustment.',
-                  { movementId: opening.id },
-                );
-              }
-            }
-            const { movement, balance } = await recordMovement(tx, business.actor, {
-              id: body.id,
-              locationId: body.locationId,
-              productId: body.productId,
-              kind: body.kind,
-              reason: body.kind === 'adjustment' ? body.reason : null,
-              quantityMilli,
-              ...unitSnapshot(unit, body.factorMilli),
-              enteredMilli: body.enteredMilli,
-              unitCostSantim: body.kind === 'opening' ? (body.unitCostSantim ?? null) : null,
-              note: body.note ?? null,
-              occurredAt: body.occurredAt,
-            });
-            // The audit log keeps the whole movement, cost included.
-            await audit(tx, business.actor, `stock.${body.kind}`, 'stock_movement', movement.id, null, movement);
-            await appendFeed(tx, business.actor, [balanceFeed(balance)]);
-            return { status: 201, body: { movement: toMovementResponse(movement, business.access), balance: toBalanceResponse(balance) } };
-          },
-        ),
-      ),
+  /** Records a movement as it was made. Permissions are the caller's to check. */
+  async applyMovement(tx: Tx, business: BusinessRequest, body: CreateMovementBody): Promise<WriteResult> {
+    const { businessId } = business.ctx;
+    const existing = await this.movement(tx, businessId, body.id);
+    if (existing) {
+      return {
+        status: 200,
+        body: { movement: toMovementResponse(existing, business.access), balance: await this.balance(tx, existing) },
+      };
+    }
+    await this.assertLocation(tx, businessId, body.locationId);
+    const product = await this.product(tx, businessId, body.productId);
+    if (body.kind === 'opening' && product.archivedAt) {
+      throw unprocessable('product_archived', 'An archived product gets no opening stock.');
+    }
+    const unit = await this.unit(tx, businessId, body.productId, body.productUnitId);
+    assertFactor(unit, body);
+    const base = toBaseMilli(body.enteredMilli, body.factorMilli);
+    const quantityMilli = body.direction === 'out' ? -base : base;
+
+    await lockBalance(tx, body.locationId, body.productId);
+    if (body.kind === 'opening') {
+      const [opening] = await tx
+        .select({ id: stockMovements.id })
+        .from(stockMovements)
+        .where(
+          and(
+            eq(stockMovements.locationId, body.locationId),
+            eq(stockMovements.productId, body.productId),
+            eq(stockMovements.kind, 'opening'),
+          ),
+        );
+      if (opening) {
+        throw new AppError(
+          HttpStatus.CONFLICT,
+          'opening_exists',
+          'This product already has opening stock here. Use an adjustment.',
+          { movementId: opening.id },
+        );
+      }
+    }
+    const { movement, balance } = await recordMovement(tx, business.actor, {
+      id: body.id,
+      locationId: body.locationId,
+      productId: body.productId,
+      kind: body.kind,
+      reason: body.kind === 'adjustment' ? body.reason : null,
+      quantityMilli,
+      ...unitSnapshot(unit, body.factorMilli),
+      enteredMilli: body.enteredMilli,
+      unitCostSantim: body.kind === 'opening' ? (body.unitCostSantim ?? null) : null,
+      note: body.note ?? null,
+      occurredAt: body.occurredAt,
+    });
+    // The audit log keeps the whole movement, cost included.
+    await audit(tx, business.actor, `stock.${body.kind}`, 'stock_movement', movement.id, null, movement);
+    await appendFeed(tx, business.actor, [balanceFeed(balance)]);
+    return { status: 201, body: { movement: toMovementResponse(movement, business.access), balance: toBalanceResponse(balance) } };
+  }
+
+  /** A finished count: 201, 200 for a count already recorded, or 202 quarantined. */
+  count(business: BusinessRequest, body: CreateCountBody, write: WriteRequest) {
+    const spec = {
+      entity: STOCK_COUNTS,
+      entityId: body.id,
+      permission: 'stock.count' as const,
+      locationId: body.locationId,
+      body,
+      occurredAt: body.finishedAt,
+    };
+    return this.db.inBusiness(business.ctx, (tx) =>
+      idempotent(tx, business.actor, write, () => command(tx, business, spec, () => this.applyCount(tx, business, body))),
     );
   }
 
   /**
-   * A finished count: one movement per product whose count differs from what
-   * the phone expected (§4.5). 201, 200 for a count already recorded, or 202.
+   * Records a count: one movement per product whose count differs from what
+   * the phone expected (§4.5). Permissions are the caller's to check.
    */
-  count(business: BusinessRequest, body: CreateCountBody, write: WriteRequest) {
+  async applyCount(tx: Tx, business: BusinessRequest, body: CreateCountBody): Promise<WriteResult> {
     const { businessId } = business.ctx;
-    return this.db.inBusiness(business.ctx, (tx) =>
-      idempotent(tx, business.actor, write, () =>
-        command(
-          tx,
-          business,
-          {
-            entity: 'stock-counts',
-            entityId: body.id,
-            permission: 'stock.count',
-            locationId: body.locationId,
-            body,
-            occurredAt: body.finishedAt,
-          },
-          async (): Promise<WriteResult> => {
-            const [existing] = await tx
-              .select()
-              .from(stockCounts)
-              .where(and(eq(stockCounts.businessId, businessId), eq(stockCounts.id, body.id)));
-            if (existing) return { status: 200, body: await this.countAnswer(tx, business, existing.id) };
+    const [existing] = await tx
+      .select()
+      .from(stockCounts)
+      .where(and(eq(stockCounts.businessId, businessId), eq(stockCounts.id, body.id)));
+    if (existing) return { status: 200, body: await this.countAnswer(tx, business, existing.id) };
 
-            await this.assertLocation(tx, businessId, body.locationId);
-            const productIds = body.lines.map((l) => l.productId);
-            if (new Set(productIds).size !== productIds.length) {
-              throw unprocessable('duplicate_product', 'A product is counted once per count.');
-            }
-            const known = new Set(
-              (
-                await tx
-                  .select({ id: products.id })
-                  .from(products)
-                  .where(and(eq(products.businessId, businessId), inArray(products.id, productIds)))
-              ).map((p) => p.id),
-            );
-            const missing = productIds.find((id) => !known.has(id));
-            if (missing) throw unprocessable('product_not_found', 'A counted product was not found.', { productId: missing });
-            const units = new Map(
-              (
-                await tx
-                  .select()
-                  .from(productUnits)
-                  .where(
-                    and(
-                      eq(productUnits.businessId, businessId),
-                      inArray(
-                        productUnits.id,
-                        body.lines.map((l) => l.productUnitId),
-                      ),
-                    ),
-                  )
-              ).map((u) => [u.id, u]),
-            );
-            for (const line of body.lines) {
-              const unit = units.get(line.productUnitId);
-              if (!unit || unit.productId !== line.productId) {
-                throw unprocessable('unit_not_found', 'A unit is not one of its product’s units.', { productId: line.productId });
-              }
-              assertFactor(unit, line);
-            }
-
-            await tx
-              .insert(stockCounts)
-              .values({
-                id: body.id,
-                businessId,
-                locationId: body.locationId,
-                scope: body.scope,
-                categoryId: body.categoryId ?? null,
-                note: body.note ?? null,
-                actorUserId: business.actor.userId,
-                deviceId: business.actor.deviceId,
-                startedAt: body.startedAt,
-                finishedAt: body.finishedAt,
-              });
-
-            const feed: FeedEntry[] = [];
-            const balances: BalanceResponse[] = [];
-            const movements: MovementResponse[] = [];
-            // In product order, so two counts at the same location never wait for each other in a circle.
-            for (const line of [...body.lines].sort((a, b) => (a.productId < b.productId ? -1 : 1))) {
-              const unit = units.get(line.productUnitId)!;
-              const countedMilli = toBaseMilli(line.enteredMilli, line.factorMilli);
-              await tx
-                .insert(stockCountLines)
-                .values({
-                  countId: body.id,
-                  businessId,
-                  productId: line.productId,
-                  countedMilli,
-                  expectedMilli: line.expectedMilli,
-                  productUnitId: line.productUnitId,
-                  enteredMilli: line.enteredMilli,
-                });
-              const difference = countedMilli - line.expectedMilli;
-              if (difference === 0) continue;
-
-              const { movement, balance } = await recordMovement(tx, business.actor, {
-                id: countMovementId(body.id, line.productId),
-                locationId: body.locationId,
-                productId: line.productId,
-                kind: 'count',
-                quantityMilli: difference,
-                ...unitSnapshot(unit, line.factorMilli),
-                enteredMilli: line.enteredMilli,
-                countId: body.id,
-                occurredAt: body.finishedAt,
-              });
-              movements.push(toMovementResponse(movement, business.access));
-              balances.push(toBalanceResponse(balance));
-              feed.push(balanceFeed(balance));
-            }
-            await audit(tx, business.actor, 'stock.count', 'stock_count', body.id, null, {
-              locationId: body.locationId,
-              scope: body.scope,
-              lines: body.lines.length,
-              differences: movements.length,
-            });
-            await appendFeed(tx, business.actor, feed);
-            return { status: 201, body: { id: body.id, movements, balances } };
-          },
-        ),
-      ),
+    await this.assertLocation(tx, businessId, body.locationId);
+    const productIds = body.lines.map((l) => l.productId);
+    if (new Set(productIds).size !== productIds.length) {
+      throw unprocessable('duplicate_product', 'A product is counted once per count.');
+    }
+    const known = new Set(
+      (
+        await tx
+          .select({ id: products.id })
+          .from(products)
+          .where(and(eq(products.businessId, businessId), inArray(products.id, productIds)))
+      ).map((p) => p.id),
     );
+    const missing = productIds.find((id) => !known.has(id));
+    if (missing) throw unprocessable('product_not_found', 'A counted product was not found.', { productId: missing });
+    const units = new Map(
+      (
+        await tx
+          .select()
+          .from(productUnits)
+          .where(
+            and(
+              eq(productUnits.businessId, businessId),
+              inArray(
+                productUnits.id,
+                body.lines.map((l) => l.productUnitId),
+              ),
+            ),
+          )
+      ).map((u) => [u.id, u]),
+    );
+    for (const line of body.lines) {
+      const unit = units.get(line.productUnitId);
+      if (!unit || unit.productId !== line.productId) {
+        throw unprocessable('unit_not_found', 'A unit is not one of its product’s units.', { productId: line.productId });
+      }
+      assertFactor(unit, line);
+    }
+
+    await tx
+      .insert(stockCounts)
+      .values({
+        id: body.id,
+        businessId,
+        locationId: body.locationId,
+        scope: body.scope,
+        categoryId: body.categoryId ?? null,
+        note: body.note ?? null,
+        actorUserId: business.actor.userId,
+        deviceId: business.actor.deviceId,
+        startedAt: body.startedAt,
+        finishedAt: body.finishedAt,
+      });
+
+    const feed: FeedEntry[] = [];
+    const balances: BalanceResponse[] = [];
+    const movements: MovementResponse[] = [];
+    // In product order, so two counts at the same location never wait for each other in a circle.
+    for (const line of [...body.lines].sort((a, b) => (a.productId < b.productId ? -1 : 1))) {
+      const unit = units.get(line.productUnitId)!;
+      const countedMilli = toBaseMilli(line.enteredMilli, line.factorMilli);
+      await tx
+        .insert(stockCountLines)
+        .values({
+          countId: body.id,
+          businessId,
+          productId: line.productId,
+          countedMilli,
+          expectedMilli: line.expectedMilli,
+          productUnitId: line.productUnitId,
+          enteredMilli: line.enteredMilli,
+        });
+      const difference = countedMilli - line.expectedMilli;
+      if (difference === 0) continue;
+
+      const { movement, balance } = await recordMovement(tx, business.actor, {
+        id: countMovementId(body.id, line.productId),
+        locationId: body.locationId,
+        productId: line.productId,
+        kind: 'count',
+        quantityMilli: difference,
+        ...unitSnapshot(unit, line.factorMilli),
+        enteredMilli: line.enteredMilli,
+        countId: body.id,
+        occurredAt: body.finishedAt,
+      });
+      movements.push(toMovementResponse(movement, business.access));
+      balances.push(toBalanceResponse(balance));
+      feed.push(balanceFeed(balance));
+    }
+    await audit(tx, business.actor, 'stock.count', 'stock_count', body.id, null, {
+      locationId: body.locationId,
+      scope: body.scope,
+      lines: body.lines.length,
+      differences: movements.length,
+    });
+    await appendFeed(tx, business.actor, feed);
+    return { status: 201, body: { id: body.id, movements, balances } };
   }
 
   /** A product's movements at a location, newest first (§3.5). Needs `stock.view` there. */

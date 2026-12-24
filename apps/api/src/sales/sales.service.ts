@@ -380,7 +380,7 @@ export class SalesService {
   }
 
   /** Why a return can't be recorded without the owner (§4.6, §4.7), or null. */
-  private async whyHeld(tx: Tx, business: BusinessRequest, body: CreateReturnBody) {
+  async whyHeld(tx: Tx, business: BusinessRequest, body: CreateReturnBody) {
     const { businessId } = business.ctx;
     const [done] = await tx
       .select({ id: saleReturns.id })
