@@ -1,0 +1,570 @@
+{
+  "sales": [
+    {
+      "name": "one item, no tax",
+      "taxIncluded": true,
+      "discountSantim": 0,
+      "lines": [
+        {
+          "priceSantim": 9500,
+          "quantityMilli": 1000,
+          "taxRateBp": 0,
+          "amountSantim": 9500,
+          "discountSantim": 0,
+          "taxSantim": 0,
+          "totalSantim": 9500
+        }
+      ],
+      "taxSantim": 0,
+      "totalSantim": 9500
+    },
+    {
+      "name": "a fraction of a unit rounds half up",
+      "taxIncluded": true,
+      "discountSantim": 0,
+      "lines": [
+        {
+          "priceSantim": 9999,
+          "quantityMilli": 1500,
+          "taxRateBp": 0,
+          "amountSantim": 14999,
+          "discountSantim": 0,
+          "taxSantim": 0,
+          "totalSantim": 14999
+        },
+        {
+          "priceSantim": 1,
+          "quantityMilli": 500,
+          "taxRateBp": 0,
+          "amountSantim": 1,
+          "discountSantim": 0,
+          "taxSantim": 0,
+          "totalSantim": 1
+        },
+        {
+          "priceSantim": 1,
+          "quantityMilli": 499,
+          "taxRateBp": 0,
+          "amountSantim": 0,
+          "discountSantim": 0,
+          "taxSantim": 0,
+          "totalSantim": 0
+        }
+      ],
+      "taxSantim": 0,
+      "totalSantim": 15000
+    },
+    {
+      "name": "tax included",
+      "taxIncluded": true,
+      "discountSantim": 0,
+      "lines": [
+        {
+          "priceSantim": 11500,
+          "quantityMilli": 1000,
+          "taxRateBp": 1500,
+          "amountSantim": 11500,
+          "discountSantim": 0,
+          "taxSantim": 1500,
+          "totalSantim": 11500
+        },
+        {
+          "priceSantim": 10000,
+          "quantityMilli": 3000,
+          "taxRateBp": 1500,
+          "amountSantim": 30000,
+          "discountSantim": 0,
+          "taxSantim": 3913,
+          "totalSantim": 30000
+        }
+      ],
+      "taxSantim": 5413,
+      "totalSantim": 41500
+    },
+    {
+      "name": "tax added on top",
+      "taxIncluded": false,
+      "discountSantim": 0,
+      "lines": [
+        {
+          "priceSantim": 10000,
+          "quantityMilli": 1000,
+          "taxRateBp": 1500,
+          "amountSantim": 10000,
+          "discountSantim": 0,
+          "taxSantim": 1500,
+          "totalSantim": 11500
+        },
+        {
+          "priceSantim": 333,
+          "quantityMilli": 1000,
+          "taxRateBp": 1500,
+          "amountSantim": 333,
+          "discountSantim": 0,
+          "taxSantim": 50,
+          "totalSantim": 383
+        }
+      ],
+      "taxSantim": 1550,
+      "totalSantim": 11883
+    },
+    {
+      "name": "an exempt line beside taxed ones",
+      "taxIncluded": true,
+      "discountSantim": 0,
+      "lines": [
+        {
+          "priceSantim": 11500,
+          "quantityMilli": 2000,
+          "taxRateBp": 1500,
+          "amountSantim": 23000,
+          "discountSantim": 0,
+          "taxSantim": 3000,
+          "totalSantim": 23000
+        },
+        {
+          "priceSantim": 4000,
+          "quantityMilli": 1000,
+          "taxRateBp": 0,
+          "amountSantim": 4000,
+          "discountSantim": 0,
+          "taxSantim": 0,
+          "totalSantim": 4000
+        }
+      ],
+      "taxSantim": 3000,
+      "totalSantim": 27000
+    },
+    {
+      "name": "a discount that does not divide evenly",
+      "taxIncluded": true,
+      "discountSantim": 100,
+      "lines": [
+        {
+          "priceSantim": 1000,
+          "quantityMilli": 1000,
+          "taxRateBp": 0,
+          "amountSantim": 1000,
+          "discountSantim": 34,
+          "taxSantim": 0,
+          "totalSantim": 966
+        },
+        {
+          "priceSantim": 1000,
+          "quantityMilli": 1000,
+          "taxRateBp": 0,
+          "amountSantim": 1000,
+          "discountSantim": 33,
+          "taxSantim": 0,
+          "totalSantim": 967
+        },
+        {
+          "priceSantim": 1000,
+          "quantityMilli": 1000,
+          "taxRateBp": 0,
+          "amountSantim": 1000,
+          "discountSantim": 33,
+          "taxSantim": 0,
+          "totalSantim": 967
+        }
+      ],
+      "taxSantim": 0,
+      "totalSantim": 2900
+    },
+    {
+      "name": "left-over santim go to the largest remainders",
+      "taxIncluded": true,
+      "discountSantim": 99,
+      "lines": [
+        {
+          "priceSantim": 700,
+          "quantityMilli": 1000,
+          "taxRateBp": 0,
+          "amountSantim": 700,
+          "discountSantim": 69,
+          "taxSantim": 0,
+          "totalSantim": 631
+        },
+        {
+          "priceSantim": 200,
+          "quantityMilli": 1000,
+          "taxRateBp": 0,
+          "amountSantim": 200,
+          "discountSantim": 20,
+          "taxSantim": 0,
+          "totalSantim": 180
+        },
+        {
+          "priceSantim": 100,
+          "quantityMilli": 1000,
+          "taxRateBp": 0,
+          "amountSantim": 100,
+          "discountSantim": 10,
+          "taxSantim": 0,
+          "totalSantim": 90
+        }
+      ],
+      "taxSantim": 0,
+      "totalSantim": 901
+    },
+    {
+      "name": "discount and tax included",
+      "taxIncluded": true,
+      "discountSantim": 1234,
+      "lines": [
+        {
+          "priceSantim": 11500,
+          "quantityMilli": 1000,
+          "taxRateBp": 1500,
+          "amountSantim": 11500,
+          "discountSantim": 759,
+          "taxSantim": 1401,
+          "totalSantim": 10741
+        },
+        {
+          "priceSantim": 2599,
+          "quantityMilli": 2500,
+          "taxRateBp": 1500,
+          "amountSantim": 6498,
+          "discountSantim": 429,
+          "taxSantim": 792,
+          "totalSantim": 6069
+        },
+        {
+          "priceSantim": 700,
+          "quantityMilli": 1000,
+          "taxRateBp": 0,
+          "amountSantim": 700,
+          "discountSantim": 46,
+          "taxSantim": 0,
+          "totalSantim": 654
+        }
+      ],
+      "taxSantim": 2193,
+      "totalSantim": 17464
+    },
+    {
+      "name": "discount and tax added",
+      "taxIncluded": false,
+      "discountSantim": 777,
+      "lines": [
+        {
+          "priceSantim": 9999,
+          "quantityMilli": 1250,
+          "taxRateBp": 1500,
+          "amountSantim": 12499,
+          "discountSantim": 759,
+          "taxSantim": 1761,
+          "totalSantim": 13501
+        },
+        {
+          "priceSantim": 100,
+          "quantityMilli": 3000,
+          "taxRateBp": 1500,
+          "amountSantim": 300,
+          "discountSantim": 18,
+          "taxSantim": 42,
+          "totalSantim": 324
+        }
+      ],
+      "taxSantim": 1803,
+      "totalSantim": 13825
+    },
+    {
+      "name": "a discount of everything",
+      "taxIncluded": true,
+      "discountSantim": 10000,
+      "lines": [
+        {
+          "priceSantim": 5000,
+          "quantityMilli": 1000,
+          "taxRateBp": 1500,
+          "amountSantim": 5000,
+          "discountSantim": 5000,
+          "taxSantim": 0,
+          "totalSantim": 0
+        },
+        {
+          "priceSantim": 2500,
+          "quantityMilli": 2000,
+          "taxRateBp": 1500,
+          "amountSantim": 5000,
+          "discountSantim": 5000,
+          "taxSantim": 0,
+          "totalSantim": 0
+        }
+      ],
+      "taxSantim": 0,
+      "totalSantim": 0
+    },
+    {
+      "name": "a price of zero",
+      "taxIncluded": true,
+      "discountSantim": 0,
+      "lines": [
+        {
+          "priceSantim": 0,
+          "quantityMilli": 1000,
+          "taxRateBp": 1500,
+          "amountSantim": 0,
+          "discountSantim": 0,
+          "taxSantim": 0,
+          "totalSantim": 0
+        },
+        {
+          "priceSantim": 500,
+          "quantityMilli": 1000,
+          "taxRateBp": 1500,
+          "amountSantim": 500,
+          "discountSantim": 0,
+          "taxSantim": 65,
+          "totalSantim": 500
+        }
+      ],
+      "taxSantim": 65,
+      "totalSantim": 500
+    },
+    {
+      "name": "everything free",
+      "taxIncluded": true,
+      "discountSantim": 0,
+      "lines": [
+        {
+          "priceSantim": 0,
+          "quantityMilli": 1000,
+          "taxRateBp": 1500,
+          "amountSantim": 0,
+          "discountSantim": 0,
+          "taxSantim": 0,
+          "totalSantim": 0
+        }
+      ],
+      "taxSantim": 0,
+      "totalSantim": 0
+    },
+    {
+      "name": "ten lines in different units",
+      "taxIncluded": true,
+      "discountSantim": 4321,
+      "lines": [
+        {
+          "priceSantim": 9550,
+          "quantityMilli": 2000,
+          "taxRateBp": 1500,
+          "amountSantim": 19100,
+          "discountSantim": 209,
+          "taxSantim": 2464,
+          "totalSantim": 18891
+        },
+        {
+          "priceSantim": 108000,
+          "quantityMilli": 1000,
+          "taxRateBp": 1500,
+          "amountSantim": 108000,
+          "discountSantim": 1180,
+          "taxSantim": 13933,
+          "totalSantim": 106820
+        },
+        {
+          "priceSantim": 4500,
+          "quantityMilli": 500,
+          "taxRateBp": 1500,
+          "amountSantim": 2250,
+          "discountSantim": 25,
+          "taxSantim": 290,
+          "totalSantim": 2225
+        },
+        {
+          "priceSantim": 12345,
+          "quantityMilli": 333,
+          "taxRateBp": 1500,
+          "amountSantim": 4111,
+          "discountSantim": 45,
+          "taxSantim": 530,
+          "totalSantim": 4066
+        },
+        {
+          "priceSantim": 99,
+          "quantityMilli": 7000,
+          "taxRateBp": 0,
+          "amountSantim": 693,
+          "discountSantim": 7,
+          "taxSantim": 0,
+          "totalSantim": 686
+        },
+        {
+          "priceSantim": 250000,
+          "quantityMilli": 250,
+          "taxRateBp": 1500,
+          "amountSantim": 62500,
+          "discountSantim": 683,
+          "taxSantim": 8063,
+          "totalSantim": 61817
+        },
+        {
+          "priceSantim": 1,
+          "quantityMilli": 1000,
+          "taxRateBp": 1500,
+          "amountSantim": 1,
+          "discountSantim": 0,
+          "taxSantim": 0,
+          "totalSantim": 1
+        },
+        {
+          "priceSantim": 7777,
+          "quantityMilli": 1111,
+          "taxRateBp": 1500,
+          "amountSantim": 8640,
+          "discountSantim": 94,
+          "taxSantim": 1115,
+          "totalSantim": 8546
+        },
+        {
+          "priceSantim": 60000,
+          "quantityMilli": 3000,
+          "taxRateBp": 0,
+          "amountSantim": 180000,
+          "discountSantim": 1967,
+          "taxSantim": 0,
+          "totalSantim": 178033
+        },
+        {
+          "priceSantim": 845,
+          "quantityMilli": 12000,
+          "taxRateBp": 1500,
+          "amountSantim": 10140,
+          "discountSantim": 111,
+          "taxSantim": 1308,
+          "totalSantim": 10029
+        }
+      ],
+      "taxSantim": 27703,
+      "totalSantim": 391114
+    },
+    {
+      "name": "large amounts stay exact",
+      "taxIncluded": true,
+      "discountSantim": 1,
+      "lines": [
+        {
+          "priceSantim": 99999999999,
+          "quantityMilli": 999999,
+          "taxRateBp": 1500,
+          "amountSantim": 99999899999000,
+          "discountSantim": 1,
+          "taxSantim": 13043465217261,
+          "totalSantim": 99999899998999
+        }
+      ],
+      "taxSantim": 13043465217261,
+      "totalSantim": 99999899998999
+    }
+  ],
+  "returns": [
+    {
+      "name": "three equal parts give back exactly what was paid",
+      "soldMilli": 3000,
+      "totalSantim": 1000,
+      "taxSantim": 130,
+      "parts": [
+        {
+          "quantityMilli": 1000,
+          "totalSantim": 333,
+          "taxSantim": 43
+        },
+        {
+          "quantityMilli": 1000,
+          "totalSantim": 333,
+          "taxSantim": 43
+        },
+        {
+          "quantityMilli": 1000,
+          "totalSantim": 334,
+          "taxSantim": 44
+        }
+      ]
+    },
+    {
+      "name": "all at once",
+      "soldMilli": 2000,
+      "totalSantim": 12345,
+      "taxSantim": 1610,
+      "parts": [
+        {
+          "quantityMilli": 2000,
+          "totalSantim": 12345,
+          "taxSantim": 1610
+        }
+      ]
+    },
+    {
+      "name": "uneven parts",
+      "soldMilli": 7000,
+      "totalSantim": 9999,
+      "taxSantim": 1304,
+      "parts": [
+        {
+          "quantityMilli": 500,
+          "totalSantim": 714,
+          "taxSantim": 93
+        },
+        {
+          "quantityMilli": 2500,
+          "totalSantim": 3571,
+          "taxSantim": 466
+        },
+        {
+          "quantityMilli": 1000,
+          "totalSantim": 1428,
+          "taxSantim": 186
+        },
+        {
+          "quantityMilli": 3000,
+          "totalSantim": 4286,
+          "taxSantim": 559
+        }
+      ]
+    },
+    {
+      "name": "never more than is left",
+      "soldMilli": 4000,
+      "totalSantim": 2,
+      "taxSantim": 0,
+      "parts": [
+        {
+          "quantityMilli": 1000,
+          "totalSantim": 1,
+          "taxSantim": 0
+        },
+        {
+          "quantityMilli": 1000,
+          "totalSantim": 1,
+          "taxSantim": 0
+        },
+        {
+          "quantityMilli": 1000,
+          "totalSantim": 0,
+          "taxSantim": 0
+        },
+        {
+          "quantityMilli": 1000,
+          "totalSantim": 0,
+          "taxSantim": 0
+        }
+      ]
+    },
+    {
+      "name": "part of it only",
+      "soldMilli": 5000,
+      "totalSantim": 777,
+      "taxSantim": 101,
+      "parts": [
+        {
+          "quantityMilli": 2000,
+          "totalSantim": 311,
+          "taxSantim": 40
+        }
+      ]
+    }
+  ]
+}

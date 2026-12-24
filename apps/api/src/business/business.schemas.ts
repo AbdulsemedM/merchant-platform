@@ -117,6 +117,7 @@ export const accessResponse = z.object({
   /** Effective permissions per location the member can work at. */
   permissionsByLocation: z.record(z.string(), z.array(z.enum(PERMISSIONS))),
   deviceCode: z.string().describe('This device in transaction numbers, e.g. D03'),
+  lastNumber: z.number().int().describe('The highest counter this device has used in a sale or return number here; 0 for none'),
   lockAfterMinutes: z.number().int().describe("The business's lock time, cached by the app"),
 });
 

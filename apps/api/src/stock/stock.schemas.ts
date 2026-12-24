@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ADJUSTMENT_REASONS, ADJUSTMENT_REASONS_IN, ADJUSTMENT_REASONS_OUT } from '../database/schema.js';
+import { ADJUSTMENT_REASONS, ADJUSTMENT_REASONS_IN, ADJUSTMENT_REASONS_OUT, STOCK_MOVEMENT_KINDS } from '../database/schema.js';
 
 /** Thousandths (ADR 0002): whole numbers within what JSON carries exactly. */
 const milli = z.number().int().min(1).max(1_000_000_000_000);
@@ -92,7 +92,7 @@ export const movementResponse = z.object({
   id: z.uuid(),
   locationId: z.uuid(),
   productId: z.uuid(),
-  kind: z.enum(['opening', 'adjustment', 'count']),
+  kind: z.enum(STOCK_MOVEMENT_KINDS),
   reason: z.enum(ADJUSTMENT_REASONS).nullable(),
   quantityMilli: z.number().int(),
   productUnitId: z.uuid(),

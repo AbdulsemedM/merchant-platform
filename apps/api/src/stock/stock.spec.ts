@@ -1,4 +1,4 @@
-import { balanceId, countMovementId, toBaseMilli } from './stock.service.js';
+import { balanceId, countMovementId, toBaseMilli } from './ledger.js';
 
 describe('toBaseMilli', () => {
   it('converts what was typed into thousandths of the base unit', () => {

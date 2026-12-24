@@ -6,6 +6,7 @@
 export const PERMISSIONS = [
   'sales.create',
   'sales.discount',
+  'sales.return',
   'prices.change',
   'products.manage',
   'costs.view',
@@ -34,6 +35,7 @@ export type Role = (typeof ROLES)[number];
 const MANAGER: readonly Permission[] = [
   'sales.create',
   'sales.discount',
+  'sales.return',
   'prices.change',
   'products.manage',
   'payments.customer_collect',

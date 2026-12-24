@@ -155,8 +155,8 @@ export async function appendFeed(tx: Tx, actor: Actor, entries: FeedEntry[]) {
 export interface CommandSpec {
   entity: string;
   entityId: string;
-  /** What the actor needs, and where. */
-  permission: Permission;
+  /** What the actor needs, and where: one permission, or all of several. */
+  permission: Permission | readonly Permission[];
   locationId?: string;
   body: unknown;
   /** The phone's time when the command was made (spec §4.13). */
@@ -175,13 +175,21 @@ export async function command<T>(
   spec: CommandSpec,
   apply: () => Promise<WriteResult<T>>,
 ): Promise<WriteResult<T | QuarantinedAnswer>> {
-  const reason = !business.actorActive
-    ? 'actor_deactivated'
-    : !can(business.access, spec.permission, spec.locationId)
-      ? 'permission_denied'
-      : null;
-  if (reason === null) return apply();
+  const needed = typeof spec.permission === 'string' ? [spec.permission] : spec.permission;
+  if (!business.actorActive) return quarantine(tx, business, spec, 'actor_deactivated', { permission: needed[0] });
+  const missing = needed.find((p) => !can(business.access, p, spec.locationId));
+  if (missing) return quarantine(tx, business, spec, 'permission_denied', { permission: missing });
+  return apply();
+}
 
+/** Stores a command for the owner's review instead of applying it. Call it before writing anything else. */
+export async function quarantine(
+  tx: Tx,
+  business: BusinessRequest,
+  spec: CommandSpec,
+  reason: QuarantineReason,
+  details: Record<string, unknown> = {},
+): Promise<WriteResult<QuarantinedAnswer>> {
   const id = uuid();
   await tx.insert(quarantinedCommands).values({
     id,
@@ -192,11 +200,14 @@ export async function command<T>(
     actorUserId: business.actor.userId,
     deviceId: business.actor.deviceId,
     reason,
-    details: { permission: spec.permission, locationId: spec.locationId ?? null },
+    details: { ...details, locationId: spec.locationId ?? null },
     occurredAt: spec.occurredAt,
   });
   return { status: HttpStatus.ACCEPTED, body: { status: 'quarantined', quarantineId: id, reason } };
 }
+
+/** The last two are for returns (slice 5 spec §4.6, §4.7). */
+export type QuarantineReason = 'actor_deactivated' | 'permission_denied' | 'return_exceeds_sale' | 'sale_quarantined';
 
 export interface QuarantinedAnswer {
   status: 'quarantined';
