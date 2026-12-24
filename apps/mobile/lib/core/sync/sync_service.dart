@@ -11,6 +11,7 @@ import 'catalog_writes.dart';
 import 'classifier.dart';
 import 'entities.dart';
 import 'location_writes.dart';
+import 'stock_writes.dart';
 
 /// synclane wired into the app (slice 2 spec §8): its tables in the app's
 /// database, one queue per business on this phone, and sync while the app
@@ -40,6 +41,7 @@ class SyncService {
     );
     locations = LocationWrites(db, queue);
     catalog = CatalogWrites(db, queue);
+    stock = StockWrites(db, queue);
     ready = _initialize();
   }
 
@@ -52,6 +54,7 @@ class SyncService {
   late final SyncEngine engine;
   late final LocationWrites locations;
   late final CatalogWrites catalog;
+  late final StockWrites stock;
 
   /// Completes once the storage is ready: wait for it before queueing.
   late final Future<void> ready;
@@ -157,6 +160,7 @@ class SyncService {
     await queue.cancel(operation.id);
     await locations.undo(operation);
     await catalog.undo(operation);
+    await stock.undo(operation);
   });
 
   Future<void> dispose() async {

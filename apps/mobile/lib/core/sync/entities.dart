@@ -4,6 +4,7 @@ import 'package:synclane/synclane.dart';
 import '../catalog/name_search.dart';
 import '../db/app_database.dart';
 import 'business_transport.dart';
+import 'stock_sync.dart';
 
 // The synced entities (slice 2 spec §8). The account of every change is a
 // business (ADR 0001), so each adapter writes the rows of the business the
@@ -18,6 +19,9 @@ abstract final class SyncedEntity {
   static const priceLevels = 'price-levels';
   static const products = 'products';
   static const prices = 'prices';
+  static const stockBalances = 'stock-balances';
+  static const stockMovements = 'stock-movements';
+  static const stockCounts = 'stock-counts';
 }
 
 /// The registry, in pull order: the business row first, then its locations.
@@ -92,6 +96,32 @@ SyncEntityRegistry syncEntities(AppDatabase db) => SyncEntityRegistry([
     remoteStateFrom: remoteStateFromApi,
     pull: const PullEndpoint('/sync/prices/changes'),
     adapter: PricesAdapter(db),
+  ),
+  // Stock (slice 4 spec §8). Balances are pulled, kept by the server only.
+  SyncEntity(
+    name: SyncedEntity.stockBalances,
+    endpoint: const RestEndpoint(create: '/'),
+    serverIdFrom: null,
+    pull: const PullEndpoint('/sync/stock-balances/changes'),
+    adapter: StockBalancesAdapter(db),
+  ),
+  // Movements and counts are commands, pushed and never pulled: applied once
+  // (idempotent on the id), or held for the owner (202).
+  SyncEntity(
+    name: SyncedEntity.stockMovements,
+    endpoint: const RestEndpoint(create: '/stock/movements'),
+    references: const {'productId': SyncedEntity.products, 'locationId': SyncedEntity.locations},
+    serverIdFrom: null,
+    pull: null,
+    adapter: StockMovementsAdapter(db),
+  ),
+  SyncEntity(
+    name: SyncedEntity.stockCounts,
+    endpoint: const RestEndpoint(create: '/stock/counts'),
+    references: const {'locationId': SyncedEntity.locations},
+    serverIdFrom: null,
+    pull: null,
+    adapter: StockCountsAdapter(db),
   ),
 ]);
 
@@ -402,6 +432,8 @@ class ProductsAdapter extends _CatalogAdapter {
             archived: Value((data['archived'] as bool?) ?? false),
             version: data['version']! as int,
             stale: const Value(false),
+            // Older feed rows have no level: none.
+            lowStockMilli: Value(data['lowStockMilli'] as int?),
           ),
         );
     for (final raw in (data['units'] as List<Object?>?) ?? const []) {

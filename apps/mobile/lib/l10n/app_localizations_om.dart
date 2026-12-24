@@ -1063,4 +1063,290 @@ class AppLocalizationsOm extends AppLocalizations {
   @override
   String get errorPasswordTokenInvalid =>
       'Tarkaanfiin kun yeroon isaa darbeera. Irra deebi\'ii jalqabi: koodii haaraa gaafadhu.';
+
+  @override
+  String get stockTitle => 'Meeshaa';
+
+  @override
+  String get stockNoLocation =>
+      'Bakka kamittuu meeshaa ilaaluu hin dandeessan. Abbaa qabeenyaa gaafadhaa.';
+
+  @override
+  String get stockLocationLabel => 'Bakka';
+
+  @override
+  String get stockFilterAll => 'Hunda';
+
+  @override
+  String get stockBelowZero => 'Zeeroo gadi';
+
+  @override
+  String get stockLow => 'Xiqqaa';
+
+  @override
+  String get stockNeverSynced => 'Ammallee hin walsimne';
+
+  @override
+  String stockUpdatedAt(String when) {
+    return 'Kan haaromfame $when';
+  }
+
+  @override
+  String get stockJustNow => 'amma';
+
+  @override
+  String stockMinutesAgo(int count) {
+    return 'daqiiqaa $count dura';
+  }
+
+  @override
+  String stockHoursAgo(int count) {
+    return 'sa’aatii $count dura';
+  }
+
+  @override
+  String stockDaysAgo(int count) {
+    return 'guyyaa $count dura';
+  }
+
+  @override
+  String get stockOpeningAction => 'Meeshaa jalqabaa';
+
+  @override
+  String get stockOpeningTitle => 'Meeshaa jalqabaa';
+
+  @override
+  String get stockOpeningHint =>
+      'Oomishaalee as meeshaa hin qabne. Waan amma qabdan galchaa.';
+
+  @override
+  String get stockOpeningNone =>
+      'Oomishaaleen hundi as meeshaa qabu. Jijjiiruuf Sirreessi fayyadamaa.';
+
+  @override
+  String get stockOpeningNothing =>
+      'Yoo xiqqaate oomisha tokkoof baay’ina galchaa.';
+
+  @override
+  String stockOpeningSaved(int count) {
+    return 'Meeshaan jalqabaa oomishaalee ${count}f kuufame';
+  }
+
+  @override
+  String get stockOpeningExists =>
+      'Oomishni kun as meeshaa jalqabaa qaba. Sirreessi fayyadamaa.';
+
+  @override
+  String get stockProductArchived =>
+      'Oomishni kun kuusaa keessa jira: meeshaa jalqabaa argachuu hin danda’u.';
+
+  @override
+  String get stockAdjustAction => 'Sirreessi';
+
+  @override
+  String get stockAdjustTitle => 'Meeshaa sirreessi';
+
+  @override
+  String get stockOnHand => 'Meeshaa jiru';
+
+  @override
+  String stockOnHandNow(String quantity) {
+    return 'Amma jiru: $quantity';
+  }
+
+  @override
+  String stockLowLevel(String quantity) {
+    return 'Sadarkaa xiqqaa: $quantity';
+  }
+
+  @override
+  String get stockIn => 'Seensa';
+
+  @override
+  String get stockOut => 'Ba’aa';
+
+  @override
+  String get stockQuantityLabel => 'Baay’ina';
+
+  @override
+  String get stockCountedLabel => 'Kan lakkaa’ame';
+
+  @override
+  String get stockQuantityRequired => 'Baay’ina galchaa.';
+
+  @override
+  String get stockQuantityInvalid => 'Lakkoofsa galchaa, hanga tuqaa booda 3.';
+
+  @override
+  String get stockQuantityPrecision =>
+      'Safartuu kanaaf baay’ee xiqqaa dha: baay’ina guddaa ykn safartuu bu’uuraa fayyadamaa.';
+
+  @override
+  String get stockReasonLabel => 'Sababa';
+
+  @override
+  String get stockReasonRequired => 'Sababa filadhaa.';
+
+  @override
+  String get stockNoteLabel => 'Yaadannoo (filannoo)';
+
+  @override
+  String get stockNoteRequired => '“Kan biraa”f yaadannoo dabalaa.';
+
+  @override
+  String stockCostLabel(String unit) {
+    return 'Gatii $unit tokkoo (filannoo)';
+  }
+
+  @override
+  String get stockCostShort => 'Gatii';
+
+  @override
+  String get stockCostInvalid => 'Hanga qarshiin galchaa.';
+
+  @override
+  String get reasonDamaged => 'Kan miidhame';
+
+  @override
+  String get reasonExpired => 'Yeroon isaa kan darbe';
+
+  @override
+  String get reasonLost => 'Kan bade ykn kan hatame';
+
+  @override
+  String get reasonOwnUse => 'Itti fayyadama ofii';
+
+  @override
+  String get reasonCorrection => 'Sirreeffama';
+
+  @override
+  String get reasonFound => 'Kan argame';
+
+  @override
+  String get reasonOther => 'Kan biraa';
+
+  @override
+  String get stockKindOpening => 'Meeshaa jalqabaa';
+
+  @override
+  String get stockKindAdjustment => 'Sirreeffama';
+
+  @override
+  String get stockKindCount => 'Lakkaa’uu';
+
+  @override
+  String get stockHistoryTitle => 'Seenaa';
+
+  @override
+  String get stockHistoryMore => 'Kan duraa agarsiisi';
+
+  @override
+  String get stockHistoryEmpty => 'Ammaaf sochiin hin jiru.';
+
+  @override
+  String get stockHistoryOffline =>
+      'Seenaa guutuu ilaaluuf interneetiin walqunnamaa.';
+
+  @override
+  String get stockWaiting => 'Erguuf eeggachaa jira';
+
+  @override
+  String get stockCountAction => 'Lakkaa’i';
+
+  @override
+  String get stockCountTitle => 'Lakkoofsa meeshaa';
+
+  @override
+  String get stockCountHint =>
+      'Waan lakkoftan galchaa. Baay’inni eegamu yeroo xumurtan mul’ata.';
+
+  @override
+  String stockCountFinish(int count) {
+    return 'Xumuri ($count)';
+  }
+
+  @override
+  String get stockCountNothing => 'Yoo xiqqaate oomisha tokko lakkaa’aa.';
+
+  @override
+  String stockCountSummary(int counted, int differing) {
+    return '$counted lakkaa’aman, $differing adda';
+  }
+
+  @override
+  String stockCountLine(String counted, String expected) {
+    return 'Kan lakkaa’ame $counted · kan eegame $expected';
+  }
+
+  @override
+  String get stockCountSame => 'Walfakkaata';
+
+  @override
+  String stockCountMore(String quantity) {
+    return '+$quantity dabalata';
+  }
+
+  @override
+  String stockCountLess(String quantity) {
+    return '−$quantity hir’ina';
+  }
+
+  @override
+  String get stockCountBack => 'Deebi’i';
+
+  @override
+  String get stockCountRecord => 'Lakkoofsa galmeessi';
+
+  @override
+  String get stockCountSaved => 'Lakkoofsi galmaa’eera.';
+
+  @override
+  String stockCountStale(int minutes) {
+    return 'Bilbilli kun daqiiqaa $minutes dura walsime. Gurgurtaan bilbilota biroo hafuu danda’a. Dura haa walsimu?';
+  }
+
+  @override
+  String get stockCountNeverSynced =>
+      'Bilbilli kun ammallee meeshaa hin walsimne. Gurgurtaan bilbilota biroo hafuu danda’a. Dura haa walsimu?';
+
+  @override
+  String get stockCountAnyway => 'Haa ta’u lakkaa’i';
+
+  @override
+  String homeStockNegative(int count) {
+    return 'Oomishaalee $count zeeroo gadi';
+  }
+
+  @override
+  String homeStockLow(int count) {
+    return 'Oomishaalee $count xiqqaa';
+  }
+
+  @override
+  String productLowStockLabel(String unit) {
+    return 'Sadarkaa meeshaa xiqqaa ($unit, filannoo)';
+  }
+
+  @override
+  String get productLowStockHint =>
+      'Kanaa fi kanaa gadi yoo ta’e bakka hundatti xiqqaa jedhama.';
+
+  @override
+  String get productLowStockInvalid =>
+      'Lakkoofsa galchaa, hanga tuqaa booda 3.';
+
+  @override
+  String syncStockOpening(String name) {
+    return 'Meeshaa jalqabaa $name';
+  }
+
+  @override
+  String syncStockAdjust(String name) {
+    return 'Sirreeffama meeshaa $name';
+  }
+
+  @override
+  String syncStockCount(int count) {
+    return 'Lakkoofsa oomishaalee $count';
+  }
 }

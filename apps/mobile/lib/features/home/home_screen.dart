@@ -7,9 +7,11 @@ import '../../app/router/app_router.dart';
 import '../../app/session/session_providers.dart';
 import '../../app/session/sync_providers.dart';
 import '../../core/api/models.dart';
+import '../../core/stock/stock.dart';
 import '../../core/utils/money.dart';
 import '../business/business_screens.dart';
 import '../../l10n/app_localizations.dart';
+import '../stock/stock_providers.dart';
 import '../sync/sync_widgets.dart';
 
 /// Placeholder home: the selected business, today's date in the chosen
@@ -27,12 +29,14 @@ class HomeScreen extends ConsumerWidget {
     // a business opens; if not, the selection clears and the router moves on.
     ref.watch(accessProvider);
     final theme = Theme.of(context);
+    // Products below zero and low at the chosen location (slice 4 spec §3.4).
+    final flags = ref.watch(stockFlagsProvider).value;
 
     // A null route is a later slice: it says "coming soon".
     final actions = <(String, IconData, String, String?)>[
       ('sell', Icons.point_of_sale, l10n.homeSell, null),
       ('products', Icons.sell, l10n.homeProducts, Routes.products),
-      ('stock', Icons.inventory_2, l10n.homeStock, null),
+      ('stock', Icons.inventory_2, l10n.homeStock, Routes.stock),
       ('money', Icons.payments, l10n.homeMoney, null),
       ('customers', Icons.people, l10n.homeCustomers, null),
     ];
@@ -89,6 +93,31 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
           ),
+          if (flags != null && (flags.negative > 0 || flags.low > 0)) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: Column(
+                children: [
+                  if (flags.negative > 0)
+                    ListTile(
+                      key: const ValueKey('home-stock-negative'),
+                      leading: Icon(Icons.error_outline, color: theme.colorScheme.error),
+                      title: Text(l10n.homeStockNegative(flags.negative)),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push(Routes.stock, extra: StockFilter.negative),
+                    ),
+                  if (flags.low > 0)
+                    ListTile(
+                      key: const ValueKey('home-stock-low'),
+                      leading: Icon(Icons.warning_amber, color: Colors.orange.shade800),
+                      title: Text(l10n.homeStockLow(flags.low)),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push(Routes.stock, extra: StockFilter.low),
+                    ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           GridView.count(
             crossAxisCount: 2,

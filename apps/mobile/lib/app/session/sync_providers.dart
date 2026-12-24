@@ -123,6 +123,10 @@ Future<void> _onEvent(Ref ref, SyncService service, SyncEvent event) async {
       await removedFromBusiness(ref, operation.accountId);
     case PullFailed(:final accountId, :final error) when apiErrorCode(error) == 'device_revoked':
       await removedFromBusiness(ref, accountId);
+    case RemoteChangesApplied(:final accountId, entityName: SyncedEntity.stockBalances, :final at):
+      // The Stock screen says how fresh the balances are (slice 4 spec §4.10).
+      await ref.read(sharedPreferencesProvider).setString(_stockPulledKey(accountId), at.toUtc().toIso8601String());
+      ref.invalidate(stockPulledAtProvider(accountId));
     case RemoteChangesApplied(:final accountId, entityName: SyncedEntity.business, :final changes) when changes > 0:
       // The business was renamed elsewhere: the app bar shows the new name.
       final selected = ref.read(selectedBusinessProvider);
@@ -156,6 +160,14 @@ Future<void> removedFromBusiness(Ref ref, String businessId) async {
     await ref.read(selectedBusinessProvider.notifier).clear();
   }
 }
+
+String _stockPulledKey(String businessId) => 'stock.pulled.$businessId';
+
+/// When [businessId]'s stock balances were last pulled, or null if never.
+final stockPulledAtProvider = Provider.family<DateTime?, String>((ref, businessId) {
+  final raw = ref.read(sharedPreferencesProvider).getString(_stockPulledKey(businessId));
+  return raw == null ? null : DateTime.tryParse(raw)?.toLocal();
+});
 
 /// The sync state of the business that syncs, for Home and the sync screen.
 final syncStatusProvider = NotifierProvider<SyncStatusNotifier, SyncStatus>(SyncStatusNotifier.new);

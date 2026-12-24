@@ -1094,4 +1094,337 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorPasswordTokenInvalid =>
       'This step has expired. Start again: request a new code.';
+
+  @override
+  String get stockTitle => 'Stock';
+
+  @override
+  String get stockNoLocation =>
+      'You can’t see stock at any location. Ask the owner.';
+
+  @override
+  String get stockLocationLabel => 'Location';
+
+  @override
+  String get stockFilterAll => 'All';
+
+  @override
+  String get stockBelowZero => 'Below zero';
+
+  @override
+  String get stockLow => 'Low';
+
+  @override
+  String get stockNeverSynced => 'Not synced yet';
+
+  @override
+  String stockUpdatedAt(String when) {
+    return 'Updated $when';
+  }
+
+  @override
+  String get stockJustNow => 'just now';
+
+  @override
+  String stockMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count min ago',
+      one: '1 min ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stockHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count h ago',
+      one: '1 h ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stockDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockOpeningAction => 'Opening stock';
+
+  @override
+  String get stockOpeningTitle => 'Opening stock';
+
+  @override
+  String get stockOpeningHint =>
+      'Products with no stock here yet. Type what you have now.';
+
+  @override
+  String get stockOpeningNone =>
+      'Every product already has stock here. Use Adjust to change it.';
+
+  @override
+  String get stockOpeningNothing =>
+      'Enter a quantity for at least one product.';
+
+  @override
+  String stockOpeningSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Opening stock saved for $count products',
+      one: 'Opening stock saved for 1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockOpeningExists =>
+      'This product already has opening stock here. Use Adjust.';
+
+  @override
+  String get stockProductArchived =>
+      'This product is archived: it can’t get opening stock.';
+
+  @override
+  String get stockAdjustAction => 'Adjust';
+
+  @override
+  String get stockAdjustTitle => 'Adjust stock';
+
+  @override
+  String get stockOnHand => 'In stock';
+
+  @override
+  String stockOnHandNow(String quantity) {
+    return 'In stock now: $quantity';
+  }
+
+  @override
+  String stockLowLevel(String quantity) {
+    return 'Low at $quantity';
+  }
+
+  @override
+  String get stockIn => 'In';
+
+  @override
+  String get stockOut => 'Out';
+
+  @override
+  String get stockQuantityLabel => 'Quantity';
+
+  @override
+  String get stockCountedLabel => 'Counted';
+
+  @override
+  String get stockQuantityRequired => 'Enter a quantity.';
+
+  @override
+  String get stockQuantityInvalid => 'Enter a number, with up to 3 decimals.';
+
+  @override
+  String get stockQuantityPrecision =>
+      'Too small for this unit: use a larger quantity or the base unit.';
+
+  @override
+  String get stockReasonLabel => 'Reason';
+
+  @override
+  String get stockReasonRequired => 'Choose a reason.';
+
+  @override
+  String get stockNoteLabel => 'Note (optional)';
+
+  @override
+  String get stockNoteRequired => 'Add a note for Other.';
+
+  @override
+  String stockCostLabel(String unit) {
+    return 'Cost per $unit (optional)';
+  }
+
+  @override
+  String get stockCostShort => 'Cost';
+
+  @override
+  String get stockCostInvalid => 'Enter an amount in Birr.';
+
+  @override
+  String get reasonDamaged => 'Damaged';
+
+  @override
+  String get reasonExpired => 'Expired';
+
+  @override
+  String get reasonLost => 'Lost or stolen';
+
+  @override
+  String get reasonOwnUse => 'Own use';
+
+  @override
+  String get reasonCorrection => 'Correction';
+
+  @override
+  String get reasonFound => 'Found';
+
+  @override
+  String get reasonOther => 'Other';
+
+  @override
+  String get stockKindOpening => 'Opening stock';
+
+  @override
+  String get stockKindAdjustment => 'Adjustment';
+
+  @override
+  String get stockKindCount => 'Count';
+
+  @override
+  String get stockHistoryTitle => 'History';
+
+  @override
+  String get stockHistoryMore => 'Show older';
+
+  @override
+  String get stockHistoryEmpty => 'No movements yet.';
+
+  @override
+  String get stockHistoryOffline => 'Connect to see the full history.';
+
+  @override
+  String get stockWaiting => 'Waiting to send';
+
+  @override
+  String get stockCountAction => 'Count';
+
+  @override
+  String get stockCountTitle => 'Stock count';
+
+  @override
+  String get stockCountHint =>
+      'Type what you count. The expected quantity shows when you finish.';
+
+  @override
+  String stockCountFinish(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Finish ($count products)',
+      one: 'Finish (1 product)',
+      zero: 'Finish count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockCountNothing => 'Count at least one product.';
+
+  @override
+  String stockCountSummary(int counted, int differing) {
+    return '$counted counted, $differing differ';
+  }
+
+  @override
+  String stockCountLine(String counted, String expected) {
+    return 'Counted $counted · expected $expected';
+  }
+
+  @override
+  String get stockCountSame => 'Same';
+
+  @override
+  String stockCountMore(String quantity) {
+    return '+$quantity more';
+  }
+
+  @override
+  String stockCountLess(String quantity) {
+    return '−$quantity less';
+  }
+
+  @override
+  String get stockCountBack => 'Back';
+
+  @override
+  String get stockCountRecord => 'Record count';
+
+  @override
+  String get stockCountSaved => 'Count recorded.';
+
+  @override
+  String stockCountStale(int minutes) {
+    return 'This phone last synced $minutes min ago. Other phones’ sales may be missing. Sync first?';
+  }
+
+  @override
+  String get stockCountNeverSynced =>
+      'This phone hasn’t synced stock yet. Other phones’ sales may be missing. Sync first?';
+
+  @override
+  String get stockCountAnyway => 'Count anyway';
+
+  @override
+  String homeStockNegative(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products below zero',
+      one: '1 product below zero',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeStockLow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products low',
+      one: '1 product low',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productLowStockLabel(String unit) {
+    return 'Low stock at ($unit, optional)';
+  }
+
+  @override
+  String get productLowStockHint =>
+      'Flagged as low at or below this, at every location.';
+
+  @override
+  String get productLowStockInvalid => 'Enter a number, with up to 3 decimals.';
+
+  @override
+  String syncStockOpening(String name) {
+    return 'Opening stock of $name';
+  }
+
+  @override
+  String syncStockAdjust(String name) {
+    return 'Stock adjustment of $name';
+  }
+
+  @override
+  String syncStockCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Stock count of $count products',
+      one: 'Stock count of 1 product',
+    );
+    return '$_temp0';
+  }
 }

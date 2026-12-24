@@ -50,7 +50,7 @@ It works offline. Two phones may sell or adjust the same product before they syn
 
 ### 3.4 Negative and low stock
 - Home shows "N products below zero" and "N products low" for people with `stock.view` at the location. Tapping either opens the Stock screen with that filter.
-- A product's low-stock level is set on the product form (base unit), by people with `products.manage`. It applies at every location.
+- A product's low-stock level is set on the product form (base unit), by people with `products.manage`. It applies at every location. A product is *low* at or below its level and not below zero; below zero is its own flag, so the two counters never count the same product.
 
 ### 3.5 History
 A product's stock page lists its movements at the location, newest first: kind and reason, quantity in the unit used, who, when, and the balance after. It shows the phone's unsynced movements at the top, marked as waiting.
@@ -104,7 +104,7 @@ Under `/businesses/:bid`, with the access guard. Writes go through `SyncWrite` a
 
 ## 8. Mobile
 
-- **Drift:** `cached_stock_balances` (pulled, each with its `version`) and `stock_movements` (written here, pushed as commands). The server answers each pushed movement with the balance version it produced. The balance shown is the pulled balance plus this phone's movements that it doesn't include yet: those not yet confirmed, and those confirmed with a version above the pulled one. No movement is counted twice or left out, whatever order pushes and pulls finish in.
+- **Drift:** `cached_stock_balances` (pulled, each with its `version`) and `stock_movements` (written here, pushed as commands). The server answers each pushed movement with the balance version it produced. The balance shown is the pulled balance plus this phone's movements that it doesn't include yet: those not yet confirmed, and those confirmed with a version above the pulled one. No movement is left out, whatever order pushes and pulls finish in, and none is counted twice once its answer has arrived. One case shows a movement twice for a while: the server applied it but its answer was lost, and a pull brought the new balance first. The retry gets the stored answer (idempotent) and the balance corrects itself.
 - History is read online (`GET /stock/movements`), with the phone's unsynced movements on top. Offline, only those are shown, with a note.
 - **Quantity input** reuses slice 3's helper: "2.5" cartons → 30 000 thousandths of a bottle for a factor of 12. A unit picker per line.
 - **Screens:** Stock (balances at the chosen location, search, filters below zero / low / all, freshness), product stock page with history, Opening stock, Adjust, Count (with the difference summary). Home gets a Stock entry and the two counters.

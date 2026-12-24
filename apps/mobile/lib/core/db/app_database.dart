@@ -12,7 +12,8 @@ part 'app_database.g.dart';
 // local write and its queued operation commit together. From slice 2 the
 // locations and the business rows are synced copies (sync adapters write
 // them; the location form writes them offline). Slice 3 adds the catalog,
-// synced the same way.
+// synced the same way. Slice 4 adds stock: the server's balances, pulled,
+// and the movements made on this phone, pushed as commands.
 
 /// Businesses someone on this phone belongs to.
 @DataClassName('BusinessRow')
@@ -145,6 +146,9 @@ class CachedProducts extends Table {
   IntColumn get version => integer()();
   BoolColumn get stale => boolean().withDefault(const Constant(false))();
 
+  /// Low stock at or below this, in thousandths of the base unit (schema 5, slice 4 §3.4).
+  IntColumn get lowStockMilli => integer().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -217,6 +221,67 @@ class CachedPrices extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+// ---- Stock (schema 5, slice 4 spec §8) ----
+
+/// The server's balance of a product at a location, as last pulled or
+/// answered. [version] rises by one with each movement the server applies.
+@DataClassName('StockBalanceRow')
+class CachedStockBalances extends Table {
+  @override
+  String get tableName => 'cached_stock_balances';
+
+  TextColumn get businessId => text().references(CachedBusinesses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get locationId => text()();
+  TextColumn get productId => text()();
+
+  /// Thousandths of the base unit; may be below zero (D-021).
+  IntColumn get quantityMilli => integer()();
+  IntColumn get version => integer()();
+  BoolColumn get stale => boolean().withDefault(const Constant(false))();
+
+  @override
+  Set<Column> get primaryKey => {locationId, productId};
+}
+
+/// Stock movements made on this phone, kept until the pulled balance
+/// includes them. The balance shown is the pulled one plus the movements
+/// it doesn't include yet: [status] `pending`, or `confirmed` with a
+/// [balanceVersion] above the pulled version. `quarantined` (the server
+/// held it for the owner) and `refused` ones count for nothing.
+@DataClassName('StockMovementRow')
+@TableIndex(name: 'stock_movements_product', columns: {#locationId, #productId})
+class StockMovements extends Table {
+  @override
+  String get tableName => 'stock_movements';
+
+  TextColumn get id => text()();
+  TextColumn get businessId => text().references(CachedBusinesses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get locationId => text()();
+  TextColumn get productId => text()();
+
+  /// `opening`, `adjustment` or `count`.
+  TextColumn get kind => text()();
+  TextColumn get reason => text().nullable()();
+
+  /// Signed thousandths of the base unit: in is positive.
+  IntColumn get quantityMilli => integer()();
+  TextColumn get productUnitId => text()();
+  IntColumn get factorMilli => integer()();
+  IntColumn get enteredMilli => integer()();
+  IntColumn get unitCostSantim => integer().nullable()();
+  TextColumn get note => text().nullable()();
+
+  /// The count this difference came from; the count's operation carries it.
+  TextColumn get countId => text().nullable()();
+  TextColumn get actorUserId => text()();
+  DateTimeColumn get occurredAt => dateTime()();
+  TextColumn get status => text().withDefault(const Constant('pending'))();
+  IntColumn get balanceVersion => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     CachedBusinesses,
@@ -228,6 +293,8 @@ class CachedPrices extends Table {
     CachedProductUnits,
     CachedPriceLevels,
     CachedPrices,
+    CachedStockBalances,
+    StockMovements,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -237,7 +304,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.onDevice() => AppDatabase(driftDatabase(name: 'stock'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -259,6 +326,13 @@ class AppDatabase extends _$AppDatabase {
         await m.createIndex(cachedProductsSearch);
         await m.createIndex(cachedProductUnitsProduct);
         await m.createIndex(cachedPricesUnit);
+      }
+      if (from < 5) {
+        // A phone coming from 3 got today's products table above.
+        if (from == 4) await m.addColumn(cachedProducts, cachedProducts.lowStockMilli);
+        await m.createTable(cachedStockBalances);
+        await m.createTable(stockMovements);
+        await m.createIndex(stockMovementsProduct);
       }
     },
     // Deleting a business removes its rows in the other tables.

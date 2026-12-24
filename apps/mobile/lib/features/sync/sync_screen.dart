@@ -182,6 +182,12 @@ class _OperationTile extends ConsumerWidget {
         final productId = operation.payload[productKey] as String?;
         final name = productId == null ? '' : ref.watch(_catalogNameProvider((SyncedEntity.products, productId))).value?.name ?? '';
         return l10n.syncSetPrice(name);
+      case SyncedEntity.stockMovements:
+        final productId = operation.payload['productId'] as String?;
+        final name = productId == null ? '' : ref.watch(_catalogNameProvider((SyncedEntity.products, productId))).value?.name ?? '';
+        return operation.payload['kind'] == 'opening' ? l10n.syncStockOpening(name) : l10n.syncStockAdjust(name);
+      case SyncedEntity.stockCounts:
+        return l10n.syncStockCount(((operation.payload['lines'] as List<Object?>?) ?? const []).length);
       default:
         return l10n.syncOtherChange;
     }
