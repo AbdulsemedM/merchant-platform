@@ -224,6 +224,89 @@ void main() {
     expect(lineShows('p2', '10 bottle'), findsOneWidget);
   });
 
+  testWidgets('§4.5: a sale that arrives while the count goes on does not change what was counted', (tester) async {
+    final api = FakeApi();
+    seedOil(api);
+    seedOpening(api, 'p1', 20000);
+    await pumpAs(tester, api: api);
+    await syncNow(tester);
+    await openStock(tester);
+    await tap(tester, 'stock-count');
+    // 20 on the shelf, as the phone says.
+    await enter(tester, 'count-quantity-p1', '20');
+
+    // Then another phone sells 2, and this phone pulls it before Finish.
+    api.sync.moveElsewhere('l1', 'p1', -2000);
+    final container = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+    await container.read(syncServiceProvider).syncNow();
+    await tester.pumpAndSettle();
+
+    await tap(tester, 'count-finish');
+    expect(find.text('1 counted, 0 differ'), findsOneWidget);
+    await tap(tester, 'count-record');
+    await syncNow(tester);
+    expect(api.sync.stockMovements.where((m) => m['kind'] == 'count'), isEmpty);
+    expect(api.sync.stockBalances['l1/p1'], containsPair('quantityMilli', 18000));
+  });
+
+  testWidgets('§4.1: a carton typed offline stays 12 bottles when the carton changes before it is sent', (tester) async {
+    final api = FakeApi();
+    seedOil(api);
+    seedOpening(api, 'p1', 40000);
+    await pumpAs(tester, api: api);
+    await syncNow(tester);
+    api.sync.offline = true;
+    await openStock(tester);
+    await tap(tester, 'stock-p1');
+    await tap(tester, 'stock-adjust');
+    await enter(tester, 'adjust-quantity', '1');
+    await choose(tester, find.byKey(const ValueKey('adjust-reason-out')), 'Damaged');
+    await choose(tester, find.byKey(const ValueKey('adjust-unit')), 'carton (12)');
+    await tap(tester, 'adjust-save');
+
+    final units = api.sync.catalog[SyncedEntity.products]!['p1']!['units']! as List<Object?>;
+    api.sync.changeCatalogElsewhere(SyncedEntity.products, 'p1', {
+      'units': [
+        units.first,
+        {...units.last! as Map<String, Object?>, 'factorMilli': 24000},
+      ],
+    });
+    api.sync.offline = false;
+    await syncNow(tester);
+    expect(api.sync.stockBalances['l1/p1'], containsPair('quantityMilli', 28000));
+    await openStock(tester);
+    expect(lineShows('p1', '28 bottle'), findsOneWidget);
+  });
+
+  testWidgets('§3.5: history shows the balance after each movement, and keeps a movement once it is sent', (tester) async {
+    final api = FakeApi();
+    seedOil(api);
+    seedOpening(api, 'p1', 5000);
+    await pumpAs(tester, api: api);
+    await syncNow(tester);
+    await openStock(tester);
+    await tap(tester, 'stock-p1');
+    expect(find.text('Left: 5 bottle'), findsOneWidget);
+
+    api.sync.offline = true;
+    await tap(tester, 'stock-adjust');
+    await enter(tester, 'adjust-quantity', '1');
+    await choose(tester, find.byKey(const ValueKey('adjust-reason-out')), 'Damaged');
+    await tap(tester, 'adjust-save');
+    expect(find.textContaining('Waiting to send'), findsOneWidget);
+    expect(find.text('Left: 4 bottle'), findsOneWidget);
+
+    // Sent while the page is open: the movement stays, now from the server.
+    api.sync.offline = false;
+    final container = ProviderScope.containerOf(tester.element(find.byType(Scaffold).first));
+    await container.read(syncServiceProvider).syncNow();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Waiting to send'), findsNothing);
+    expect(find.text('Damaged'), findsOneWidget);
+    expect(find.text('Left: 4 bottle'), findsOneWidget);
+    expect(find.text('Left: 5 bottle'), findsOneWidget);
+  });
+
   testWidgets('§3.3: a count on a phone that has not synced warns first', (tester) async {
     final api = FakeApi();
     seedOil(api);

@@ -153,6 +153,21 @@ void main() {
     expect(await store.watchLines('b1', 'other', withoutStock: true).first, hasLength(1));
   });
 
+  test('the balance after each waiting movement counts back from the balance shown', () {
+    StockMove move(String id, int quantityMilli) => StockMove(
+      id: id,
+      kind: 'adjustment',
+      quantityMilli: quantityMilli,
+      productUnitId: 'p1-bottle',
+      factorMilli: 1000,
+      enteredMilli: quantityMilli.abs(),
+      occurredAt: DateTime.utc(2026, 12, 10),
+    );
+    // 10 pulled, then +5, then −3: 12 shown.
+    expect(balancesAfter(12000, [move('m2', -3000), move('m1', 5000)]), [12000, 15000]);
+    expect(balancesAfter(12000, const []), isEmpty);
+  });
+
   group('units', () {
     const oil = Product(id: 'p1', name: 'ዘይት', version: 1, units: oilUnits);
 

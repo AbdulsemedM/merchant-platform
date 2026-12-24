@@ -1,7 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { and, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 import { v5 } from 'uuid';
-import { can } from '../access/permissions.js';
+import { can, type MembershipAccess } from '../access/permissions.js';
 import { audit } from '../business/audit.js';
 import type { BusinessRequest } from '../business/business-access.js';
 import { AppError } from '../common/app-error.js';
@@ -47,7 +47,8 @@ export const toBalanceResponse = (b: Pick<StockBalance, 'locationId' | 'productI
 });
 export type BalanceResponse = ReturnType<typeof toBalanceResponse>;
 
-export const toMovementResponse = (m: StockMovement, actorName: string | null = null) => ({
+/** A movement for someone with [access]: its cost only with `costs.view` at its location (§4.7). */
+export const toMovementResponse = (m: StockMovement, access: MembershipAccess, actorName: string | null = null) => ({
   id: m.id,
   locationId: m.locationId,
   productId: m.productId,
@@ -59,9 +60,10 @@ export const toMovementResponse = (m: StockMovement, actorName: string | null = 
   unitName: m.unitName,
   factorMilli: m.factorMilli,
   enteredMilli: m.enteredMilli,
-  unitCostSantim: m.unitCostSantim,
+  unitCostSantim: can(access, 'costs.view', m.locationId) ? m.unitCostSantim : null,
   note: m.note,
   countId: m.countId,
+  balanceMilli: m.balanceMilli,
   balanceVersion: m.balanceVersion,
   actorUserId: m.actorUserId,
   actorName,
@@ -116,7 +118,10 @@ export class StockService {
           async (): Promise<WriteResult> => {
             const existing = await this.movement(tx, businessId, body.id);
             if (existing) {
-              return { status: 200, body: { movement: toMovementResponse(existing), balance: await this.balance(tx, existing) } };
+              return {
+                status: 200,
+                body: { movement: toMovementResponse(existing, business.access), balance: await this.balance(tx, existing) },
+              };
             }
             await this.assertLocation(tx, businessId, body.locationId);
             const product = await this.product(tx, businessId, body.productId);
@@ -124,7 +129,8 @@ export class StockService {
               throw unprocessable('product_archived', 'An archived product gets no opening stock.');
             }
             const unit = await this.unit(tx, businessId, body.productId, body.productUnitId);
-            const base = toBaseMilli(body.enteredMilli, unit.factorMilli);
+            assertFactor(unit, body);
+            const base = toBaseMilli(body.enteredMilli, body.factorMilli);
             const quantityMilli = body.direction === 'out' ? -base : base;
 
             await lockBalance(tx, body.locationId, body.productId);
@@ -159,20 +165,21 @@ export class StockService {
                 kind: body.kind,
                 reason: body.kind === 'adjustment' ? body.reason : null,
                 quantityMilli,
-                ...unitSnapshot(unit),
+                ...unitSnapshot(unit, body.factorMilli),
                 enteredMilli: body.enteredMilli,
                 unitCostSantim: body.kind === 'opening' ? (body.unitCostSantim ?? null) : null,
                 note: body.note ?? null,
+                balanceMilli: balance.quantityMilli,
                 balanceVersion: balance.version,
                 actorUserId: business.actor.userId,
                 deviceId: business.actor.deviceId,
                 occurredAt: body.occurredAt,
               })
               .returning();
-            const response = toMovementResponse(movement);
-            await audit(tx, business.actor, `stock.${body.kind}`, 'stock_movement', movement.id, null, response);
+            // The audit log keeps the whole movement, cost included.
+            await audit(tx, business.actor, `stock.${body.kind}`, 'stock_movement', movement.id, null, movement);
             await appendFeed(tx, business.actor, [balanceFeed(balance)]);
-            return { status: 201, body: { movement: response, balance: toBalanceResponse(balance) } };
+            return { status: 201, body: { movement: toMovementResponse(movement, business.access), balance: toBalanceResponse(balance) } };
           },
         ),
       ),
@@ -203,7 +210,7 @@ export class StockService {
               .select()
               .from(stockCounts)
               .where(and(eq(stockCounts.businessId, businessId), eq(stockCounts.id, body.id)));
-            if (existing) return { status: 200, body: await this.countAnswer(tx, businessId, existing.id) };
+            if (existing) return { status: 200, body: await this.countAnswer(tx, business, existing.id) };
 
             await this.assertLocation(tx, businessId, body.locationId);
             const productIds = body.lines.map((l) => l.productId);
@@ -241,6 +248,7 @@ export class StockService {
               if (!unit || unit.productId !== line.productId) {
                 throw unprocessable('unit_not_found', 'A unit is not one of its product’s units.', { productId: line.productId });
               }
+              assertFactor(unit, line);
             }
 
             await tx
@@ -264,7 +272,7 @@ export class StockService {
             // In product order, so two counts at the same location never wait for each other in a circle.
             for (const line of [...body.lines].sort((a, b) => (a.productId < b.productId ? -1 : 1))) {
               const unit = units.get(line.productUnitId)!;
-              const countedMilli = toBaseMilli(line.enteredMilli, unit.factorMilli);
+              const countedMilli = toBaseMilli(line.enteredMilli, line.factorMilli);
               await tx
                 .insert(stockCountLines)
                 .values({
@@ -290,16 +298,17 @@ export class StockService {
                   productId: line.productId,
                   kind: 'count',
                   quantityMilli: difference,
-                  ...unitSnapshot(unit),
+                  ...unitSnapshot(unit, line.factorMilli),
                   enteredMilli: line.enteredMilli,
                   countId: body.id,
+                  balanceMilli: balance.quantityMilli,
                   balanceVersion: balance.version,
                   actorUserId: business.actor.userId,
                   deviceId: business.actor.deviceId,
                   occurredAt: body.finishedAt,
                 })
                 .returning();
-              movements.push(toMovementResponse(movement));
+              movements.push(toMovementResponse(movement, business.access));
               balances.push(toBalanceResponse(balance));
               feed.push(balanceFeed(balance));
             }
@@ -334,40 +343,33 @@ export class StockService {
       ];
       if (query.before) {
         const [cursor] = await tx
-          .select({ createdAt: stockMovements.createdAt, id: stockMovements.id })
+          .select({ balanceVersion: stockMovements.balanceVersion })
           .from(stockMovements)
-          .where(and(eq(stockMovements.businessId, businessId), eq(stockMovements.id, query.before)));
-        if (cursor) {
-          where.push(
-            or(
-              lt(stockMovements.createdAt, cursor.createdAt),
-              and(eq(stockMovements.createdAt, cursor.createdAt), lt(stockMovements.id, cursor.id)),
-            )!,
-          );
-        }
+          .where(and(...where, eq(stockMovements.id, query.before)));
+        if (cursor) where.push(lt(stockMovements.balanceVersion, cursor.balanceVersion));
       }
       const rows = await tx
         .select({ movement: stockMovements, actorName: users.name })
         .from(stockMovements)
         .leftJoin(users, eq(users.id, stockMovements.actorUserId))
         .where(and(...where))
-        .orderBy(desc(stockMovements.createdAt), desc(stockMovements.id))
+        .orderBy(desc(stockMovements.balanceVersion))
         .limit(query.limit + 1);
       const page = rows.slice(0, query.limit);
       return {
-        movements: page.map((r) => toMovementResponse(r.movement, r.actorName)),
+        movements: page.map((r) => toMovementResponse(r.movement, business.access, r.actorName)),
         next: rows.length > query.limit ? page[page.length - 1].movement.id : null,
       };
     });
   }
 
-  private async countAnswer(tx: Tx, businessId: string, countId: string) {
+  private async countAnswer(tx: Tx, business: BusinessRequest, countId: string) {
     const rows = await tx
       .select()
       .from(stockMovements)
-      .where(and(eq(stockMovements.businessId, businessId), eq(stockMovements.countId, countId)));
+      .where(and(eq(stockMovements.businessId, business.ctx.businessId), eq(stockMovements.countId, countId)));
     const balances = await Promise.all(rows.map((m) => this.balance(tx, m)));
-    return { id: countId, movements: rows.map((m) => toMovementResponse(m)), balances };
+    return { id: countId, movements: rows.map((m) => toMovementResponse(m, business.access)), balances };
   }
 
   private async movement(tx: Tx, businessId: string, id: string) {
@@ -404,12 +406,13 @@ export class StockService {
     return row;
   }
 
+  /** One of the product's units; an archived one too, which a phone may have used before it was archived. */
   private async unit(tx: Tx, businessId: string, productId: string, unitId: string) {
     const [row] = await tx
       .select()
       .from(productUnits)
       .where(and(eq(productUnits.businessId, businessId), eq(productUnits.id, unitId), eq(productUnits.productId, productId)));
-    if (!row || row.archivedAt) throw unprocessable('unit_not_found', 'This unit is not one of the product’s units.');
+    if (!row) throw unprocessable('unit_not_found', 'This unit is not one of the product’s units.');
     return row;
   }
 }
@@ -436,11 +439,19 @@ async function addToBalance(tx: Tx, businessId: string, locationId: string, prod
   return balance;
 }
 
-const unitSnapshot = (unit: ProductUnit) => ({
+/** The base unit is always 1000 thousandths; any other unit's factor is the phone's (ADR 0001 §8). */
+function assertFactor(unit: ProductUnit, line: { factorMilli: number }) {
+  if (unit.isBase && line.factorMilli !== unit.factorMilli) {
+    throw unprocessable('unit_factor', 'The base unit’s factor is 1000.', { productId: unit.productId });
+  }
+}
+
+/** The unit as the movement used it: its factor is the one sent, not today's. */
+const unitSnapshot = (unit: ProductUnit, factorMilli: number) => ({
   productUnitId: unit.id,
   unitKey: unit.unitKey,
   unitName: unit.name,
-  factorMilli: unit.factorMilli,
+  factorMilli,
 });
 
 /** Balances go to the phones that may see their location (slice 2 spec §4.7). */

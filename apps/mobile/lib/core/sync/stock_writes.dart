@@ -6,7 +6,7 @@ import 'business_transport.dart';
 import 'entities.dart';
 
 /// A counted product: what was typed, in which unit, and what the phone
-/// expected when the count was finished (slice 4 spec §4.5).
+/// showed when it was typed (slice 4 spec §4.5).
 typedef CountLine = ({String productId, String productUnitId, int factorMilli, int enteredMilli, int expectedMilli});
 
 /// Moving stock on the phone, online or not (slice 4 spec §3, §8). Each
@@ -71,6 +71,8 @@ class StockWrites {
           'direction': ?direction,
           'reason': ?reason,
           'productUnitId': productUnitId,
+          // As used here: the unit may change before this is sent (ADR 0001 §8).
+          'factorMilli': factorMilli,
           'enteredMilli': enteredMilli,
           'unitCostSantim': ?unitCostSantim,
           'note': ?note,
@@ -137,6 +139,7 @@ class StockWrites {
               {
                 'productId': l.productId,
                 'productUnitId': l.productUnitId,
+                'factorMilli': l.factorMilli,
                 'enteredMilli': l.enteredMilli,
                 'expectedMilli': l.expectedMilli,
               },

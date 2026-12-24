@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { and, asc, count, eq, gt, inArray, isNull, lte, or, sql } from 'drizzle-orm';
-import { permissionsAt } from '../access/permissions.js';
+import { canBusinessWide, type Permission, permissionsAt } from '../access/permissions.js';
 import { type BusinessRequest, loadAccess } from '../business/business-access.js';
 import { AppError } from '../common/app-error.js';
 import { businesses, changeFeed, locations, memberships, quarantinedCommands, refreshTokens } from '../database/schema.js';
@@ -10,6 +10,9 @@ import { TenantDb, type Tx } from '../database/tenant-db.js';
 /** Entities a phone pulls (slice 2 spec §7). Later slices add theirs. */
 export const SYNCED_ENTITIES = ['locations', 'business', 'products', 'prices', 'categories', 'price-levels', 'stock-balances'] as const;
 export type SyncedEntity = (typeof SYNCED_ENTITIES)[number];
+
+/** Entities whose rows at a location need a permission there; the others need any (spec §4.7). */
+const ENTITY_PERMISSIONS: Partial<Record<SyncedEntity, Permission>> = { 'stock-balances': 'stock.view' };
 
 /** What the people signed in on a phone may see, together (spec §4.7). `all` when one of them works business-wide. */
 type Visible = { all: true } | { all: false; locationIds: string[] };
@@ -34,7 +37,7 @@ export class PullService {
     const { businessId } = business.ctx;
     return this.db.inBusiness(business.ctx, async (tx) => {
       const [{ head }] = await tx.select({ head: businesses.feedSeq }).from(businesses).where(eq(businesses.id, businessId));
-      const visible = await this.visible(tx, business);
+      const visible = await this.visible(tx, business, ENTITY_PERMISSIONS[entity]);
       const print = fingerprint(visible);
 
       let after = 0;
@@ -101,9 +104,10 @@ export class PullService {
   /**
    * The union of what the active members signed in on this phone may see:
    * everything if one of them has a business-wide role, else the locations
-   * where at least one of them holds a permission.
+   * where at least one of them holds a permission: `required`, when given,
+   * else any.
    */
-  private async visible(tx: Tx, business: BusinessRequest): Promise<Visible> {
+  private async visible(tx: Tx, business: BusinessRequest, required?: Permission): Promise<Visible> {
     const { businessId } = business.ctx;
     const signedIn = tx
       .select({ userId: refreshTokens.userId })
@@ -125,12 +129,14 @@ export class PullService {
           or(inArray(memberships.userId, signedIn), eq(memberships.userId, business.carrierUserId)),
         ),
       );
-    if (people.some((m) => m.businessWideRole)) return { all: true };
+    if (!required && people.some((m) => m.businessWideRole)) return { all: true };
     const ids = new Set<string>();
     for (const m of people) {
       const access = await loadAccess(tx, businessId, m);
+      if (required && canBusinessWide(access, required)) return { all: true };
       for (const { locationId } of access.locations) {
-        if (permissionsAt(access, locationId).size > 0) ids.add(locationId);
+        const held = permissionsAt(access, locationId);
+        if (required ? held.has(required) : held.size > 0) ids.add(locationId);
       }
     }
     // Only locations that still exist: a fingerprint must not change because of a stale assignment.

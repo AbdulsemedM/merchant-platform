@@ -1251,6 +1251,11 @@ class AppLocalizationsOm extends AppLocalizations {
   String get stockWaiting => 'Erguuf eeggachaa jira';
 
   @override
+  String stockBalanceAfter(String quantity) {
+    return 'Kan hafe: $quantity';
+  }
+
+  @override
   String get stockCountAction => 'Lakkaa’i';
 
   @override

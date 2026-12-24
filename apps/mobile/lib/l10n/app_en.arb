@@ -794,6 +794,14 @@
   "stockHistoryEmpty": "No movements yet.",
   "stockHistoryOffline": "Connect to see the full history.",
   "stockWaiting": "Waiting to send",
+  "stockBalanceAfter": "Left: {quantity}",
+  "@stockBalanceAfter": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
   "stockCountAction": "Count",
   "stockCountTitle": "Stock count",
   "stockCountHint": "Type what you count. The expected quantity shows when you finish.",

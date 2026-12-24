@@ -46,7 +46,7 @@ export class StockController {
   @ApiResponse({
     status: 422,
     standardSchema: errorBody,
-    description: 'location_not_found, product_not_found, product_archived, unit_not_found, quantity_precision or quantity_too_large',
+    description: 'location_not_found, product_not_found, product_archived, unit_not_found, unit_factor, quantity_precision or quantity_too_large',
   })
   async move(
     @CurrentBusiness() business: BusinessRequest,
@@ -66,7 +66,7 @@ export class StockController {
   @ApiResponse({
     status: 422,
     standardSchema: errorBody,
-    description: 'location_not_found, product_not_found, unit_not_found, duplicate_product, quantity_precision or quantity_too_large',
+    description: 'location_not_found, product_not_found, unit_not_found, unit_factor, duplicate_product, quantity_precision or quantity_too_large',
   })
   async count(
     @CurrentBusiness() business: BusinessRequest,

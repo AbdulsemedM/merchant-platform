@@ -6869,6 +6869,11 @@
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
+                  "factorMilli": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000
+                  },
                   "enteredMilli": {
                     "type": "integer",
                     "minimum": 1,
@@ -6898,6 +6903,7 @@
                   "productId",
                   "kind",
                   "productUnitId",
+                  "factorMilli",
                   "enteredMilli",
                   "occurredAt"
                 ],
@@ -6997,6 +7003,11 @@
                           "format": "uuid",
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
+                        "balanceMilli": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
                         "balanceVersion": {
                           "type": "integer",
                           "minimum": -9007199254740991,
@@ -7043,6 +7054,7 @@
                         "unitCostSantim",
                         "note",
                         "countId",
+                        "balanceMilli",
                         "balanceVersion",
                         "actorUserId",
                         "actorName",
@@ -7190,6 +7202,11 @@
                           "format": "uuid",
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
+                        "balanceMilli": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
                         "balanceVersion": {
                           "type": "integer",
                           "minimum": -9007199254740991,
@@ -7236,6 +7253,7 @@
                         "unitCostSantim",
                         "note",
                         "countId",
+                        "balanceMilli",
                         "balanceVersion",
                         "actorUserId",
                         "actorName",
@@ -7405,7 +7423,7 @@
             }
           },
           "422": {
-            "description": "location_not_found, product_not_found, product_archived, unit_not_found, quantity_precision or quantity_too_large\n\nidempotency_key_reused",
+            "description": "location_not_found, product_not_found, product_archived, unit_not_found, unit_factor, quantity_precision or quantity_too_large\n\nidempotency_key_reused",
             "content": {
               "application/json": {
                 "schema": {
@@ -7579,6 +7597,11 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "balanceMilli": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "balanceVersion": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -7625,6 +7648,7 @@
                           "unitCostSantim",
                           "note",
                           "countId",
+                          "balanceMilli",
                           "balanceVersion",
                           "actorUserId",
                           "actorName",
@@ -7812,6 +7836,11 @@
                           "format": "uuid",
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
+                        "factorMilli": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000000000
+                        },
                         "enteredMilli": {
                           "type": "integer",
                           "minimum": 0,
@@ -7826,6 +7855,7 @@
                       "required": [
                         "productId",
                         "productUnitId",
+                        "factorMilli",
                         "enteredMilli",
                         "expectedMilli"
                       ],
@@ -7944,6 +7974,11 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "balanceMilli": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "balanceVersion": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -7990,6 +8025,7 @@
                           "unitCostSantim",
                           "note",
                           "countId",
+                          "balanceMilli",
                           "balanceVersion",
                           "actorUserId",
                           "actorName",
@@ -8149,6 +8185,11 @@
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "balanceMilli": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "balanceVersion": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -8195,6 +8236,7 @@
                           "unitCostSantim",
                           "note",
                           "countId",
+                          "balanceMilli",
                           "balanceVersion",
                           "actorUserId",
                           "actorName",
@@ -8342,7 +8384,7 @@
             }
           },
           "422": {
-            "description": "location_not_found, product_not_found, unit_not_found, duplicate_product, quantity_precision or quantity_too_large\n\nidempotency_key_reused",
+            "description": "location_not_found, product_not_found, unit_not_found, unit_factor, duplicate_product, quantity_precision or quantity_too_large\n\nidempotency_key_reused",
             "content": {
               "application/json": {
                 "schema": {

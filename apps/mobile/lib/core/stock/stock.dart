@@ -46,6 +46,7 @@ class StockMove {
     this.note,
     this.actorName,
     this.countId,
+    this.balanceMilli,
     required this.occurredAt,
     this.waiting = false,
   });
@@ -64,6 +65,9 @@ class StockMove {
 
   /// The count a `count` movement came from.
   final String? countId;
+
+  /// The balance after it, from the server; the phone works out its own ([balancesAfter]).
+  final int? balanceMilli;
   final DateTime occurredAt;
 
   /// Made here and not yet in the server's balance.
@@ -86,8 +90,21 @@ class StockMove {
     note: json['note'] as String?,
     actorName: json['actorName'] as String?,
     countId: json['countId'] as String?,
+    balanceMilli: json['balanceMilli'] as int?,
     occurredAt: DateTime.parse(json['occurredAt'] as String),
   );
+}
+
+/// The balance after each of [waiting] (this phone's movements, newest
+/// first), counting back from [quantityMilli], the balance shown now.
+List<int> balancesAfter(int quantityMilli, List<StockMove> waiting) {
+  final result = <int>[];
+  var after = quantityMilli;
+  for (final m in waiting) {
+    result.add(after);
+    after -= m.quantityMilli;
+  }
+  return result;
 }
 
 /// One page of a product's history at a location (`GET /stock/movements`).
@@ -159,18 +176,6 @@ class StockStore {
       .watch()
       .asyncMap(_toLines)
       .map((lines) => lines.firstOrNull);
-
-  /// The stock of [productIds] at [locationId] now: what a count expects (§4.5).
-  Future<Map<String, int>> quantities(String businessId, String locationId, List<String> productIds) async {
-    if (productIds.isEmpty) return const {};
-    final rows = await _db
-        .customSelect(
-          'SELECT id, qty FROM (${_linesSql()}) WHERE id IN (${List.filled(productIds.length, '?').join(', ')})',
-          variables: [Variable(locationId), Variable(businessId), for (final id in productIds) Variable(id)],
-        )
-        .get();
-    return {for (final r in rows) r.read<String>('id'): r.read<int>('qty')};
-  }
 
   /// How many active products a count of [categoryId] (or of all) covers.
   Future<int> countable(String businessId, {String? categoryId}) async {
