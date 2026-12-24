@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../auth/session_store.dart';
+import '../review/held_command.dart';
 import '../sales/sales.dart';
 import '../stock/stock.dart';
 import 'api_error.dart';
@@ -212,6 +213,20 @@ class ApiClient {
 
   /// A sale with its lines, payments and returns.
   Future<Sale> sale(String businessId, String id) async => Sale.fromJson(await _get('/businesses/$businessId/sales/$id'));
+
+  /// Owners only: what the server held back for them to decide on (slice 5 spec §3.6).
+  Future<HeldCommands> heldCommands(String businessId) async => HeldCommands.fromJson(await _get('/businesses/$businessId/quarantine'));
+
+  /// Records a held command as it was made ([accept]), or dismisses it, which
+  /// needs a [note]. Once only. Answers how many of a sale's waiting returns
+  /// got the same decision (§4.7).
+  Future<int> reviewHeld(String businessId, String id, {required bool accept, String? note}) async {
+    final json = await _post('/businesses/$businessId/quarantine/$id/review', {
+      'decision': accept ? 'accept' : 'dismiss',
+      'note': ?note,
+    });
+    return (json['alsoReviewed'] as List).length;
+  }
 
   Future<List<Member>> members(String businessId) async =>
       [for (final m in await _getList('/businesses/$businessId/members')) Member.fromJson(m)];

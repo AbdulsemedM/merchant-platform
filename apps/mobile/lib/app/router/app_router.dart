@@ -16,6 +16,7 @@ import '../../features/stock/stock_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/lock/pin_screens.dart';
 import '../../features/onboarding/language_screen.dart';
+import '../../features/review/review_list_screen.dart';
 import '../../features/sales/sales_screen.dart';
 import '../../features/sales/sell_screen.dart';
 import '../../features/settings/settings_screen.dart';
@@ -122,6 +123,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.stock, builder: (_, state) => StockScreen(filter: (state.extra as StockFilter?) ?? StockFilter.all)),
       GoRoute(path: Routes.sell, builder: (_, _) => const SellScreen()),
       GoRoute(path: Routes.sales, builder: (_, _) => const SalesScreen()),
+      GoRoute(path: Routes.review, builder: (_, _) => const ReviewListScreen()),
       GoRoute(path: Routes.prices, builder: (_, _) => const PricesScreen()),
       GoRoute(path: Routes.categories, builder: (_, _) => const CategoriesScreen()),
       GoRoute(path: Routes.priceLevels, builder: (_, _) => const PriceLevelsScreen()),

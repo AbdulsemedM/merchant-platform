@@ -1619,4 +1619,100 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get returnNotSaved => 'ተመላሹ አልተቀመጠም። እንደገና ይሞክሩ።';
+
+  @override
+  String homeReview(int count) {
+    return 'የሚገመግሙት $count መዝገብ አለ';
+  }
+
+  @override
+  String get reviewTitle => 'የሚገመገሙ';
+
+  @override
+  String get reviewNone => 'የሚገመገም ነገር የለም።';
+
+  @override
+  String get reviewOffline => 'እነዚህን ለመገምገም ከኢንተርኔት ጋር ይገናኙ።';
+
+  @override
+  String reviewMore(int shown, int total) {
+    return 'ከ$total የመጀመሪያዎቹ $shown። ሌሎቹ እነዚህ ሲገመገሙ ይታያሉ።';
+  }
+
+  @override
+  String reviewDeactivated(String person) {
+    return 'ይህ ሲደርስ $person ንግዱን የመጠቀም ፈቃድ አልነበራቸውም።';
+  }
+
+  @override
+  String reviewNoPermission(String person) {
+    return 'ይህ ሲደርስ $person ይህን ለማድረግ ፈቃድ አልነበራቸውም።';
+  }
+
+  @override
+  String reviewNoDiscount(String person) {
+    return 'ይህ ሲደርስ $person ዋጋ ለመቀየር ወይም ቅናሽ ለመስጠት ፈቃድ አልነበራቸውም።';
+  }
+
+  @override
+  String get reviewExceeds => 'ይህ ከሽያጩ ከቀረው በላይ ይመልሳል።';
+
+  @override
+  String get reviewSaleHeld => 'ሽያጩም ግምገማ በመጠባበቅ ላይ ነው።';
+
+  @override
+  String get reviewSaleFirst => 'መጀመሪያ ሽያጩን ይገምግሙ፤ ይህ ተመላሽ ከእሱ ጋር ይመዘገባል።';
+
+  @override
+  String get reviewOtherReason => 'ይህ እርስዎ እንዲወስኑ ተይዟል።';
+
+  @override
+  String reviewPriceChanged(String price, String product, String set) {
+    return '$product፦ በ$price ተሽጧል፣ የተቀመጠው ዋጋ $set ነው';
+  }
+
+  @override
+  String reviewCountLine(String counted, String expected) {
+    return 'የተቆጠረ $counted፣ የተጠበቀ $expected';
+  }
+
+  @override
+  String get reviewAccept => 'ተቀበል';
+
+  @override
+  String get reviewDismiss => 'ውድቅ አድርግ';
+
+  @override
+  String get reviewAccepted => 'ተቀባይነት አግኝቶ ተመዝግቧል።';
+
+  @override
+  String get reviewDismissed => 'ውድቅ ተደርጓል። በመዝገብ ላይ ይቆያል።';
+
+  @override
+  String reviewReturnsToo(int count) {
+    return '$count ተመላሹም እንዲሁ።';
+  }
+
+  @override
+  String get reviewAlready => 'ይህ ከዚህ በፊት ተገምግሟል።';
+
+  @override
+  String get reviewCantRecord => 'ይህ ከእንግዲህ ሊመዘገብ አይችልም። ውድቅ ማድረግ ይችላሉ።';
+
+  @override
+  String get reviewCanDismiss => 'ይህን ውድቅ ማድረግ ይችላሉ።';
+
+  @override
+  String get reviewDismissTitle => 'ይህ ውድቅ ይደረግ?';
+
+  @override
+  String get reviewDismissMessage => 'አይመዘገብም፤ ይህም ሊቀለበስ አይችልም።';
+
+  @override
+  String reviewDismissReturns(int count) {
+    return '$count ተመላሹም ውድቅ ይደረጋል።';
+  }
+
+  @override
+  String get reviewWhyRequired => 'ለምን ውድቅ እንደሚደረግ ይጻፉ።';
 }

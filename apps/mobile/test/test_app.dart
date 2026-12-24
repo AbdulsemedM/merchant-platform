@@ -19,6 +19,7 @@ import 'package:stock_mobile/core/auth/biometrics.dart';
 import 'package:stock_mobile/core/auth/pin_vault.dart';
 import 'package:stock_mobile/core/auth/session_store.dart';
 import 'package:stock_mobile/core/db/app_database.dart';
+import 'package:stock_mobile/core/review/held_command.dart';
 import 'package:stock_mobile/core/stock/stock.dart';
 import 'package:stock_mobile/core/sales/sale_math.dart';
 import 'package:stock_mobile/core/sales/sales.dart';
@@ -311,6 +312,20 @@ class FakeApi extends ApiClient {
     if (sale == null) throw const ApiException(404, 'sale_not_found', '');
     return Sale.fromJson(sale.cast<String, dynamic>());
   }
+
+  @override
+  Future<HeldCommands> heldCommands(String businessId) async {
+    calls.add('held');
+    if (sync.offline) throw const NetworkException();
+    return HeldCommands.fromJson({'commands': sync.held, 'total': sync.heldTotal ?? sync.held.length});
+  }
+
+  @override
+  Future<int> reviewHeld(String businessId, String id, {required bool accept, String? note}) async {
+    if (sync.offline) throw const NetworkException();
+    await _write({'op': accept ? 'accept' : 'dismiss', 'id': id, 'note': note});
+    return sync.review(id, accept: accept);
+  }
 }
 
 const mainShop = Location(id: 'l1', kind: LocationKind.shop, name: 'Merkato shop', code: 'ME', canSell: true, active: true, version: 1);
@@ -513,6 +528,52 @@ class FakeSyncServer implements SyncTransport {
   /// Sales and returns answer `202` quarantined while set.
   bool quarantineSales = false;
 
+  /// What waits for the owner, oldest first, as `GET /quarantine` answers it.
+  final List<Map<String, dynamic>> held = [];
+
+  /// More than [held] waits, when set.
+  int? heldTotal;
+
+  /// Holds a command that Dawit's phone (D02) sent.
+  SyncResponse hold(String entity, Map<String, Object?> body, {String reason = 'permission_denied', Map<String, dynamic> details = const {}}) {
+    final saleHeld = held.any((h) => h['entityId'] == body['saleId']);
+    held.add({
+      'id': 'held-${held.length + 1}',
+      'entity': entity,
+      'entityId': body['id'],
+      'body': jsonDecode(jsonEncode(body)),
+      'reason': saleHeld ? 'sale_quarantined' : reason,
+      'details': details,
+      'actorUserId': 'u7',
+      'actorName': 'Dawit',
+      'deviceCode': 2,
+      'occurredAt': body['occurredAt'] ?? body['finishedAt'],
+      'receivedAt': '2026-12-24T10:00:00.000Z',
+    });
+    return SyncResponse(statusCode: 202, body: {'status': 'quarantined', 'reason': reason});
+  }
+
+  /// Decides on a held command and a sale's returns with it; answers how many returns.
+  int review(String id, {required bool accept}) {
+    final command = held.where((h) => h['id'] == id).firstOrNull;
+    if (command == null) throw const ApiException(422, 'already_reviewed', '');
+    final all = [command, ...held.where((h) => (h['body'] as Map)['saleId'] == command['entityId'])];
+    for (final h in all) {
+      if (accept) {
+        final body = (h['body'] as Map).cast<String, Object?>();
+        final answer = switch (h['entity']) {
+          SyncedEntity.sales => _sell(body),
+          SyncedEntity.saleReturns => _giveBack(body),
+          SyncedEntity.stockCounts => _count(body),
+          _ => _move(body),
+        };
+        if (answer.statusCode >= 400) throw ApiException(answer.statusCode, (answer.body! as Map)['code'] as String, '');
+      }
+      held.remove(h);
+    }
+    return all.length - 1;
+  }
+
   /// The business's price and tax settings once the owner set them.
   Map<String, Object?>? business;
 
@@ -568,11 +629,11 @@ class FakeSyncServer implements SyncTransport {
     final body = {for (final e in (request.body! as Map<String, Object?>).entries) if (!e.key.startsWith('_')) e.key: e.value};
     final entity = path.split('/').first;
     if (path == 'stock/movements' || path == 'stock/counts') {
-      if (quarantineStock) return SyncResponse(statusCode: 202, body: {'status': 'quarantined', 'reason': 'permission_denied'});
+      if (quarantineStock) return hold(path == 'stock/counts' ? SyncedEntity.stockCounts : SyncedEntity.stockMovements, body);
       return path == 'stock/counts' ? _count(body) : _move(body);
     }
     if (path == 'sales' || path == 'sale-returns') {
-      if (quarantineSales) return SyncResponse(statusCode: 202, body: {'status': 'quarantined', 'reason': 'permission_denied'});
+      if (quarantineSales) return hold(path, body);
       return path == 'sales' ? _sell(body) : _giveBack(body);
     }
     if (catalog.containsKey(entity)) return _writeCatalog(request, entity, body);
@@ -733,8 +794,25 @@ class FakeSyncServer implements SyncTransport {
 
   /// Another phone sold [quantityMilli] bottles of [productId] at 95.00 each.
   void sellElsewhere(String id, String productId, int quantityMilli, {required DateTime at, String number = 'ME-D07-000001', String actorId = 'u7'}) {
-    final santim = lineAmount(9500, quantityMilli);
-    final answer = _sell({
+    final answer = _sell(saleBody(id, productId, quantityMilli, at: at, number: number));
+    assert(answer.statusCode == 201, 'the sale is right');
+    sales[id]!
+      ..['actorUserId'] = actorId
+      ..['actorName'] = 'Dawit';
+  }
+
+  /// A sale of bottles for cash as a phone sends it, at 95.00 or [priceSantim] each.
+  Map<String, Object?> saleBody(
+    String id,
+    String productId,
+    int quantityMilli, {
+    required DateTime at,
+    required String number,
+    int priceSantim = 9500,
+    String? priceReason,
+  }) {
+    final santim = lineAmount(priceSantim, quantityMilli);
+    return {
       'id': id,
       'locationId': 'l1',
       'number': number,
@@ -755,7 +833,8 @@ class FakeSyncServer implements SyncTransport {
           'factorMilli': 1000,
           'quantityMilli': quantityMilli,
           'listPriceSantim': 9500,
-          'priceSantim': 9500,
+          'priceSantim': priceSantim,
+          'priceReason': ?priceReason,
           'amountSantim': santim,
           'discountSantim': 0,
           'taxRateBp': 0,
@@ -767,11 +846,7 @@ class FakeSyncServer implements SyncTransport {
         {'id': '$id-pay', 'method': 'cash', 'amountSantim': santim},
       ],
       'occurredAt': at.toUtc().toIso8601String(),
-    });
-    assert(answer.statusCode == 201, 'the sale is right');
-    sales[id]!
-      ..['actorUserId'] = actorId
-      ..['actorName'] = 'Dawit';
+    };
   }
 
   /// Checks a sale's arithmetic and moves its stock, as the API does.
