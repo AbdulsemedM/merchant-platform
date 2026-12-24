@@ -2272,6 +2272,12 @@ abstract class AppLocalizations {
   /// **'Waiting to send'**
   String get stockWaiting;
 
+  /// No description provided for @stockBalanceAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Left: {quantity}'**
+  String stockBalanceAfter(String quantity);
+
   /// No description provided for @stockCountAction.
   ///
   /// In en, this message translates to:

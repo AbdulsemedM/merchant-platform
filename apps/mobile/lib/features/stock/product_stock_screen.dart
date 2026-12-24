@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,42 +36,59 @@ class _ProductStockScreenState extends ConsumerState<ProductStockScreen> {
   bool _done = false;
   Object? _error;
 
+  /// Raised when the first page is read again: a page asked for before is dropped.
+  int _generation = 0;
+
   @override
   void initState() {
     super.initState();
     _load();
   }
 
+  Future<StockHistoryPage> _page({String? before}) => ref
+      .read(apiClientProvider)
+      .stockHistory(ref.read(selectedBusinessProvider)!.id, locationId: widget.locationId, productId: widget.productId, before: before);
+
   Future<void> _load() async {
     if (_loading || _done) return;
+    final generation = _generation;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final page = await ref
-          .read(apiClientProvider)
-          .stockHistory(ref.read(selectedBusinessProvider)!.id, locationId: widget.locationId, productId: widget.productId, before: _next);
-      if (!mounted) return;
+      final page = await _page(before: _next);
+      if (!mounted || generation != _generation) return;
       setState(() {
         _history.addAll(page.movements);
         _next = page.next;
         _done = page.next == null;
       });
     } on Object catch (e) {
-      if (mounted) setState(() => _error = e);
+      if (mounted && generation == _generation) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
-  Future<void> _reload() async {
-    setState(() {
-      _history.clear();
-      _next = null;
-      _done = false;
-    });
-    await _load();
+  /// Reads the first page again, keeping what is shown until it arrives.
+  /// [quiet]: a failure changes nothing on the screen.
+  Future<void> _reload({bool quiet = false}) async {
+    try {
+      final page = await _page();
+      if (!mounted) return;
+      setState(() {
+        _generation++;
+        _history
+          ..clear()
+          ..addAll(page.movements);
+        _next = page.next;
+        _done = page.next == null;
+        _error = null;
+      });
+    } on Object catch (e) {
+      if (mounted && !quiet) setState(() => _error = e);
+    }
   }
 
   @override
@@ -79,16 +98,25 @@ class _ProductStockScreenState extends ConsumerState<ProductStockScreen> {
     final key = (locationId: widget.locationId, productId: widget.productId);
     final line = ref.watch(stockLineProvider(key)).value;
     final waiting = ref.watch(stockWaitingProvider(key)).value ?? const <StockMove>[];
+    // A movement leaves this phone's list once the server's balance includes
+    // it: the server's history has it now.
+    ref.listen(stockWaitingProvider(key), (previous, next) {
+      final now = {for (final m in next.value ?? const <StockMove>[]) m.id};
+      if ((previous?.value ?? const <StockMove>[]).any((m) => !now.contains(m.id))) unawaited(_reload(quiet: true));
+    });
     final access = ref.watch(accessProvider).value;
     final canAdjust = access?.canAdjustStock(widget.locationId) ?? false;
 
     if (line == null) {
-      return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      );
     }
     final product = line.product;
     final split = splitQuantity(line.quantityMilli, product, l10n);
     final flag = stockFlag(line, l10n);
-    // A movement already in the server's history shows once, as the server's.
+    // A movement in both lists shows once, as this phone's.
     final waitingIds = {for (final m in waiting) m.id};
     final waitingCounts = {for (final m in waiting) ?m.countId};
     final history = [
@@ -135,8 +163,9 @@ class _ProductStockScreenState extends ConsumerState<ProductStockScreen> {
             ),
             const SizedBox(height: 16),
             Text(l10n.stockHistoryTitle, style: theme.textTheme.titleMedium),
-            for (final m in waiting) _MoveTile(move: m, product: product),
-            for (final m in history) _MoveTile(move: m, product: product),
+            for (final (i, after) in balancesAfter(line.quantityMilli, waiting).indexed)
+              _MoveTile(move: waiting[i], product: product, balanceMilli: after),
+            for (final m in history) _MoveTile(move: m, product: product, balanceMilli: m.balanceMilli),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
@@ -168,10 +197,11 @@ class _ProductStockScreenState extends ConsumerState<ProductStockScreen> {
 }
 
 class _MoveTile extends ConsumerWidget {
-  const _MoveTile({required this.move, required this.product});
+  const _MoveTile({required this.move, required this.product, this.balanceMilli});
 
   final StockMove move;
   final Product product;
+  final int? balanceMilli;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -190,10 +220,18 @@ class _MoveTile extends ConsumerWidget {
       ),
       title: Text(moveLabel(move, l10n)),
       subtitle: Text(['$date $time', if (move.waiting) l10n.stockWaiting else ?move.actorName, ?move.note].join(' · ')),
-      // A count records the difference, in the base unit.
-      trailing: Text(
-        move.kind == 'count' ? '$sign${baseQuantity(move.quantityMilli.abs(), product, l10n)}' : typed,
-        style: theme.textTheme.titleSmall,
+      trailing: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          // A count records the difference, in the base unit.
+          Text(
+            move.kind == 'count' ? '$sign${baseQuantity(move.quantityMilli.abs(), product, l10n)}' : typed,
+            style: theme.textTheme.titleSmall,
+          ),
+          if (balanceMilli != null)
+            Text(l10n.stockBalanceAfter(baseQuantity(balanceMilli!, product, l10n)), style: theme.textTheme.bodySmall),
+        ],
       ),
     );
   }

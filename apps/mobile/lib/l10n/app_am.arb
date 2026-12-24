@@ -362,6 +362,7 @@
   "stockHistoryEmpty": "እስካሁን እንቅስቃሴ የለም።",
   "stockHistoryOffline": "ሙሉ ታሪኩን ለማየት ከኢንተርኔት ጋር ይገናኙ።",
   "stockWaiting": "ለመላክ በመጠባበቅ ላይ",
+  "stockBalanceAfter": "የቀረው: {quantity}",
   "stockCountAction": "ቁጠር",
   "stockCountTitle": "የዕቃ ቆጠራ",
   "stockCountHint": "የቆጠሩትን ያስገቡ። የሚጠበቀው መጠን ሲጨርሱ ይታያል።",

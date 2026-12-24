@@ -60,6 +60,10 @@ class _Counted {
   final Product product;
   final quantity = TextEditingController();
   ProductUnit unit;
+
+  /// What the phone showed when the quantity was last typed (§4.5). A sale
+  /// that arrives while the count goes on must not change it.
+  int expectedMilli = 0;
   String? error;
 }
 
@@ -94,6 +98,16 @@ class _CountScreenState extends ConsumerState<CountScreen> with StockPaging {
   _Counted _entry(Product product) => _counted.putIfAbsent(product.id, () => _Counted(product));
 
   Future<void> _finish() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await _record();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _record() async {
     final l10n = AppLocalizations.of(context);
     final typed = [
       for (final c in _counted.values)
@@ -110,9 +124,7 @@ class _CountScreenState extends ConsumerState<CountScreen> with StockPaging {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.stockCountNothing)));
       return;
     }
-    final store = ref.read(stockStoreProvider);
     final businessId = ref.read(selectedBusinessProvider)!.id;
-    final expected = await store.quantities(businessId, widget.locationId, [for (final c in typed) c.product.id]);
     final lines = <CountLine>[
       for (final c in typed)
         (
@@ -120,24 +132,23 @@ class _CountScreenState extends ConsumerState<CountScreen> with StockPaging {
           productUnitId: c.unit.id,
           factorMilli: c.unit.factorMilli,
           enteredMilli: Quantity.parse(c.quantity.text)!,
-          expectedMilli: expected[c.product.id] ?? 0,
+          expectedMilli: c.expectedMilli,
         ),
     ];
-    if (!mounted) return;
     final confirmed = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => _Differences(lines: lines, products: {for (final c in typed) c.product.id: c.product}),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
 
     // The scope as counted: everything in the category (or business), or picked products.
     final inScope = typed.every((c) => _categoryId == null || c.product.categoryId == _categoryId);
-    final whole = inScope && typed.length == await store.countable(businessId, categoryId: _categoryId);
+    final whole = inScope && typed.length == await ref.read(stockStoreProvider).countable(businessId, categoryId: _categoryId);
     final scope = !whole ? 'picked' : (_categoryId == null ? 'all' : 'category');
 
-    setState(() => _busy = true);
+    if (!mounted) return;
     final sync = ref.read(syncServiceProvider);
     await sync.ready;
     await sync.stock.count(
@@ -252,7 +263,7 @@ class _CountScreenState extends ConsumerState<CountScreen> with StockPaging {
                             child: TextField(
                               key: ValueKey('count-quantity-${c.product.id}'),
                               controller: c.quantity,
-                              onChanged: (_) => setState(() {}),
+                              onChanged: (_) => setState(() => c.expectedMilli = list[i].quantityMilli),
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
                               textInputAction: TextInputAction.next,
                               decoration: InputDecoration(labelText: l10n.stockCountedLabel, errorText: c.error, isDense: true),

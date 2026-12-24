@@ -1305,6 +1305,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stockWaiting => 'Waiting to send';
 
   @override
+  String stockBalanceAfter(String quantity) {
+    return 'Left: $quantity';
+  }
+
+  @override
   String get stockCountAction => 'Count';
 
   @override

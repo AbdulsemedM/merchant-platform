@@ -608,12 +608,15 @@ class FakeSyncServer implements SyncTransport {
       'quantityMilli': ((current?['quantityMilli'] as int?) ?? 0) + (movement['quantityMilli']! as int),
       'version': ((current?['version'] as int?) ?? 0) + 1,
     };
-    final applied = {...movement, 'balanceVersion': balance['version'], 'actorName': 'Almaz'};
+    final applied = {
+      ...movement,
+      'balanceMilli': balance['quantityMilli'],
+      'balanceVersion': balance['version'],
+      'actorName': 'Almaz',
+    };
     stockMovements.add(applied);
     return applied;
   }
-
-  int _factor(String unitId) => (_unit(unitId)['factorMilli'] as int?) ?? 1000;
 
   Map<String, Object?> _unit(String unitId) {
     for (final p in catalog[SyncedEntity.products]!.values) {
@@ -630,7 +633,8 @@ class FakeSyncServer implements SyncTransport {
         stockMovements.any((m) => m['kind'] == 'opening' && m['locationId'] == body['locationId'] && m['productId'] == body['productId'])) {
       return _error(409, 'opening_exists');
     }
-    final factor = _factor(body['productUnitId']! as String);
+    // The factor the phone used, not the unit's factor now.
+    final factor = body['factorMilli']! as int;
     final quantity = (body['enteredMilli']! as int) * factor ~/ 1000;
     final movement = _apply({
       ...body,
@@ -647,7 +651,7 @@ class FakeSyncServer implements SyncTransport {
     final movements = <Map<String, Object?>>[];
     for (final raw in body['lines']! as List<Object?>) {
       final line = raw! as Map<String, Object?>;
-      final factor = _factor(line['productUnitId']! as String);
+      final factor = line['factorMilli']! as int;
       final difference = (line['enteredMilli']! as int) * factor ~/ 1000 - (line['expectedMilli']! as int);
       if (difference == 0) continue;
       movements.add(

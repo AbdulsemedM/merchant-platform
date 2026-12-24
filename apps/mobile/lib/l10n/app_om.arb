@@ -362,6 +362,7 @@
   "stockHistoryEmpty": "Ammaaf sochiin hin jiru.",
   "stockHistoryOffline": "Seenaa guutuu ilaaluuf interneetiin walqunnamaa.",
   "stockWaiting": "Erguuf eeggachaa jira",
+  "stockBalanceAfter": "Kan hafe: {quantity}",
   "stockCountAction": "Lakkaa’i",
   "stockCountTitle": "Lakkoofsa meeshaa",
   "stockCountHint": "Waan lakkoftan galchaa. Baay’inni eegamu yeroo xumurtan mul’ata.",

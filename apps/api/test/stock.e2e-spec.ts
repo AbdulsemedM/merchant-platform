@@ -46,6 +46,7 @@ describe('Stock (e2e, real database)', () => {
   /** Cooking oil: bottles, and cartons of 12. */
   async function oil(owner: Session, base: string) {
     const ids = { productId: uuid(), bottle: uuid(), carton: uuid() };
+    factors.set(ids.carton, 12_000);
     await owner
       .post(`${base}/products`, {
         id: ids.productId,
@@ -61,12 +62,17 @@ describe('Stock (e2e, real database)', () => {
   }
 
   const at = '2026-12-10T09:00:00Z';
+  /** The factor each unit had when the phone read it: phones send it with every quantity (§4.1). */
+  const factors = new Map<string, number>();
+  const factorOf = (productUnitId: string) => factors.get(productUnitId) ?? 1000;
+
   const opening = (locationId: string, productId: string, productUnitId: string, enteredMilli: number, over: object = {}) => ({
     id: uuid(),
     locationId,
     productId,
     kind: 'opening',
     productUnitId,
+    factorMilli: factorOf(productUnitId),
     enteredMilli,
     occurredAt: at,
     ...over,
@@ -79,7 +85,7 @@ describe('Stock (e2e, real database)', () => {
     enteredMilli: number,
     reason: string,
     over: object = {},
-  ) => ({ id: uuid(), locationId, productId, kind: 'adjustment', direction, reason, productUnitId, enteredMilli, occurredAt: at, ...over });
+  ) => ({ id: uuid(), locationId, productId, kind: 'adjustment', direction, reason, productUnitId, factorMilli: factorOf(productUnitId), enteredMilli, occurredAt: at, ...over });
 
   async function balanceOf(person: Session, base: string, locationId: string, productId: string) {
     const changes: { entityId: string; data: { quantityMilli: number; version: number } }[] = [];
@@ -176,7 +182,7 @@ describe('Stock (e2e, real database)', () => {
         .patch(`${base}/products/${a.productId}`, { units: [...current.units, tiny] })
         .set('If-Match', '1')
         .expect(200);
-      const fine = await owner.post(`${base}/stock/movements`, adjust(shopId, a.productId, tiny.id, 'in', 1, 'found')).expect(422);
+      const fine = await owner.post(`${base}/stock/movements`, adjust(shopId, a.productId, tiny.id, 'in', 1, 'found', { factorMilli: 1 })).expect(422);
       expect(fine.body.code).toBe('quantity_precision');
     });
   });
@@ -200,8 +206,8 @@ describe('Stock (e2e, real database)', () => {
         finishedAt: at,
         lines: [
           // 1 carton and 6 bottles were counted as 18 bottles; the phone expected 20.
-          { productId: oilA.productId, productUnitId: oilA.bottle, enteredMilli: 18_000, expectedMilli: 20_000 },
-          { productId: oilB.productId, productUnitId: oilB.carton, enteredMilli: 0, expectedMilli: 10_000 },
+          { productId: oilA.productId, productUnitId: oilA.bottle, factorMilli: 1000, enteredMilli: 18_000, expectedMilli: 20_000 },
+          { productId: oilB.productId, productUnitId: oilB.carton, factorMilli: 12_000, enteredMilli: 0, expectedMilli: 10_000 },
         ],
       };
       const res = await owner.post(`${base}/stock/counts`, count).expect(201);
@@ -220,7 +226,7 @@ describe('Stock (e2e, real database)', () => {
     it('refuses a product counted twice or unknown', async () => {
       const { owner, base, shopId } = await ownerWithBusiness();
       const { productId, bottle } = await oil(owner, base);
-      const line = { productId, productUnitId: bottle, enteredMilli: 1000, expectedMilli: 0 };
+      const line = { productId, productUnitId: bottle, factorMilli: 1000, enteredMilli: 1000, expectedMilli: 0 };
       const body = { id: uuid(), locationId: shopId, scope: 'picked', startedAt: at, finishedAt: at };
       expect((await owner.post(`${base}/stock/counts`, { ...body, lines: [line, line] }).expect(422)).body.code).toBe('duplicate_product');
       expect((await owner.post(`${base}/stock/counts`, { ...body, lines: [{ ...line, productId: uuid() }] }).expect(422)).body.code).toBe(
@@ -246,7 +252,7 @@ describe('Stock (e2e, real database)', () => {
         scope: 'all',
         startedAt: at,
         finishedAt: at,
-        lines: [{ productId, productUnitId: bottle, enteredMilli: 1000, expectedMilli: 0 }],
+        lines: [{ productId, productUnitId: bottle, factorMilli: 1000, enteredMilli: 1000, expectedMilli: 0 }],
       };
       expect((await keeper.post(`${base}/stock/counts`, count).expect(202)).body.reason).toBe('permission_denied');
 
@@ -269,11 +275,51 @@ describe('Stock (e2e, real database)', () => {
       const page = await cashier.get(`${query}&limit=2`).expect(200);
       expect(page.body.movements.map((m: { kind: string }) => m.kind)).toEqual(['adjustment', 'adjustment']);
       expect(page.body.movements[0]).toMatchObject({ actorName: 'Almaz', quantityMilli: -1000 });
+      // Each with the balance it left (§3.5), in the order the balance changed.
+      expect(page.body.movements.map((m: { balanceMilli: number }) => m.balanceMilli)).toEqual([0, 1000]);
       const rest = await cashier.get(`${query}&limit=2&before=${page.body.next}`).expect(200);
       expect(rest.body.movements.map((m: { kind: string }) => m.kind)).toEqual(['adjustment', 'opening']);
+      expect(rest.body.movements.map((m: { balanceMilli: number }) => m.balanceMilli)).toEqual([2000, 3000]);
       expect(rest.body.next).toBeNull();
 
       await cashier.get(`${base}/stock/movements?locationId=${otherShop}&productId=${productId}`).expect(403);
+    });
+
+    it('shows costs only to people with costs.view (§4.7)', async () => {
+      const { owner, base, shopId } = await ownerWithBusiness();
+      const { productId, bottle } = await oil(owner, base);
+      const { person: manager } = await join(owner, base, { locations: [{ locationId: shopId, role: 'manager' }] });
+      const { person: trusted } = await join(owner, base, {
+        locations: [{ locationId: shopId, role: 'cashier' }],
+        overrides: [{ permission: 'costs.view', granted: true }],
+      });
+      const entered = opening(shopId, productId, bottle, 3000, { unitCostSantim: 8_500 });
+      expect((await owner.post(`${base}/stock/movements`, entered).expect(201)).body.movement.unitCostSantim).toBe(8_500);
+
+      const query = `${base}/stock/movements?locationId=${shopId}&productId=${productId}`;
+      const cost = async (person: Session) => (await person.get(query).expect(200)).body.movements[0].unitCostSantim;
+      expect(await cost(owner)).toBe(8_500);
+      expect(await cost(trusted)).toBe(8_500);
+      expect(await cost(manager)).toBeNull();
+      // Nor by sending a movement's id again.
+      const again = await manager.post(`${base}/stock/movements`, { ...entered, unitCostSantim: null }).expect(200);
+      expect(again.body.movement.unitCostSantim).toBeNull();
+    });
+
+    it('sends balances only to phones of people with stock.view at the location (§5)', async () => {
+      const { owner, base, shopId } = await ownerWithBusiness();
+      const { productId, bottle } = await oil(owner, base);
+      const noStock = [{ permission: 'stock.view', granted: false }];
+      const { person: cashier } = await join(owner, base, { locations: [{ locationId: shopId, role: 'cashier' }], overrides: noStock });
+      const { person: manager } = await join(owner, base, { businessWideRole: 'manager', overrides: noStock });
+      const { person: keeper } = await join(owner, base, { locations: [{ locationId: shopId, role: 'storekeeper' }] });
+      await owner.post(`${base}/stock/movements`, opening(shopId, productId, bottle, 3000)).expect(201);
+
+      expect(await balanceOf(keeper, base, shopId, productId)).toMatchObject({ quantityMilli: 3000 });
+      expect(await balanceOf(cashier, base, shopId, productId)).toBeUndefined();
+      expect(await balanceOf(manager, base, shopId, productId)).toBeUndefined();
+      // The rest of the location's data still comes.
+      expect((await cashier.get(`${base}/sync/locations/changes`).expect(200)).body.changes).not.toHaveLength(0);
     });
   });
 
@@ -294,6 +340,41 @@ describe('Stock (e2e, real database)', () => {
       const history = await owner.get(`${base}/stock/movements?locationId=${shopId}&productId=${productId}`).expect(200);
       expect(history.body.movements[0]).toMatchObject({ quantityMilli: 12_000, factorMilli: 12_000 });
       expect(await balanceOf(owner, base, shopId, productId)).toMatchObject({ quantityMilli: 12_000 });
+
+      // Made on an offline phone when a carton was still 12: it stays 12 (ADR 0001 §8).
+      const late = await owner.post(`${base}/stock/movements`, adjust(shopId, productId, carton, 'out', 1000, 'damaged')).expect(201);
+      expect(late.body.movement).toMatchObject({ quantityMilli: -12_000, factorMilli: 12_000 });
+      const count = {
+        id: uuid(),
+        locationId: shopId,
+        scope: 'picked',
+        startedAt: at,
+        finishedAt: at,
+        lines: [{ productId, productUnitId: carton, factorMilli: 12_000, enteredMilli: 1000, expectedMilli: 12_000 }],
+      };
+      expect((await owner.post(`${base}/stock/counts`, count).expect(201)).body.movements).toHaveLength(0);
+      expect(await balanceOf(owner, base, shopId, productId)).toMatchObject({ quantityMilli: 0 });
+    });
+
+    it('takes a movement in a unit archived meanwhile, and refuses a base unit that isn’t 1', async () => {
+      const { owner, base, shopId } = await ownerWithBusiness();
+      const { productId, bottle, carton } = await oil(owner, base);
+      await owner
+        .patch(`${base}/products/${productId}`, {
+          units: [
+            { id: bottle, key: 'bottle', factorMilli: 1000, isBase: true },
+            { id: carton, key: 'carton', factorMilli: 12_000, isBase: false, sort: 1, archived: true },
+          ],
+        })
+        .set('If-Match', '1')
+        .expect(200);
+      const res = await owner.post(`${base}/stock/movements`, adjust(shopId, productId, carton, 'in', 1000, 'found')).expect(201);
+      expect(res.body.balance.quantityMilli).toBe(12_000);
+
+      const wrong = await owner
+        .post(`${base}/stock/movements`, adjust(shopId, productId, bottle, 'in', 1000, 'found', { factorMilli: 5000 }))
+        .expect(422);
+      expect(wrong.body.code).toBe('unit_factor');
     });
   });
 
@@ -303,10 +384,11 @@ describe('Stock (e2e, real database)', () => {
       const rows = await db.anonymous((tx) =>
         tx.execute(sql`
           select count(*)::int as wrong from (
-            select b.location_id, b.product_id, b.quantity_milli, coalesce(sum(m.quantity_milli), 0) as total, b.version, count(m.id) as movements
+            select b.location_id, b.product_id, b.quantity_milli, coalesce(sum(m.quantity_milli), 0) as total, b.version, count(m.id) as movements,
+              (array_agg(m.balance_milli order by m.balance_version desc))[1] as last_balance
             from stock_balances b left join stock_movements m on m.location_id = b.location_id and m.product_id = b.product_id
             group by b.location_id, b.product_id, b.quantity_milli, b.version
-          ) x where x.quantity_milli <> x.total or x.version <> x.movements`),
+          ) x where x.quantity_milli <> x.total or x.version <> x.movements or x.quantity_milli <> x.last_balance`),
       );
       expect((rows as unknown as { rows: { wrong: number }[] }).rows?.[0]?.wrong ?? (rows as unknown as { wrong: number }[])[0].wrong).toBe(
         0,

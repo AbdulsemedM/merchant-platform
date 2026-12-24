@@ -1221,6 +1221,11 @@ class AppLocalizationsAm extends AppLocalizations {
   String get stockWaiting => 'ለመላክ በመጠባበቅ ላይ';
 
   @override
+  String stockBalanceAfter(String quantity) {
+    return 'የቀረው: $quantity';
+  }
+
+  @override
   String get stockCountAction => 'ቁጠር';
 
   @override

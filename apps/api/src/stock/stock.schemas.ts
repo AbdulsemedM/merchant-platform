@@ -3,6 +3,8 @@ import { ADJUSTMENT_REASONS, ADJUSTMENT_REASONS_IN, ADJUSTMENT_REASONS_OUT } fro
 
 /** Thousandths (ADR 0002): whole numbers within what JSON carries exactly. */
 const milli = z.number().int().min(1).max(1_000_000_000_000);
+/** The unit's factor when the phone used it (ADR 0001 §8): the factor may have changed before this arrives. */
+const factorMilli = z.number().int().min(1).max(1_000_000_000);
 const note = z.string().trim().min(1).max(500);
 /** The phone's time when it was made (slice 2 spec §4.13). */
 const occurredAt = z.iso.datetime({ offset: true }).transform((s) => new Date(s));
@@ -19,6 +21,7 @@ export const createMovementSchema = z
     reason: z.enum(ADJUSTMENT_REASONS).optional(),
     /** The unit the quantity was typed in, and the quantity in it. */
     productUnitId: z.uuid(),
+    factorMilli,
     enteredMilli: milli,
     /** Opening stock only: santim per unit typed. */
     unitCostSantim: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).nullable().optional(),
@@ -56,9 +59,10 @@ export const createCountSchema = z.strictObject({
       z.strictObject({
         productId: z.uuid(),
         productUnitId: z.uuid(),
+        factorMilli,
         /** What was counted, in that unit. Zero is a count too. */
         enteredMilli: z.number().int().min(0).max(1_000_000_000_000),
-        /** What the phone showed, in thousandths of the base unit (§4.5). */
+        /** What the phone showed when the count was typed, in thousandths of the base unit (§4.5). */
         expectedMilli: z.number().int().min(-1_000_000_000_000).max(1_000_000_000_000),
       }),
     )
@@ -96,9 +100,12 @@ export const movementResponse = z.object({
   unitName: z.string().nullable(),
   factorMilli: z.number().int(),
   enteredMilli: z.number().int(),
+  /** Null too for people without `costs.view` (§4.7). */
   unitCostSantim: z.number().int().nullable(),
   note: z.string().nullable(),
   countId: z.uuid().nullable(),
+  /** The balance after this movement. */
+  balanceMilli: z.number().int(),
   balanceVersion: z.number().int(),
   actorUserId: z.uuid(),
   actorName: z.string().nullable(),

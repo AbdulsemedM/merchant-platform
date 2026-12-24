@@ -57,13 +57,13 @@ A product's stock page lists its movements at the location, newest first: kind a
 
 ## 4. Business rules
 
-1. **Quantities** are integer thousandths of the product's base unit (`quantity_milli`), signed: in is positive, out negative. A movement entered in another unit stores that unit, its factor and the quantity typed (ADR 0002 snapshot), so a later factor change never rewrites it.
+1. **Quantities** are integer thousandths of the product's base unit (`quantity_milli`), signed: in is positive, out negative. A movement entered in another unit stores that unit, its factor and the quantity typed (ADR 0002 snapshot), so a later factor change never rewrites it. The phone sends the factor it used, and the server applies that one: a carton typed offline as 12 bottles stays 12, even if the carton changed or was archived before the movement arrived. Only the base unit's factor is checked (always 1000).
 2. **The ledger is append-only.** A movement is never edited or deleted. A mistake is corrected by another movement (an adjustment with reason *correction*), and the audit log records both.
 3. **Balance** = the sum of a product's movements at a location. The server keeps `stock_balances` in the same database transaction as each movement, and a check compares it with the sum (a test and a repair query).
 4. **Negative stock** is allowed (D-021). A balance below zero is flagged until a count or adjustment brings it to zero or above.
-5. **Counts are differences.** A count line stores what was counted and what the phone expected at that moment; the movement is the difference (counted − expected). Differences add up correctly whatever order phones sync in: a sale synced later still takes its units off. What it can't see is a sale another phone made but hadn't synced when the count was taken; hence the warning in §3.3 step 4.
+5. **Counts are differences.** A count line stores what was counted and what the phone showed when that quantity was last typed, not when the count was finished: a sale pulled while the count goes on must not turn into a difference; the movement is the difference (counted − expected). Differences add up correctly whatever order phones sync in: a sale synced later still takes its units off. What it can't see is a sale another phone made but hadn't synced when the count was taken; hence the warning in §3.3 step 4.
 6. **Opening stock** is a movement of kind `opening`, at most one per product and location. A second one is refused (`409 opening_exists`) and the app offers an adjustment instead.
-7. **Cost** (opening stock only, optional): santim per unit typed, stored with the movement. Not shown to people without `prices.change`.
+7. **Cost** (opening stock only, optional): santim per unit typed, stored with the movement. Typed by people with `prices.change`; shown only to people with `costs.view` (slice 1 §5), so the server leaves it out of every other answer.
 8. **Archived products** keep their stock and history; they can't get new opening stock but can be adjusted and counted (to bring them to zero).
 9. **Offline:** movements are commands (ADR 0001): written with the outbox in one local transaction, applied once by the server (idempotent on the ID), and quarantined for owner review if the person lost the permission meanwhile (slice 2 §4.10).
 10. **Freshness:** the Stock screen shows when this location's balances were last pulled.
@@ -79,14 +79,14 @@ No new permissions: slice 1 defined them. All are per location.
 | `stock.count`: counts | ● | ● | | ● |
 | `products.manage`: the low-stock level | ● | ● | | |
 
-A movement at a location needs the permission at that location. Balances are pulled only for locations where the person has `stock.view`.
+A movement at a location needs the permission at that location. Balances are pulled only for locations where someone signed in on the phone has `stock.view`; the rest of the location's data still comes.
 
 ## 6. Data model (PostgreSQL)
 
 Tenant tables with `business_id` and an RLS policy in the same migration (ADR 0003). IDs are UUIDv7 made on the phone.
 
 - `products` gains `low_stock_milli bigint null`.
-- `stock_movements(id, business_id, location_id, product_id, kind, reason null, quantity_milli bigint, product_unit_id, unit_key text null, unit_name text null, factor_milli bigint, entered_milli bigint, unit_cost_santim bigint null, note text null, count_id null, balance_version int, actor_user_id, device_id, occurred_at, created_at)`. `kind` is `opening`, `adjustment` or `count` (later: `sale`, `purchase`, `transfer_out`, `transfer_in`, `return`). Unique `(location_id, product_id)` where `kind = 'opening'`. Indexed on `(location_id, product_id, created_at)`.
+- `stock_movements(id, business_id, location_id, product_id, kind, reason null, quantity_milli bigint, product_unit_id, unit_key text null, unit_name text null, factor_milli bigint, entered_milli bigint, unit_cost_santim bigint null, note text null, count_id null, balance_milli bigint, balance_version int, actor_user_id, device_id, occurred_at, created_at)`. `kind` is `opening`, `adjustment` or `count` (later: `sale`, `purchase`, `transfer_out`, `transfer_in`, `return`). Unique `(location_id, product_id)` where `kind = 'opening'`. Unique `(location_id, product_id, balance_version)`, which is also the order of the history; `balance_milli` is the balance after the movement (§3.5).
 - `stock_counts(id, business_id, location_id, scope, category_id null, note, actor_user_id, device_id, started_at, finished_at, created_at)` and `stock_count_lines(count_id, product_id, counted_milli, expected_milli, product_unit_id, entered_milli)`.
 - `stock_balances(business_id, location_id, product_id, quantity_milli bigint, version int, updated_at)`, primary key `(location_id, product_id)`. Written only by the server, with each movement; each movement raises `version` by one, and the movement stores the version it produced (`stock_movements.balance_version`).
 
@@ -96,8 +96,8 @@ Under `/businesses/:bid`, with the access guard. Writes go through `SyncWrite` a
 
 | Endpoint | Notes |
 |---|---|
-| `POST /stock/movements` | One opening or adjustment movement. Answers the balance and its `version` after it (§8). Without the permission at its location it's quarantined (`202`, as every command). `400` for a missing reason, a reason that doesn't fit the direction, Other without a note, or a zero quantity; `409 opening_exists`; `422 unit_not_found`, `product_not_found`, `product_archived` (opening only), `quantity_precision` (finer than a thousandth of the base unit), `quantity_too_large`. |
-| `POST /stock/counts` | A count with its lines; creates one `count` movement per line that differs, and answers the balance versions. `422 product_not_found`, `unit_not_found`, `duplicate_product` (a product on two lines), and the quantity errors above. |
+| `POST /stock/movements` | One opening or adjustment movement. Answers the balance and its `version` after it (§8). Without the permission at its location it's quarantined (`202`, as every command). `400` for a missing reason, a reason that doesn't fit the direction, Other without a note, or a zero quantity; `409 opening_exists`; `422 unit_not_found`, `unit_factor` (a base unit that isn't 1000), `product_not_found`, `product_archived` (opening only), `quantity_precision` (finer than a thousandth of the base unit), `quantity_too_large`. |
+| `POST /stock/counts` | A count with its lines; creates one `count` movement per line that differs, and answers the balance versions. `422 product_not_found`, `unit_not_found`, `unit_factor`, `duplicate_product` (a product on two lines), and the quantity errors above. |
 | `GET /stock/movements?locationId&productId&before` | History, 50 at a time, online. |
 | `GET /sync/stock-balances/changes` | Slice 2's pull format, filtered to locations with `stock.view`. |
 | `PATCH /products/:id` | Existing; gains `lowStockMilli`. |
@@ -105,7 +105,7 @@ Under `/businesses/:bid`, with the access guard. Writes go through `SyncWrite` a
 ## 8. Mobile
 
 - **Drift:** `cached_stock_balances` (pulled, each with its `version`) and `stock_movements` (written here, pushed as commands). The server answers each pushed movement with the balance version it produced. The balance shown is the pulled balance plus this phone's movements that it doesn't include yet: those not yet confirmed, and those confirmed with a version above the pulled one. No movement is left out, whatever order pushes and pulls finish in, and none is counted twice once its answer has arrived. One case shows a movement twice for a while: the server applied it but its answer was lost, and a pull brought the new balance first. The retry gets the stored answer (idempotent) and the balance corrects itself.
-- History is read online (`GET /stock/movements`), with the phone's unsynced movements on top. Offline, only those are shown, with a note.
+- History is read online (`GET /stock/movements`), with the phone's unsynced movements on top, each with the balance after it. When one of them is sent while the page is open, the history is read again, so the movement stays in the list. Offline, only those are shown, with a note.
 - **Quantity input** reuses slice 3's helper: "2.5" cartons → 30 000 thousandths of a bottle for a factor of 12. A unit picker per line.
 - **Screens:** Stock (balances at the chosen location, search, filters below zero / low / all, freshness), product stock page with history, Opening stock, Adjust, Count (with the difference summary). Home gets a Stock entry and the two counters.
 - **Low-end phones:** the Stock list is paged like Products (100 at a time) and searched in SQLite. Target: 5,000 products at a location, the list and search as fast as slice 3's.
@@ -131,7 +131,7 @@ Under `/businesses/:bid`, with the access guard. Writes go through `SyncWrite` a
 5. A second opening stock for the same product and location is refused, offline too after sync, and the app offers Adjust.
 6. A cashier sees stock but can't adjust or count; a storekeeper assigned to one shop can't move stock at another: the server quarantines the movement or count (`202`) and the owner sees it.
 7. The server's balances equal the sum of the movements for every product and location after the e2e run.
-8. Changing a product's unit factor doesn't change any existing movement or balance.
+8. Changing a product's unit factor doesn't change any existing movement or balance, nor one made offline before the change and sent after it.
 9. Low stock: a product below its level appears in "low" on Home and in the Stock filter.
 10. The Stock list and search with 5,000 products stay within slice 3's targets.
 11. Every screen and message in am, om and en.

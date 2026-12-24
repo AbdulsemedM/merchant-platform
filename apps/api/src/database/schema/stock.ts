@@ -5,7 +5,7 @@
  * Quantities are signed thousandths of the product's base unit (ADR 0002).
  */
 import { sql } from 'drizzle-orm';
-import { bigint, check, foreignKey, index, integer, pgTable, primaryKey, text, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { bigint, check, foreignKey, integer, pgTable, primaryKey, text, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { products, productUnits } from './catalog.js';
 import { createdAt, tstz } from './columns.js';
 import { devices, users } from './identity.js';
@@ -105,6 +105,8 @@ export const stockMovements = pgTable(
     unitCostSantim: bigint('unit_cost_santim', { mode: 'number' }),
     note: text('note'),
     countId: uuid('count_id'),
+    /** The balance after this movement (history, spec §3.5). */
+    balanceMilli: bigint('balance_milli', { mode: 'number' }).notNull(),
     /** The balance version this movement produced (spec §8): phones use it not to count it twice. */
     balanceVersion: integer('balance_version').notNull(),
     actorUserId: uuid('actor_user_id')
@@ -141,7 +143,8 @@ export const stockMovements = pgTable(
     uniqueIndex('stock_movements_opening_key')
       .on(t.locationId, t.productId)
       .where(sql`${t.kind} = 'opening'`),
-    index('stock_movements_history_idx').on(t.locationId, t.productId, t.createdAt),
+    // History, in the order the balance changed. Unique: each movement makes one version.
+    uniqueIndex('stock_movements_version_key').on(t.locationId, t.productId, t.balanceVersion),
     check('stock_movements_kind', sql`${t.kind} in ('opening', 'adjustment', 'count')`),
     check('stock_movements_nonzero', sql`${t.quantityMilli} <> 0`),
     check('stock_movements_unit_named', sql`(${t.unitKey} is null) <> (${t.unitName} is null)`),

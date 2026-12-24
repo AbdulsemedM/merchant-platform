@@ -1,0 +1,133 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a2877709-47d3-4e47-bca5-2b1c80746fbe",
+  "prevIds": [
+    "6a6dae5c-1921-48f3-9917-a889f0269744"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "stock_movements",
+        "stock_movements_history_idx"
+      ],
+      "writes": [
+        "s|idx|public.stock_movements_history_idx",
+        "n|idx|public.stock_movements_history_idx",
+        "e|idx|public.stock_movements_history_idx",
+        "n|rel|public.stock_movements_history_idx"
+      ],
+      "reads": [
+        "e|tbl|public.stock_movements",
+        "n|sch|public",
+        "e|col|public.stock_movements.location_id",
+        "e|col|public.stock_movements.product_id",
+        "e|col|public.stock_movements.created_at"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "stock_movements",
+        "balance_milli"
+      ],
+      "writes": [
+        "s|col|public.stock_movements.balance_milli",
+        "n|col|public.stock_movements.balance_milli",
+        "e|col|public.stock_movements.balance_milli"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "stock_movements",
+        "stock_movements_version_key"
+      ],
+      "writes": [
+        "s|idx|public.stock_movements_version_key",
+        "n|idx|public.stock_movements_version_key",
+        "e|idx|public.stock_movements_version_key",
+        "n|rel|public.stock_movements_version_key"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|col|public.stock_movements.location_id",
+        "n|col|public.stock_movements.product_id",
+        "n|col|public.stock_movements.balance_version"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "balance_milli",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_version_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "location_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "product_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "balance_version",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"stock_movements_history_idx\"]"
+    }
+  ]
+}
