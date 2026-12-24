@@ -26,6 +26,16 @@ class FakeSharer extends ReceiptSharer {
   Future<void> text(String text) async => texts.add(text);
 }
 
+/// May sell, but not see the stock.
+const sellerOnly = BusinessAccess(
+  membershipId: 'm4',
+  businessWideRole: null,
+  permissionsByLocation: {
+    'l1': {'sales.create'},
+  },
+  deviceCode: 'D04',
+);
+
 void main() {
   testWidgets('criterion 1: one item for the exact cash, offline, in four taps; stock lower at once, sent once', (tester) async {
     final api = await pumpShop(tester, access: cashier);
@@ -57,13 +67,31 @@ void main() {
     expect(api.sync.stockBalances['l1/oil'], containsPair('quantityMilli', 99000));
   });
 
+  for (final (name, access) in [('with stock shown', null), ('without', sellerOnly)]) {
+    testWidgets('adding a product never moves the others [$name]', (tester) async {
+      await pumpShop(tester, access: access);
+      await tap(tester, 'home-sell');
+      Rect row(String id) => tester.getRect(find.byKey(ValueKey('sell-$id')));
+      final (oil, sugar) = (row('oil'), row('sugar'));
+      for (var i = 0; i < 3; i++) {
+        await tap(tester, 'sell-oil');
+        expect((row('oil'), row('sugar')), (oil, sugar));
+      }
+      // Many units don't fit the line at full size: still one line.
+      await tap(tester, 'sell-unit-oil-carton');
+      expect(textOf(tester, 'sell-in-cart-oil'), '3 bottle + 1 carton');
+      expect((row('oil'), row('sugar')), (oil, sugar));
+    });
+  }
+
   testWidgets('a cart of units with a discount and two payments; the change is shown and on the receipt', (tester) async {
     final api = await pumpShop(tester);
     await tap(tester, 'home-sell');
     await tap(tester, 'sell-oil');
     await tap(tester, 'sell-oil');
     await tap(tester, 'sell-unit-oil-carton');
-    expect(textOf(tester, 'sell-in-cart-oil'), '2 bottle + 1 carton in the cart');
+    expect(textOf(tester, 'sell-in-cart-oil'), '2 bottle + 1 carton');
+    expect(find.bySemanticsLabel(RegExp('2 bottle \\+ 1 carton in the cart')), findsOneWidget);
     expect(textOf(tester, 'cart-total'), '1,270.00 Birr');
 
     await tap(tester, 'cart-bar');

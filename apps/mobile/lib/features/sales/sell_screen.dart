@@ -277,6 +277,7 @@ class _ProductTile extends StatelessWidget {
       final santim? => Money.format(santim),
       null => l10n.priceNone,
     };
+    final cartText = [for (final l in inCart) '${Quantity.format(l.quantityMilli)} ${unitLabel(l.unit, l10n)}'].join(' + ');
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -295,15 +296,39 @@ class _ProductTile extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(product.name, style: theme.textTheme.titleMedium),
-                        if (showStock) StockQuantity(line, style: theme.textTheme.bodyMedium),
-                        if (inCart.isNotEmpty)
-                          Text(
-                            l10n.sellInCart(
-                              [for (final l in inCart) '${Quantity.format(l.quantityMilli)} ${unitLabel(l.unit, l10n)}'].join(' + '),
+                        // One line, there from the start: a row that grew when
+                        // its product is added would move the ones below from
+                        // under the finger.
+                        Row(
+                          children: [
+                            Text('', style: theme.textTheme.bodyMedium),
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Row(
+                                  children: [
+                                    if (showStock) StockQuantity(line, style: theme.textTheme.bodyMedium),
+                                    if (inCart.isNotEmpty) ...[
+                                      if (showStock) const SizedBox(width: 12),
+                                      Icon(Icons.shopping_cart, size: 16, color: theme.colorScheme.primary),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        cartText,
+                                        key: ValueKey('sell-in-cart-${product.id}'),
+                                        semanticsLabel: l10n.sellInCart(cartText),
+                                        style: theme.textTheme.bodyMedium?.copyWith(
+                                          color: theme.colorScheme.primary,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
                             ),
-                            key: ValueKey('sell-in-cart-${product.id}'),
-                            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.primary, fontWeight: FontWeight.w700),
-                          ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
