@@ -2,7 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { AppError } from '../common/app-error.js';
 import { isUniqueViolation, pgConstraint } from '../database/errors.js';
-import { type Location, locations, sales } from '../database/schema.js';
+import { customerPayments, type Location, locations, sales } from '../database/schema.js';
 import { TenantDb, type Tx } from '../database/tenant-db.js';
 import { audit } from './audit.js';
 import type { BusinessRequest } from './business-access.js';
@@ -102,7 +102,12 @@ export class LocationsService {
             .from(sales)
             .where(and(eq(sales.businessId, businessId), eq(sales.locationId, locationId)))
             .limit(1);
-          if (used) throw new AppError(HttpStatus.UNPROCESSABLE_ENTITY, 'location_code_used', 'Sales already use this code.');
+          const [received] = await tx
+            .select({ id: customerPayments.id })
+            .from(customerPayments)
+            .where(and(eq(customerPayments.businessId, businessId), eq(customerPayments.locationId, locationId)))
+            .limit(1);
+          if (used || received) throw new AppError(HttpStatus.UNPROCESSABLE_ENTITY, 'location_code_used', 'Sales already use this code.');
         }
 
         const [after] = await tx

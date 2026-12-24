@@ -7,9 +7,11 @@ export const PERMISSIONS = [
   'sales.create',
   'sales.discount',
   'sales.return',
+  'sales.credit',
   'prices.change',
   'products.manage',
   'costs.view',
+  'customers.manage',
   'payments.customer_collect',
   'payments.supplier_pay',
   'expenses.record',
@@ -36,8 +38,10 @@ const MANAGER: readonly Permission[] = [
   'sales.create',
   'sales.discount',
   'sales.return',
+  'sales.credit',
   'prices.change',
   'products.manage',
+  'customers.manage',
   'payments.customer_collect',
   'payments.supplier_pay',
   'expenses.record',
@@ -112,3 +116,8 @@ export function can(access: MembershipAccess, permission: Permission, locationId
   const candidates = [...(access.businessWideRole ? [''] : []), ...access.locations.map((a) => a.locationId)];
   return candidates.some((id) => permissionsAt(access, id).has(permission));
 }
+
+/** Any of these, at any location, lets someone see customers, their numbers and what they owe (slice 6 spec §5). */
+export const CUSTOMER_PERMISSIONS = ['sales.credit', 'payments.customer_collect', 'customers.manage'] as const satisfies readonly Permission[];
+
+export const canSeeCustomers = (access: MembershipAccess) => CUSTOMER_PERMISSIONS.some((p) => can(access, p));

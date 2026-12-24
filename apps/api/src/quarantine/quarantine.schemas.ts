@@ -13,7 +13,7 @@ export const quarantineResponse = z.object({
   commands: z.array(
     z.object({
       id: z.uuid(),
-      /** `sales`, `sale-returns`, `stock-movements` or `stock-counts`. */
+      /** `sales`, `sale-returns`, `stock-movements`, `stock-counts`, `customer-payments` or `customer-entries`. */
       entity: z.string(),
       entityId: z.uuid(),
       /** The command as the phone sent it. */

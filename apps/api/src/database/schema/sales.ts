@@ -8,6 +8,7 @@ import { sql } from 'drizzle-orm';
 import { bigint, boolean, check, foreignKey, index, integer, pgTable, text, unique, uuid } from 'drizzle-orm/pg-core';
 import { priceLevels, products, productUnits } from './catalog.js';
 import { createdAt, tstz } from './columns.js';
+import { customerPayments, customers } from './customers.js';
 import { devices, users } from './identity.js';
 import { businesses, locations } from './tenancy.js';
 
@@ -52,6 +53,10 @@ export const sales = pgTable(
     taxIncluded: boolean('tax_included').notNull(),
     taxSantim: santim('tax_santim').notNull(),
     totalSantim: santim('total_santim').notNull(),
+    /** Who bought it, if they were chosen, and their name as it was; the part left unpaid (slice 6 spec §4.3). */
+    customerId: uuid('customer_id'),
+    customerName: text('customer_name'),
+    creditSantim: santim('credit_santim').notNull().default(0),
     note: text('note'),
     ...made(),
   },
@@ -70,6 +75,13 @@ export const sales = pgTable(
       columns: [t.businessId, t.priceLevelId],
       foreignColumns: [priceLevels.businessId, priceLevels.id],
     }),
+    foreignKey({
+      name: 'sales_customer_fkey',
+      columns: [t.businessId, t.customerId],
+      foreignColumns: [customers.businessId, customers.id],
+    }),
+    check('sales_customer', sql`(${t.customerId} is null) = (${t.customerName} is null)`),
+    check('sales_credit', sql`${t.creditSantim} between 0 and ${t.totalSantim} and (${t.creditSantim} = 0 or ${t.customerId} is not null)`),
     check('sales_amounts', sql`${t.discountSantim} >= 0 and ${t.taxSantim} >= 0 and ${t.totalSantim} >= ${t.taxSantim}`),
   ],
 );
@@ -137,6 +149,8 @@ export const saleReturns = pgTable(
     reason: text('reason').notNull(),
     taxSantim: santim('tax_santim').notNull(),
     totalSantim: santim('total_santim').notNull(),
+    /** The part taken off what the customer owes; the rest was given back in money (slice 6 spec §4.5). */
+    creditSantim: santim('credit_santim').notNull().default(0),
     ...made(),
   },
   (t) => [
@@ -150,6 +164,7 @@ export const saleReturns = pgTable(
       columns: [t.businessId, t.locationId],
       foreignColumns: [locations.businessId, locations.id],
     }),
+    check('sale_returns_credit', sql`${t.creditSantim} between 0 and ${t.totalSantim}`),
     check('sale_returns_amounts', sql`${t.taxSantim} >= 0 and ${t.totalSantim} >= ${t.taxSantim}`),
   ],
 );
@@ -186,7 +201,7 @@ export const saleReturnLines = pgTable(
   ],
 );
 
-/** Money in (positive, for a sale) or given back (negative, for a return). Slice 6 adds debt payments. */
+/** Money in (positive: a sale, or a debt collected) or given back (negative: a return, or a cancelled payment). */
 export const payments = pgTable(
   'payments',
   {
@@ -195,6 +210,7 @@ export const payments = pgTable(
     locationId: uuid('location_id').notNull(),
     saleId: uuid('sale_id'),
     returnId: uuid('return_id'),
+    customerPaymentId: uuid('customer_payment_id'),
     method: text('method').$type<PaymentMethod>().notNull(),
     amountSantim: santim('amount_santim').notNull(),
     /** Cash only: what the customer gave; the change is the difference. */
@@ -206,6 +222,7 @@ export const payments = pgTable(
   (t) => [
     index('payments_sale_idx').on(t.saleId),
     index('payments_return_idx').on(t.returnId),
+    index('payments_customer_payment_idx').on(t.customerPaymentId),
     index('payments_location_idx').on(t.locationId, t.occurredAt),
     foreignKey({
       name: 'payments_location_fkey',
@@ -218,9 +235,14 @@ export const payments = pgTable(
       columns: [t.businessId, t.returnId],
       foreignColumns: [saleReturns.businessId, saleReturns.id],
     }),
+    foreignKey({
+      name: 'payments_customer_payment_fkey',
+      columns: [t.businessId, t.customerPaymentId],
+      foreignColumns: [customerPayments.businessId, customerPayments.id],
+    }),
     check('payments_method', sql`${t.method} in ('cash', 'telebirr', 'cbe_birr', 'bank', 'other')`),
-    check('payments_for', sql`(${t.saleId} is null) <> (${t.returnId} is null)`),
-    check('payments_direction', sql`case when ${t.saleId} is not null then ${t.amountSantim} > 0 else ${t.amountSantim} < 0 end`),
+    check('payments_for', sql`num_nonnulls(${t.saleId}, ${t.returnId}, ${t.customerPaymentId}) = 1`),
+    check('payments_direction', sql`case when ${t.saleId} is not null then ${t.amountSantim} > 0 when ${t.returnId} is not null then ${t.amountSantim} < 0 else ${t.amountSantim} <> 0 end`),
     check('payments_tendered', sql`${t.tenderedSantim} is null or (${t.method} = 'cash' and ${t.tenderedSantim} >= ${t.amountSantim})`),
   ],
 );

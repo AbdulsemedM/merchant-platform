@@ -111,7 +111,7 @@ Changes to different details (one the phone number, one the note) are both kept,
 ### 4.6 Order and review
 1. A sale, payment, entry or edit waits for its customer to be sent (`references`).
 2. Payments and entries from someone who lost the permission are held for the owner (slice 5 §4.7) and accepted or dismissed one by one. A payment isn't held because the sale before it was: the money was received whatever the owner decides about the sale. If that sale is dismissed, the customer has paid ahead, and the owner sees it.
-3. In the transaction, locks are taken in one order: number, sale, stock in product order, then the customer. Two commands never wait for each other in a circle.
+3. In the transaction, locks are taken in one order: sale, number, stock in product order, then the customer. Two commands never wait for each other in a circle.
 
 ## 5. Permissions
 
@@ -144,12 +144,12 @@ Under `/businesses/:bid`. Writes go through `SyncWrite`.
 
 | Endpoint | Notes |
 |---|---|
-| `POST /customers` | `{ id, name, phone, note }`. Any member, also one deactivated while offline (§4.1). A credit limit is set by editing. |
+| `POST /customers` | `{ id, name, phone, note }`. Any member, also one deactivated while offline (§4.1). A credit limit is set by editing, which needs `customers.manage`. |
 | `PATCH /customers/:id` | Only the changed details. `If-Match`; `412` with the current state. `customers.manage`. |
 | `POST /customer-payments` | Money received. `201` with the payment, its entry and the balance; `202` held back; `422 customer_not_found`, `location_not_found`, `payments_mismatch`. |
-| `POST /customer-payments/:id/cancel` | `{ reason, occurredAt }`. Online. `customers.manage` at the payment's location; `422 already_cancelled`. |
+| `POST /customer-payments/:id/cancel` | `{ reason }`. Online, so it's recorded at the server's time. `customers.manage` at the payment's location; `422 already_cancelled`. |
 | `POST /customer-entries` | An old debt or a correction. `202` held back; `422 customer_not_found`, `opening_exists`. |
-| `GET /customers/:id/entries?from&to&before` | History, newest first, 50 at a time, each with its number and, for a sale or return, its total. With `from`, also what was owed just before it. |
+| `GET /customers/:id/entries?from&to&before` | History, newest first by when each was made, 50 at a time, with its number, its total and what was owed after it. A sale made offline can arrive after later ones, so that amount is added up in this order, not the order of arrival. With `from`, also what was owed just before it. |
 | `POST /sales`, `POST /sale-returns` | Gain the fields of §6. Answers gain `customer`: the entry and the balance, or null. `422 customer_not_found`, `credit_without_customer`. |
 | `GET /sync/customers/changes`, `GET /sync/customer-balances/changes` | Pulled by phones that may see customers (§5); empty for the others. |
 | `GET /quarantine`, `POST /quarantine/:id/review` | Also payments and entries. |

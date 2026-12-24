@@ -4,6 +4,7 @@ import { can, type Permission } from '../access/permissions.js';
 import { audit } from '../business/audit.js';
 import type { BusinessRequest } from '../business/business-access.js';
 import { AppError } from '../common/app-error.js';
+import { balanceFeed as customerBalanceFeed, customerAnswer, recordEntry, requireCustomer } from '../customers/ledger.js';
 import {
   businesses,
   locations,
@@ -31,6 +32,7 @@ import {
 import { TenantDb, type Tx } from '../database/tenant-db.js';
 import { assertFactor, balanceFeed, recordMovement, toBalanceResponse, toBaseMilli, toMovementResponse, unprocessable } from '../stock/ledger.js';
 import { appendFeed, command, idempotent, quarantine, type WriteRequest, type WriteResult } from '../sync/write.js';
+import { paid, pay, takeNumber, toPaymentResponse } from './payments.js';
 import { isReturnShare, saleAmounts } from './sale-math.js';
 import type { CreateReturnBody, CreateSaleBody, ListSalesQuery } from './sales.schemas.js';
 
@@ -38,19 +40,11 @@ import type { CreateReturnBody, CreateSaleBody, ListSalesQuery } from './sales.s
 export const SALES = 'sales';
 export const SALE_RETURNS = 'sale-returns';
 
-/** Changing a set price or giving a discount needs more than selling (slice 5 spec §4.3). */
+/** Changing a set price, giving a discount (slice 5 spec §4.3) or leaving some unpaid (slice 6 §4.3) needs more than selling. */
 export function salePermissions(body: CreateSaleBody): Permission[] {
   const bargained = body.discountSantim > 0 || body.lines.some((l) => l.listPriceSantim !== null && l.priceSantim !== l.listPriceSantim);
-  return bargained ? ['sales.create', 'sales.discount'] : ['sales.create'];
+  return ['sales.create', ...(bargained ? (['sales.discount'] as const) : []), ...(body.creditSantim > 0 ? (['sales.credit'] as const) : [])];
 }
-
-const toPaymentResponse = (p: Payment) => ({
-  id: p.id,
-  method: p.method,
-  amountSantim: p.amountSantim,
-  tenderedSantim: p.tenderedSantim,
-  reference: p.reference,
-});
 
 const toSaleSummary = (s: Sale, actorName: string | null, returnedSantim: number) => ({
   id: s.id,
@@ -65,6 +59,9 @@ const toSaleSummary = (s: Sale, actorName: string | null, returnedSantim: number
   taxSantim: s.taxSantim,
   totalSantim: s.totalSantim,
   returnedSantim,
+  customerId: s.customerId,
+  customerName: s.customerName,
+  creditSantim: s.creditSantim,
   note: s.note,
   actorUserId: s.actorUserId,
   actorName,
@@ -74,7 +71,7 @@ const toSaleSummary = (s: Sale, actorName: string | null, returnedSantim: number
 
 const toSaleLineResponse = ({ saleId: _sale, businessId: _business, position: _position, ...line }: SaleLine) => line;
 
-const toReturnResponse = (r: SaleReturn, actorName: string | null, lines: SaleReturnLine[], paid: Payment[]) => ({
+const toReturnResponse = (r: SaleReturn, actorName: string | null, lines: SaleReturnLine[], refunds: Payment[]) => ({
   id: r.id,
   saleId: r.saleId,
   locationId: r.locationId,
@@ -83,6 +80,7 @@ const toReturnResponse = (r: SaleReturn, actorName: string | null, lines: SaleRe
   reason: r.reason,
   taxSantim: r.taxSantim,
   totalSantim: r.totalSantim,
+  creditSantim: r.creditSantim,
   actorUserId: r.actorUserId,
   actorName,
   occurredAt: r.occurredAt.toISOString(),
@@ -95,7 +93,7 @@ const toReturnResponse = (r: SaleReturn, actorName: string | null, lines: SaleRe
     taxSantim: l.taxSantim,
     totalSantim: l.totalSantim,
   })),
-  payments: paid.map(toPaymentResponse),
+  payments: refunds.map(toPaymentResponse),
 });
 
 const wrongMath = (field: string, sent: number, expected: number | null) =>
@@ -161,7 +159,8 @@ export class SalesService {
 
     checkSaleMath(body);
     const server = await this.checkSaleReferences(tx, businessId, body);
-    const { counter, repeated } = await this.takeNumber(tx, businessId, body.number);
+    const customer = body.customerId ? await requireCustomer(tx, businessId, body.customerId) : null;
+    const { counter, repeated } = await takeNumber(tx, businessId, body.number);
 
     const [sale] = await tx
       .insert(sales)
@@ -179,6 +178,9 @@ export class SalesService {
         taxIncluded: body.taxIncluded,
         taxSantim: body.taxSantim,
         totalSantim: body.totalSantim,
+        customerId: body.customerId ?? null,
+        customerName: body.customerName ?? null,
+        creditSantim: body.creditSantim,
         note: body.note ?? null,
         actorUserId: actor.userId,
         deviceId: actor.deviceId,
@@ -198,7 +200,7 @@ export class SalesService {
         };
       }),
     );
-    await this.pay(tx, business, body.payments, { saleId: sale.id, locationId: body.locationId, occurredAt: body.occurredAt }, 1);
+    await pay(tx, actor, body.payments, { saleId: sale.id, locationId: body.locationId, occurredAt: body.occurredAt }, 1);
 
     const moved: { movement: StockMovement; balance: StockBalance }[] = [];
     for (const l of [...body.lines].sort(inProductOrder)) {
@@ -220,6 +222,20 @@ export class SalesService {
         }),
       );
     }
+    // Last: every command locks its customer after its stock (slice 6 spec §4.6).
+    const owed = customer
+      ? await recordEntry(tx, actor, {
+          id: sale.id,
+          customerId: customer.id,
+          locationId: sale.locationId,
+          kind: 'sale',
+          amountSantim: sale.creditSantim,
+          saleId: sale.id,
+          occurredAt: sale.occurredAt,
+        })
+      : null;
+    // Never refused for its limit: the goods are gone (slice 6 spec §4.3).
+    const overLimit = sale.creditSantim > 0 && customer?.creditLimitSantim != null && owed!.balance.balanceSantim > customer.creditLimitSantim;
     await audit(tx, actor, 'sale.create', 'sale', sale.id, null, {
       number: sale.number,
       numberRepeated: repeated,
@@ -227,8 +243,9 @@ export class SalesService {
       lines: body.lines.length,
       discountSantim: sale.discountSantim,
       totalSantim: sale.totalSantim,
+      ...(customer && { customerId: customer.id, creditSantim: sale.creditSantim, overLimit }),
     });
-    await appendFeed(tx, actor, moved.map((m) => balanceFeed(m.balance)));
+    await appendFeed(tx, actor, [...moved.map((m) => balanceFeed(m.balance)), ...(owed ? [customerBalanceFeed(owed.balance)] : [])]);
     return { status: 201, body: await this.saleAnswer(tx, business, sale) };
   }
 
@@ -245,9 +262,10 @@ export class SalesService {
       .where(and(eq(saleReturns.businessId, businessId), eq(saleReturns.id, body.id)));
     if (existing) return { status: 200, body: await this.returnAnswer(tx, business, existing) };
 
-    const { sold, returned } = await this.soldAndReturned(tx, businessId, body);
-    if (body.payments.reduce((a, p) => a + p.amountSantim, 0) !== body.totalSantim) {
-      throw unprocessable('payments_mismatch', 'The money given back is not the total.', { expected: body.totalSantim });
+    const { sale, sold, returned } = await this.soldAndReturned(tx, businessId, body);
+    if (body.creditSantim > 0 && sale.customerId === null) throw creditWithoutCustomer();
+    if (paid(body.payments) + body.creditSantim !== body.totalSantim) {
+      throw unprocessable('payments_mismatch', 'The money given back is not the total.', { expected: body.totalSantim - body.creditSantim });
     }
     if (sum(body.lines.map((l) => l.totalSantim)) !== body.totalSantim) {
       throw wrongMath('totalSantim', body.totalSantim, sum(body.lines.map((l) => l.totalSantim)));
@@ -264,7 +282,7 @@ export class SalesService {
         }
       }
     }
-    const { counter, repeated } = await this.takeNumber(tx, businessId, body.number);
+    const { counter, repeated } = await takeNumber(tx, businessId, body.number);
 
     const [made] = await tx
       .insert(saleReturns)
@@ -279,13 +297,14 @@ export class SalesService {
         reason: body.reason,
         taxSantim: body.taxSantim,
         totalSantim: body.totalSantim,
+        creditSantim: body.creditSantim,
         actorUserId: actor.userId,
         deviceId: actor.deviceId,
         occurredAt: body.occurredAt,
       })
       .returning();
     await tx.insert(saleReturnLines).values(body.lines.map((l) => ({ ...l, returnId: made.id, businessId })));
-    await this.pay(tx, business, body.payments, { returnId: made.id, locationId: body.locationId, occurredAt: body.occurredAt }, -1);
+    await pay(tx, actor, body.payments, { returnId: made.id, locationId: body.locationId, occurredAt: body.occurredAt }, -1);
 
     const moved: { movement: StockMovement; balance: StockBalance }[] = [];
     const back = body.lines.filter((l) => l.restock).map((l) => ({ ...l, line: sold.get(l.saleLineId)! }));
@@ -307,6 +326,18 @@ export class SalesService {
         }),
       );
     }
+    const owed = sale.customerId
+      ? await recordEntry(tx, actor, {
+          id: made.id,
+          customerId: sale.customerId,
+          locationId: made.locationId,
+          kind: 'return',
+          // Not -0, which JSON would keep apart from 0.
+          amountSantim: made.creditSantim ? -made.creditSantim : 0,
+          returnId: made.id,
+          occurredAt: made.occurredAt,
+        })
+      : null;
     await audit(tx, actor, 'sale.return', 'sale_return', made.id, null, {
       number: made.number,
       numberRepeated: repeated,
@@ -315,8 +346,9 @@ export class SalesService {
       reason: made.reason,
       lines: body.lines.length,
       totalSantim: made.totalSantim,
+      ...(owed && { customerId: sale.customerId, creditSantim: made.creditSantim }),
     });
-    await appendFeed(tx, actor, moved.map((m) => balanceFeed(m.balance)));
+    await appendFeed(tx, actor, [...moved.map((m) => balanceFeed(m.balance)), ...(owed ? [customerBalanceFeed(owed.balance)] : [])]);
     return { status: 201, body: await this.returnAnswer(tx, business, made) };
   }
 
@@ -429,7 +461,7 @@ export class SalesService {
       .where(inArray(saleReturnLines.saleLineId, [...sold.keys()]))
       .groupBy(saleReturnLines.saleLineId);
     const returned = new Map(rows.map((r) => [r.saleLineId, { quantityMilli: Number(r.quantityMilli), times: Number(r.times) }]));
-    return { sold, returned };
+    return { sale, sold, returned };
   }
 
   /** The location, price level, products and units are this business's (archived ones too, §4.1); answers today's prices by unit. */
@@ -495,45 +527,6 @@ export class SalesService {
     return { prices };
   }
 
-  /** A number's counter, and whether another sale or return has it (§4.5). */
-  private async takeNumber(tx: Tx, businessId: string, number: string) {
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`number:${businessId}:${number}`}))`);
-    const [sale] = await tx
-      .select({ id: sales.id })
-      .from(sales)
-      .where(and(eq(sales.businessId, businessId), eq(sales.number, number)))
-      .limit(1);
-    const [back] = await tx
-      .select({ id: saleReturns.id })
-      .from(saleReturns)
-      .where(and(eq(saleReturns.businessId, businessId), eq(saleReturns.number, number)))
-      .limit(1);
-    return { counter: Number(number.slice(number.lastIndexOf('-') + 1)), repeated: Boolean(sale ?? back) };
-  }
-
-  private async pay(
-    tx: Tx,
-    business: BusinessRequest,
-    list: CreateSaleBody['payments'],
-    of: { saleId?: string; returnId?: string; locationId: string; occurredAt: Date },
-    direction: 1 | -1,
-  ) {
-    if (list.length === 0) return;
-    await tx.insert(payments).values(
-      list.map((p) => ({
-        id: p.id,
-        businessId: business.ctx.businessId,
-        ...of,
-        method: p.method,
-        amountSantim: direction * p.amountSantim,
-        tenderedSantim: direction === 1 ? (p.tenderedSantim ?? null) : null,
-        reference: p.reference ?? null,
-        actorUserId: business.actor.userId,
-        deviceId: business.actor.deviceId,
-      })),
-    );
-  }
-
   private async returnedTotals(tx: Tx, saleIds: string[]): Promise<Map<string, number>> {
     if (saleIds.length === 0) return new Map();
     const rows = await tx
@@ -547,14 +540,14 @@ export class SalesService {
   private async saleDetail(tx: Tx, sale: Sale) {
     const [seller] = await tx.select({ name: users.name }).from(users).where(eq(users.id, sale.actorUserId));
     const lines = await tx.select().from(saleLines).where(eq(saleLines.saleId, sale.id)).orderBy(asc(saleLines.position));
-    const paid = await tx.select().from(payments).where(eq(payments.saleId, sale.id)).orderBy(asc(payments.id));
+    const taken = await tx.select().from(payments).where(eq(payments.saleId, sale.id)).orderBy(asc(payments.id));
     const returns = await tx.select().from(saleReturns).where(eq(saleReturns.saleId, sale.id)).orderBy(asc(saleReturns.createdAt), asc(saleReturns.id));
     const details = [];
     for (const r of returns) details.push(await this.returnDetail(tx, r));
     return {
       ...toSaleSummary(sale, seller?.name ?? null, sum(returns.map((r) => r.totalSantim))),
       lines: lines.map(toSaleLineResponse),
-      payments: paid.map(toPaymentResponse),
+      payments: taken.map(toPaymentResponse),
       returns: details,
     };
   }
@@ -562,19 +555,21 @@ export class SalesService {
   private async returnDetail(tx: Tx, r: SaleReturn) {
     const [person] = await tx.select({ name: users.name }).from(users).where(eq(users.id, r.actorUserId));
     const lines = await tx.select().from(saleReturnLines).where(eq(saleReturnLines.returnId, r.id)).orderBy(asc(saleReturnLines.id));
-    const paid = await tx.select().from(payments).where(eq(payments.returnId, r.id)).orderBy(asc(payments.id));
-    return toReturnResponse(r, person?.name ?? null, lines, paid);
+    const refunds = await tx.select().from(payments).where(eq(payments.returnId, r.id)).orderBy(asc(payments.id));
+    return toReturnResponse(r, person?.name ?? null, lines, refunds);
   }
 
   /** The sale as it is now, its movements, and the balances now: the same for a retry. */
   private async saleAnswer(tx: Tx, business: BusinessRequest, sale: Sale) {
     const detail = await this.saleDetail(tx, sale);
-    return { sale: detail, ...(await this.stockOf(tx, business, inArray(stockMovements.saleLineId, detail.lines.map((l) => l.id)))) };
+    const stock = await this.stockOf(tx, business, inArray(stockMovements.saleLineId, detail.lines.map((l) => l.id)));
+    return { sale: detail, ...stock, customer: await customerAnswer(tx, sale.id) };
   }
 
   private async returnAnswer(tx: Tx, business: BusinessRequest, made: SaleReturn) {
     const detail = await this.returnDetail(tx, made);
-    return { return: detail, ...(await this.stockOf(tx, business, inArray(stockMovements.returnLineId, detail.lines.map((l) => l.id)))) };
+    const stock = await this.stockOf(tx, business, inArray(stockMovements.returnLineId, detail.lines.map((l) => l.id)));
+    return { return: detail, ...stock, customer: await customerAnswer(tx, made.id) };
   }
 
   private async stockOf(tx: Tx, business: BusinessRequest, which: SQL) {
@@ -591,7 +586,9 @@ export class SalesService {
   }
 }
 
-/** Every amount is what the rules give (§4.2), and the payments cover the total exactly. */
+const creditWithoutCustomer = () => unprocessable('credit_without_customer', 'Only a customer can owe.');
+
+/** Every amount is what the rules give (§4.2), and the payments and the credit cover the total exactly. */
 function checkSaleMath(body: CreateSaleBody) {
   const right = saleAmounts(body);
   if (!right) throw wrongMath('discountSantim', body.discountSantim, null);
@@ -602,7 +599,8 @@ function checkSaleMath(body: CreateSaleBody) {
   }
   if (body.taxSantim !== right.taxSantim) throw wrongMath('taxSantim', body.taxSantim, right.taxSantim);
   if (body.totalSantim !== right.totalSantim) throw wrongMath('totalSantim', body.totalSantim, right.totalSantim);
-  if (sum(body.payments.map((p) => p.amountSantim)) !== body.totalSantim) {
-    throw unprocessable('payments_mismatch', 'The payments are not the total.', { expected: body.totalSantim });
+  if (body.creditSantim > 0 && !body.customerId) throw creditWithoutCustomer();
+  if (paid(body.payments) + body.creditSantim !== body.totalSantim) {
+    throw unprocessable('payments_mismatch', 'The payments are not the total.', { expected: body.totalSantim - body.creditSantim });
   }
 }

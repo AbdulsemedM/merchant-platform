@@ -16,3 +16,5 @@ export * from './schema/sync.js';
 export * from './schema/catalog.js';
 export * from './schema/stock.js';
 export * from './schema/sales.js';
+export * from './schema/customers.js';
+export * from './schema/customer-entries.js';

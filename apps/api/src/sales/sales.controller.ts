@@ -29,7 +29,7 @@ import { SalesService } from './sales.service.js';
 export class SalesController {
   constructor(private readonly sales: SalesService) {}
 
-  /** A completed sale. Needs `sales.create` at the location, and `sales.discount` for a discount or a changed price. */
+  /** A completed sale. Needs `sales.create` at the location, `sales.discount` for a discount or a changed price, and `sales.credit` to leave some unpaid. */
   @Post('sales')
   @SyncWrite()
   @ApiResponse({ status: 201, standardSchema: createSaleResponse })
@@ -39,7 +39,7 @@ export class SalesController {
     status: 422,
     standardSchema: errorBody,
     description:
-      'sale_math, payments_mismatch, location_not_found, price_level_not_found, product_not_found, unit_not_found, unit_factor, quantity_precision or quantity_too_large',
+      'sale_math, payments_mismatch, customer_not_found, credit_without_customer, location_not_found, price_level_not_found, product_not_found, unit_not_found, unit_factor, quantity_precision or quantity_too_large',
   })
   async sell(
     @CurrentBusiness() business: BusinessRequest,
@@ -62,7 +62,7 @@ export class SalesController {
   @ApiResponse({
     status: 422,
     standardSchema: errorBody,
-    description: 'sale_not_found, sale_line_not_found, location_mismatch, sale_math, payments_mismatch or quantity_precision',
+    description: 'sale_not_found, sale_line_not_found, location_mismatch, sale_math, payments_mismatch, credit_without_customer or quantity_precision',
   })
   async giveBack(
     @CurrentBusiness() business: BusinessRequest,

@@ -6,7 +6,7 @@ import type { AuthUser } from '../auth/jwt-auth.provider.js';
 import { normalizePhone } from '../auth/identifier.js';
 import { AppError } from '../common/app-error.js';
 import { isUniqueViolation } from '../database/errors.js';
-import { type Business, businesses, locations, memberships, quarantinedCommands, saleReturns, sales } from '../database/schema.js';
+import { type Business, businesses, customerPayments, locations, memberships, quarantinedCommands, saleReturns, sales } from '../database/schema.js';
 import { TenantDb, type Tx } from '../database/tenant-db.js';
 import { audit } from './audit.js';
 import { type BusinessRequest, ensureDeviceCode } from './business-access.js';
@@ -274,9 +274,10 @@ async function highestCounter(tx: Tx, businessId: string, deviceId: string | nul
       last: sql<string>`greatest(
         (select coalesce(max(${sales.counter}), 0) from ${sales} where ${sales.businessId} = ${businessId} and ${sales.deviceId} = ${deviceId}),
         (select coalesce(max(${saleReturns.counter}), 0) from ${saleReturns} where ${saleReturns.businessId} = ${businessId} and ${saleReturns.deviceId} = ${deviceId}),
+        (select coalesce(max(${customerPayments.counter}), 0) from ${customerPayments} where ${customerPayments.businessId} = ${businessId} and ${customerPayments.deviceId} = ${deviceId}),
         (select coalesce(max(split_part(${quarantinedCommands.body} ->> 'number', '-', 3)::bigint), 0) from ${quarantinedCommands}
           where ${quarantinedCommands.businessId} = ${businessId} and ${quarantinedCommands.deviceId} = ${deviceId}
-            and ${quarantinedCommands.entity} in ('sales', 'sale-returns')))`,
+            and ${quarantinedCommands.entity} in ('sales', 'sale-returns', 'customer-payments')))`,
     })
     .from(businesses)
     .where(eq(businesses.id, businessId));
