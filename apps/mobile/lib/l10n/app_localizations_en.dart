@@ -1736,4 +1736,121 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get returnNotSaved => 'The return wasn’t saved. Try again.';
+
+  @override
+  String homeReview(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records for you to review',
+      one: '1 record for you to review',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewTitle => 'To review';
+
+  @override
+  String get reviewNone => 'Nothing to review.';
+
+  @override
+  String get reviewOffline => 'Connect to the internet to review these.';
+
+  @override
+  String reviewMore(int shown, int total) {
+    return 'The first $shown of $total. The others show once these are reviewed.';
+  }
+
+  @override
+  String reviewDeactivated(String person) {
+    return '$person no longer had access to the business when this arrived.';
+  }
+
+  @override
+  String reviewNoPermission(String person) {
+    return '$person didn’t have permission for this when it arrived.';
+  }
+
+  @override
+  String reviewNoDiscount(String person) {
+    return '$person didn’t have permission to change a price or give a discount when this arrived.';
+  }
+
+  @override
+  String get reviewExceeds => 'This gives back more than was left of the sale.';
+
+  @override
+  String get reviewSaleHeld => 'Its sale is held for review too.';
+
+  @override
+  String get reviewSaleFirst =>
+      'Review the sale first: this return is recorded with it.';
+
+  @override
+  String get reviewOtherReason => 'This was held back for you to decide.';
+
+  @override
+  String reviewPriceChanged(String price, String product, String set) {
+    return '$product: sold at $price, the set price is $set';
+  }
+
+  @override
+  String reviewCountLine(String counted, String expected) {
+    return '$counted counted, $expected expected';
+  }
+
+  @override
+  String get reviewAccept => 'Accept';
+
+  @override
+  String get reviewDismiss => 'Dismiss';
+
+  @override
+  String get reviewAccepted => 'Accepted and recorded.';
+
+  @override
+  String get reviewDismissed => 'Dismissed. It stays in the log.';
+
+  @override
+  String reviewReturnsToo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Its $count returns too.',
+      one: 'Its return too.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewAlready => 'This was already reviewed.';
+
+  @override
+  String get reviewCantRecord =>
+      'This can’t be recorded any more. You can dismiss it.';
+
+  @override
+  String get reviewCanDismiss => 'You can dismiss this.';
+
+  @override
+  String get reviewDismissTitle => 'Dismiss this?';
+
+  @override
+  String get reviewDismissMessage =>
+      'It won’t be recorded, and this can’t be undone.';
+
+  @override
+  String reviewDismissReturns(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Its $count returns are dismissed too.',
+      one: 'Its return is dismissed too.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewWhyRequired => 'Say why it is dismissed.';
 }

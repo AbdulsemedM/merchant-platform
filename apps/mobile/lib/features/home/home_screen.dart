@@ -11,6 +11,7 @@ import '../../core/stock/stock.dart';
 import '../../core/utils/money.dart';
 import '../business/business_screens.dart';
 import '../../l10n/app_localizations.dart';
+import '../review/review_providers.dart';
 import '../sales/sales_providers.dart';
 import '../stock/stock_providers.dart';
 import '../sync/sync_widgets.dart';
@@ -32,6 +33,8 @@ class HomeScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     // Products below zero and low at the chosen location (slice 4 spec §3.4).
     final flags = ref.watch(stockFlagsProvider).value;
+    // What was held back for the owner (slice 5 spec §3.6).
+    final toReview = watchHeld(ref)?.value?.total ?? 0;
     final now = DateTime.now();
     final sold = business == null ? null : ref.watch(soldTodayProvider(DateTime(now.year, now.month, now.day))).value;
 
@@ -98,6 +101,18 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
           ),
+          if (toReview > 0) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                key: const ValueKey('home-review'),
+                leading: Icon(Icons.rule, color: Colors.orange.shade800),
+                title: Text(l10n.homeReview(toReview)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(Routes.review),
+              ),
+            ),
+          ],
           if (flags != null && (flags.negative > 0 || flags.low > 0)) ...[
             const SizedBox(height: 12),
             Card(

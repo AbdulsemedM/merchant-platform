@@ -1654,4 +1654,103 @@ class AppLocalizationsOm extends AppLocalizations {
 
   @override
   String get returnNotSaved => 'Deebi’aan hin kuufamne. Irra deebi’aa yaalaa.';
+
+  @override
+  String homeReview(int count) {
+    return 'Galmeen isin ilaaltan $count jira';
+  }
+
+  @override
+  String get reviewTitle => 'Kan ilaalaman';
+
+  @override
+  String get reviewNone => 'Wanti ilaalamu hin jiru.';
+
+  @override
+  String get reviewOffline => 'Isaan kana ilaaluuf interneetiin walqunnamaa.';
+
+  @override
+  String reviewMore(int shown, int total) {
+    return '$total keessaa $shown jalqabaa. Kan hafan yeroo isaan kun ilaalaman mul’atu.';
+  }
+
+  @override
+  String reviewDeactivated(String person) {
+    return 'Yeroo kun ga’u $person daldala kana fayyadamuuf hayyama hin qaban turan.';
+  }
+
+  @override
+  String reviewNoPermission(String person) {
+    return 'Yeroo kun ga’u $person kana gochuuf hayyama hin qaban turan.';
+  }
+
+  @override
+  String reviewNoDiscount(String person) {
+    return 'Yeroo kun ga’u $person gatii jijjiiruuf yookaan hir’isuuf hayyama hin qaban turan.';
+  }
+
+  @override
+  String get reviewExceeds => 'Kun waan gurgurtaa irraa hafe ol deebisa.';
+
+  @override
+  String get reviewSaleHeld => 'Gurgurtaan isaas ilaalamuu eeggachaa jira.';
+
+  @override
+  String get reviewSaleFirst =>
+      'Dura gurgurtaa ilaalaa: deebi’aan kun isa waliin galmaa’a.';
+
+  @override
+  String get reviewOtherReason => 'Kun akka isin murteessitan qabameera.';
+
+  @override
+  String reviewPriceChanged(String price, String product, String set) {
+    return '$product: ${price}n gurgurame, gatiin kaa’ame $set';
+  }
+
+  @override
+  String reviewCountLine(String counted, String expected) {
+    return '$counted lakkaa’ame, $expected eegame';
+  }
+
+  @override
+  String get reviewAccept => 'Fudhadhu';
+
+  @override
+  String get reviewDismiss => 'Kuffisi';
+
+  @override
+  String get reviewAccepted => 'Fudhatamee galmaa’eera.';
+
+  @override
+  String get reviewDismissed => 'Kufeera. Galmee keessa ni tura.';
+
+  @override
+  String reviewReturnsToo(int count) {
+    return 'Deebi’aan isaa ${count}s akkasuma.';
+  }
+
+  @override
+  String get reviewAlready => 'Kun duraan ilaalameera.';
+
+  @override
+  String get reviewCantRecord =>
+      'Kun kana booda galmaa’uu hin danda’u. Kuffisuu dandeessu.';
+
+  @override
+  String get reviewCanDismiss => 'Kana kuffisuu dandeessu.';
+
+  @override
+  String get reviewDismissTitle => 'Kun haa kufuu?';
+
+  @override
+  String get reviewDismissMessage =>
+      'Hin galmaa’u, kunis deebi’uu hin danda’u.';
+
+  @override
+  String reviewDismissReturns(int count) {
+    return 'Deebi’aan isaa ${count}s ni kufa.';
+  }
+
+  @override
+  String get reviewWhyRequired => 'Maaliif akka kufu barreessaa.';
 }

@@ -2949,6 +2949,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The return wasn’t saved. Try again.'**
   String get returnNotSaved;
+
+  /// No description provided for @homeReview.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 record for you to review} other{{count} records for you to review}}'**
+  String homeReview(int count);
+
+  /// No description provided for @reviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'To review'**
+  String get reviewTitle;
+
+  /// No description provided for @reviewNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review.'**
+  String get reviewNone;
+
+  /// No description provided for @reviewOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to the internet to review these.'**
+  String get reviewOffline;
+
+  /// No description provided for @reviewMore.
+  ///
+  /// In en, this message translates to:
+  /// **'The first {shown} of {total}. The others show once these are reviewed.'**
+  String reviewMore(int shown, int total);
+
+  /// No description provided for @reviewDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'{person} no longer had access to the business when this arrived.'**
+  String reviewDeactivated(String person);
+
+  /// No description provided for @reviewNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'{person} didn’t have permission for this when it arrived.'**
+  String reviewNoPermission(String person);
+
+  /// No description provided for @reviewNoDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'{person} didn’t have permission to change a price or give a discount when this arrived.'**
+  String reviewNoDiscount(String person);
+
+  /// No description provided for @reviewExceeds.
+  ///
+  /// In en, this message translates to:
+  /// **'This gives back more than was left of the sale.'**
+  String get reviewExceeds;
+
+  /// No description provided for @reviewSaleHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Its sale is held for review too.'**
+  String get reviewSaleHeld;
+
+  /// No description provided for @reviewSaleFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the sale first: this return is recorded with it.'**
+  String get reviewSaleFirst;
+
+  /// No description provided for @reviewOtherReason.
+  ///
+  /// In en, this message translates to:
+  /// **'This was held back for you to decide.'**
+  String get reviewOtherReason;
+
+  /// No description provided for @reviewPriceChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{product}: sold at {price}, the set price is {set}'**
+  String reviewPriceChanged(String price, String product, String set);
+
+  /// No description provided for @reviewCountLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{counted} counted, {expected} expected'**
+  String reviewCountLine(String counted, String expected);
+
+  /// No description provided for @reviewAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get reviewAccept;
+
+  /// No description provided for @reviewDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get reviewDismiss;
+
+  /// No description provided for @reviewAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted and recorded.'**
+  String get reviewAccepted;
+
+  /// No description provided for @reviewDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed. It stays in the log.'**
+  String get reviewDismissed;
+
+  /// No description provided for @reviewReturnsToo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Its return too.} other{Its {count} returns too.}}'**
+  String reviewReturnsToo(int count);
+
+  /// No description provided for @reviewAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'This was already reviewed.'**
+  String get reviewAlready;
+
+  /// No description provided for @reviewCantRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'This can’t be recorded any more. You can dismiss it.'**
+  String get reviewCantRecord;
+
+  /// No description provided for @reviewCanDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'You can dismiss this.'**
+  String get reviewCanDismiss;
+
+  /// No description provided for @reviewDismissTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss this?'**
+  String get reviewDismissTitle;
+
+  /// No description provided for @reviewDismissMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'It won’t be recorded, and this can’t be undone.'**
+  String get reviewDismissMessage;
+
+  /// No description provided for @reviewDismissReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Its return is dismissed too.} other{Its {count} returns are dismissed too.}}'**
+  String reviewDismissReturns(int count);
+
+  /// No description provided for @reviewWhyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Say why it is dismissed.'**
+  String get reviewWhyRequired;
 }
 
 class _AppLocalizationsDelegate

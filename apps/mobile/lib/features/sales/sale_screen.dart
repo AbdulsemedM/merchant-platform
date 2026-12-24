@@ -7,13 +7,11 @@ import '../../core/api/api_error.dart';
 import '../../core/api/error_text.dart';
 import '../../core/api/models.dart';
 import '../../core/sales/sales.dart';
-import '../../core/utils/money.dart';
-import '../../core/utils/quantity.dart';
 import '../../l10n/app_localizations.dart';
 import '../admin/admin_common.dart';
-import '../catalog/catalog_providers.dart';
 import 'receipt.dart';
 import 'receipt_screen.dart';
+import 'return_card.dart';
 import 'return_screen.dart';
 import 'sales_providers.dart';
 import 'sales_screen.dart';
@@ -78,7 +76,6 @@ class _SaleScreenState extends ConsumerState<SaleScreen> {
     final receipt = Receipt.of(sale, business: business, location: location?.name ?? '', l10n: l10n, dates: dates);
     final mayReturn = ref.watch(knownAccessProvider)?.canReturn(sale.locationId) ?? false;
     final left = sale.lines.any((l) => sale.returnedOf(l.id).quantityMilli < l.quantityMilli);
-    final units = {for (final l in sale.lines) l.id: l};
 
     return Scaffold(
       appBar: AppBar(title: Text(sale.number)),
@@ -134,40 +131,7 @@ class _SaleScreenState extends ConsumerState<SaleScreen> {
               const SizedBox(height: 24),
               Text(l10n.returnsTitle, style: theme.textTheme.titleLarge),
               const SizedBox(height: 8),
-              for (final r in sale.returns)
-                Card(
-                  key: ValueKey('return-${r.id}'),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(child: Text(r.number, style: theme.textTheme.titleMedium)),
-                            Text(Money.format(-r.totalSantim), style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                          ],
-                        ),
-                        Text(['${dates.format(r.occurredAt)} ${dates.time(r.occurredAt)}', ?r.actorName].join(' · ')),
-                        if (saleStatusText(r.status, l10n) case final status?)
-                          Text(status, style: TextStyle(color: Colors.orange.shade900)),
-                        const SizedBox(height: 8),
-                        for (final l in r.lines)
-                          if (units[l.saleLineId] case final sold?)
-                            Text(
-                              [
-                                '${sold.productName}: ${Quantity.format(l.quantityMilli)} ${unitLabel(sold.unit, l10n)}',
-                                if (!l.restock) l10n.returnNotRestocked,
-                              ].join(', '),
-                            ),
-                        const SizedBox(height: 8),
-                        Text('${l10n.returnReason}: ${r.reason}'),
-                        for (final p in r.payments)
-                          Text('${[paymentLabel(p.method, l10n), ?p.reference].join(' · ')}: ${Money.format(p.amountSantim)}'),
-                      ],
-                    ),
-                  ),
-                ),
+              for (final r in sale.returns) ReturnCard(r, key: ValueKey('return-${r.id}'), sale: sale),
             ],
           ],
         ),
