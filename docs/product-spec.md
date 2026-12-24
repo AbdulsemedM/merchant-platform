@@ -19,6 +19,7 @@
 | 0.5.2 | Identity is a verified email; users sign in with email or phone number, and the code always goes by email, with no SMS (D-026, ADR 0004 revised). Locations: shops and warehouses with a can-sell switch, added by the owner (D-029). Registration fields (D-030). Role templates with per-person changes (D-031). Answered §10 questions 2–5 and 23–25. Slice 1 spec drafted in `docs/slices/01-identity-tenancy.md`. |
 | 0.5.3 | Catalog (slice 3): `products.manage` permission (D-032), prices by location as a business option (D-033), optional sales tax (D-034), pilot catalog limits (D-035). Cost price comes with stock receiving; products are typed on the phone, no import. Spec in `docs/slices/03-catalog.md`. |
 | 0.5.4 | Passwords (D-036): sign in with email or phone and a password; email codes only to create an account (owners and invited employees) and for a forgotten password; phone required; PIN per phone unchanged. Gmail sends email in the pilot (D-037). D-026 and ADR 0004 revised. Spec in `docs/slices/01b-passwords.md`. Brand: the app is called Vexon. |
+| 0.5.5 | Inventory ledger (slice 4), proposed: stock is a ledger of movements per location in thousandths of the base unit; opening stock, adjustments with reasons (damaged, expired, lost tracked separately) and counts recorded as differences; no count approval, batches or expiry in the pilot; one low-stock level per product (D-038, proposed). Answers §10 questions 13–17 as proposals. Spec in `docs/slices/04-inventory.md`. |
 
 ------------------------------------------------------------------------
 
@@ -801,11 +802,11 @@ Answered questions are marked with their decision. Do not assume answers to open
 ### Inventory
 
 12. ~~Should stock be allowed to become negative?~~ **Yes, flagged for resolution (D-021).**
-13. Should stock receiving require a purchase record?
-14. Should products support expiry dates and batches from the beginning?
-15. Should the system track damaged, expired, or lost products separately?
-16. How should opening stock be entered?
-17. Should stock counts require manager approval?
+13. Should stock receiving require a purchase record? *Proposed: purchases come in slice 7; until then, opening stock and adjustments (D-038).*
+14. Should products support expiry dates and batches from the beginning? *Proposed: not in the pilot (D-038).*
+15. Should the system track damaged, expired, or lost products separately? *Proposed: yes, as adjustment reasons (D-038).*
+16. How should opening stock be entered? *Proposed: typed on the phone per location, with an optional cost (D-038).*
+17. Should stock counts require manager approval? *Proposed: no, in the pilot; every count is audited (D-038).*
 
 ### Branches and transfers
 
@@ -978,6 +979,7 @@ Most importantly, a merchant should be able to complete common daily tasks witho
 | D-035 | Pilot catalog: up to 5 price levels set by the owner; no product images; no barcode field before scanning; one units list for every business type | Proposed (v0.5.3), not yet confirmed |
 | D-036 | Each person has an email, phone (required) and password, and a PIN per phone. Sign in with email or phone and password; email codes only to create an account (owners and invited employees) and for a forgotten password; passwords of at least 6 characters | Confirmed (v0.5.4) — ADR 0004 |
 | D-037 | Pilot email through Gmail (`vexonmailservice@gmail.com`) with an app password; a transactional provider on Vexon's domain before launch | Confirmed for the pilot (v0.5.4) |
+| D-038 | Inventory: append-only movement ledger per location; counts recorded as differences; damaged/expired/lost as adjustment reasons; no count approval, batches or expiry in the pilot; low-stock level per product | Proposed (v0.5.5), going ahead unless changed |
 
 ------------------------------------------------------------------------
 
