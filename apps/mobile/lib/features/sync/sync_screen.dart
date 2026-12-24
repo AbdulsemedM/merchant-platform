@@ -18,8 +18,8 @@ import '../admin/admin_common.dart';
 import '../catalog/catalog_providers.dart';
 
 /// Settings → Sync (slice 2 spec §3.3): the state, when the business last
-/// synced, what is waiting, what was not accepted (try again or discard),
-/// and Sync now.
+/// synced, what is waiting, what two people changed (choose which stays),
+/// what was not accepted (try again or discard), and Sync now.
 class SyncScreen extends ConsumerWidget {
   const SyncScreen({super.key});
 
@@ -31,7 +31,9 @@ class SyncScreen extends ConsumerWidget {
     final business = ref.watch(selectedBusinessProvider);
     if (business == null) return Scaffold(appBar: AppBar(title: Text(l10n.syncTitle)));
     final operations = ref.watch(waitingOperationsProvider(business.id)).value ?? const <SyncOperation>[];
-    final failed = [for (final o in operations) if (o.status.needsAttention) o];
+    final attention = [for (final o in operations) if (o.status.needsAttention) o];
+    final choices = [for (final o in attention) if (_isChoice(o)) o];
+    final refused = [for (final o in attention) if (!_isChoice(o)) o];
     final waiting = [for (final o in operations) if (!o.status.needsAttention) o];
 
     final (icon, state) = switch (status) {
@@ -41,8 +43,9 @@ class SyncScreen extends ConsumerWidget {
         l10n.syncSignInToSend(waiting.length, business.name),
       ),
       _ when status.isOnline == false => (Icons.cloud_off, l10n.syncStateOffline),
-      _ when waiting.isEmpty && failed.isEmpty => (Icons.cloud_done_outlined, l10n.syncStateSynced),
-      _ => (Icons.cloud_upload_outlined, l10n.syncWaiting(waiting.length)),
+      _ when waiting.isNotEmpty => (Icons.cloud_upload_outlined, l10n.syncWaiting(waiting.length)),
+      _ when attention.isNotEmpty => (Icons.error_outline, l10n.syncAttention(attention.length)),
+      _ => (Icons.cloud_done_outlined, l10n.syncStateSynced),
     };
     final last = status.lastCompletedAt?.toLocal();
 
@@ -68,12 +71,13 @@ class SyncScreen extends ConsumerWidget {
               onPressed: status.isSyncing ? null : () => ref.read(syncServiceProvider).syncNow(),
             ),
           ),
-          if (failed.isNotEmpty) ...[
+          if (choices.isNotEmpty) ...[
+            _Header(l10n.syncChooseTitle),
+            for (final o in choices) _ConflictTile(key: ValueKey('sync-conflict-${o.id}'), operation: o),
+          ],
+          if (refused.isNotEmpty) ...[
             _Header(l10n.syncFailedTitle),
-            for (final o in failed)
-              o.status == SyncOperationStatus.conflict && o.entityName == SyncedEntity.customers
-                  ? _ConflictTile(key: ValueKey('sync-conflict-${o.id}'), operation: o)
-                  : _OperationTile(operation: o, failed: true),
+            for (final o in refused) _OperationTile(operation: o, failed: true),
           ],
           if (waiting.isNotEmpty) ...[
             _Header(l10n.syncWaitingTitle),
@@ -84,6 +88,9 @@ class SyncScreen extends ConsumerWidget {
     );
   }
 }
+
+/// Only customers are asked about; other records take the server's version by themselves.
+bool _isChoice(SyncOperation o) => o.status == SyncOperationStatus.conflict && o.entityName == SyncedEntity.customers;
 
 /// `10:42` today, else the date in the person's calendar and the time.
 String _time(BuildContext context, WidgetRef ref, DateTime t) {

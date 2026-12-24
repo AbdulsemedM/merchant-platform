@@ -266,6 +266,9 @@ void main() {
       api.sync.offline = false;
       await syncNow(tester);
       await tap(tester, 'sync-indicator');
+      expect(textOf(tester, 'sync-state'), '1 change needs your attention');
+      expect(find.text('Choose which stays'), findsOneWidget);
+      expect(find.text('Not accepted'), findsNothing, reason: 'nobody refused it');
       expect(find.text('Abebe was changed on another phone too. Which one stays?'), findsOneWidget);
       expect(find.text('Credit limit'), findsOneWidget);
       expect(find.text('Yours: 700.00 Birr'), findsOneWidget);

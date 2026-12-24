@@ -600,12 +600,15 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String syncFailedCount(int count) {
-    return '$count ለውጦች ተቀባይነት አላገኙም';
+  String syncAttention(int count) {
+    return '$count ለውጦች የእርስዎን ውሳኔ ይፈልጋሉ';
   }
 
   @override
   String get syncWaitingTitle => 'ለመላክ የሚጠብቁ';
+
+  @override
+  String get syncChooseTitle => 'የትኛው እንደሚቆይ ይምረጡ';
 
   @override
   String get syncFailedTitle => 'ተቀባይነት ያላገኙ';
