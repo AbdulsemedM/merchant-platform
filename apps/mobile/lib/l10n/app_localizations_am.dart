@@ -1534,4 +1534,89 @@ class AppLocalizationsAm extends AppLocalizations {
   String priceSetIs(String price) {
     return 'የተቀመጠው ዋጋ፦ $price';
   }
+
+  @override
+  String get homeSales => 'የተሸጡ';
+
+  @override
+  String get salesSearchHint => 'በቁጥር ይፈልጉ';
+
+  @override
+  String get salesAllDays => 'ሁሉም ቀናት';
+
+  @override
+  String get salesToday => 'ዛሬ';
+
+  @override
+  String get salesChooseDay => 'ቀን ይምረጡ';
+
+  @override
+  String get salesNone => 'እዚህ ሽያጭ የለም።';
+
+  @override
+  String get salesOffline =>
+      'እነዚህ የዚህ ስልክ ሽያጮች ናቸው። ሌሎቹን ለማየት ከኢንተርኔት ጋር ይገናኙ።';
+
+  @override
+  String get salesMore => 'የቆዩትን አሳይ';
+
+  @override
+  String get saleWaiting => 'ለመላክ በመጠባበቅ ላይ';
+
+  @override
+  String get saleHeld => 'የባለቤቱን ውሳኔ በመጠባበቅ ላይ';
+
+  @override
+  String saleReturned(String amount) {
+    return '$amount ተመልሷል';
+  }
+
+  @override
+  String get saleNotHere => 'ይህን ሽያጭ ለማግኘት ከኢንተርኔት ጋር ይገናኙ።';
+
+  @override
+  String get returnsTitle => 'ተመላሾች';
+
+  @override
+  String get returnAction => 'መልስ ተቀበል';
+
+  @override
+  String get returnAll => 'ሁሉንም መልስ';
+
+  @override
+  String returnLeft(String quantity) {
+    return '$quantity መመለስ ይቻላል';
+  }
+
+  @override
+  String get returnNoneLeft => 'ሁሉም ተመልሷል';
+
+  @override
+  String returnTooMuch(String quantity) {
+    return 'ከዚህ መመለስ የሚቻለው $quantity ብቻ ነው።';
+  }
+
+  @override
+  String get returnRestock => 'ወደ ክምችት ይመለስ';
+
+  @override
+  String get returnNotRestocked => 'ወደ ክምችት አልተመለሰም';
+
+  @override
+  String get returnReason => 'ምክንያት';
+
+  @override
+  String get returnReasonRequired => 'ለምን እንደተመለሰ ይጻፉ።';
+
+  @override
+  String get returnNothing => 'የሚመለሰውን ይምረጡ።';
+
+  @override
+  String get returnGiveBack => 'የሚመለስ ገንዘብ';
+
+  @override
+  String get returnSaved => 'ተመላሹ ተመዝግቧል።';
+
+  @override
+  String get returnNotSaved => 'ተመላሹ አልተቀመጠም። እንደገና ይሞክሩ።';
 }

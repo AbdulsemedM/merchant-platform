@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../auth/session_store.dart';
+import '../sales/sales.dart';
 import '../stock/stock.dart';
 import 'api_error.dart';
 import 'models.dart';
@@ -188,6 +189,29 @@ class ApiClient {
       next: json['next'] as String?,
     );
   }
+
+  /// Sales at a location, newest first, a page at a time (slice 5 spec §3.5):
+  /// one's own, or everyone's for people who may see them. [before] is the
+  /// `next` of the previous page; [number] is part of a sale number.
+  Future<SalesPage> sales(String businessId, {required String locationId, DateTime? from, DateTime? to, String? number, String? before}) async {
+    final query = Uri(
+      queryParameters: {
+        'locationId': locationId,
+        'from': ?from?.toUtc().toIso8601String(),
+        'to': ?to?.toUtc().toIso8601String(),
+        'number': ?number,
+        'before': ?before,
+      },
+    ).query;
+    final json = await _get('/businesses/$businessId/sales?$query');
+    return (
+      sales: [for (final s in json['sales'] as List) SaleSummary.fromJson(s as Map<String, dynamic>)],
+      next: json['next'] as String?,
+    );
+  }
+
+  /// A sale with its lines, payments and returns.
+  Future<Sale> sale(String businessId, String id) async => Sale.fromJson(await _get('/businesses/$businessId/sales/$id'));
 
   Future<List<Member>> members(String businessId) async =>
       [for (final m in await _getList('/businesses/$businessId/members')) Member.fromJson(m)];

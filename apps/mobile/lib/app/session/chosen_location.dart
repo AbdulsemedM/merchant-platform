@@ -6,13 +6,14 @@ import '../localization/app_settings.dart';
 import 'session_providers.dart';
 
 /// The location a screen works at: the one last chosen in this business,
-/// remembered on the phone, else the first where the person has
-/// [permission]. It depends on the person's access only, not on the location
+/// remembered on the phone, else the first where the person may ([allows]). It depends on the person's access only, not on the location
 /// list, which changes with every rename.
 abstract class ChosenLocation extends Notifier<String?> {
   /// What the choice is saved under.
   String get name;
-  String get permission;
+
+  /// Whether someone with [permissions] at a location may work there.
+  bool allows(Set<String> permissions);
 
   String _key(String businessId) => '$name.location.$businessId';
 
@@ -23,7 +24,7 @@ abstract class ChosenLocation extends Notifier<String?> {
       knownAccessProvider.select(
         (a) => [
           for (final e in (a?.permissionsByLocation ?? const <String, Set<String>>{}).entries)
-            if (e.value.contains(permission)) e.key,
+            if (allows(e.value)) e.key,
         ].join(','),
       ),
     );

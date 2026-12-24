@@ -1568,4 +1568,90 @@ class AppLocalizationsOm extends AppLocalizations {
   String priceSetIs(String price) {
     return 'Gatii murtaa’e: $price';
   }
+
+  @override
+  String get homeSales => 'Kan gurguraman';
+
+  @override
+  String get salesSearchHint => 'Lakkoofsaan barbaadi';
+
+  @override
+  String get salesAllDays => 'Guyyoota hunda';
+
+  @override
+  String get salesToday => 'Har’a';
+
+  @override
+  String get salesChooseDay => 'Guyyaa filadhaa';
+
+  @override
+  String get salesNone => 'As gurgurtaan hin jiru.';
+
+  @override
+  String get salesOffline =>
+      'Isaan kun gurgurtaa bilbila kanaa ti. Kan biroo ilaaluuf interneetiin walqunnamaa.';
+
+  @override
+  String get salesMore => 'Kan duraa agarsiisi';
+
+  @override
+  String get saleWaiting => 'Erguuf eeggachaa jira';
+
+  @override
+  String get saleHeld => 'Abbaa qabeenyaa eeggachaa jira';
+
+  @override
+  String saleReturned(String amount) {
+    return '$amount deebi’eera';
+  }
+
+  @override
+  String get saleNotHere =>
+      'Gurgurtaa kana argachuuf interneetiin walqunnamaa.';
+
+  @override
+  String get returnsTitle => 'Deebi’aawwan';
+
+  @override
+  String get returnAction => 'Deebisi';
+
+  @override
+  String get returnAll => 'Hunda deebisi';
+
+  @override
+  String returnLeft(String quantity) {
+    return '$quantity deebi’uu danda’a';
+  }
+
+  @override
+  String get returnNoneLeft => 'Hundi deebi’eera';
+
+  @override
+  String returnTooMuch(String quantity) {
+    return 'Kana keessaa $quantity qofatu deebi’uu danda’a.';
+  }
+
+  @override
+  String get returnRestock => 'Gara kuusaatti haa deebi’u';
+
+  @override
+  String get returnNotRestocked => 'gara kuusaatti hin deebine';
+
+  @override
+  String get returnReason => 'Sababa';
+
+  @override
+  String get returnReasonRequired => 'Maaliif akka deebi’e barreessaa.';
+
+  @override
+  String get returnNothing => 'Waan deebi’u filadhaa.';
+
+  @override
+  String get returnGiveBack => 'Maallaqa deebi’u';
+
+  @override
+  String get returnSaved => 'Deebi’aan galmaa’eera.';
+
+  @override
+  String get returnNotSaved => 'Deebi’aan hin kuufamne. Irra deebi’aa yaalaa.';
 }

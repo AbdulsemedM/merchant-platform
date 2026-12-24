@@ -404,6 +404,7 @@ void main() {
     await tap(tester, 'product-save');
     await syncNow(tester);
     expect(api.sync.catalog[SyncedEntity.products]!['p1'], containsPair('lowStockMilli', 5000));
+    await reveal(tester, 'home-stock-low');
     expect(find.text('1 product low'), findsOneWidget);
 
     await tap(tester, 'home-stock-low');

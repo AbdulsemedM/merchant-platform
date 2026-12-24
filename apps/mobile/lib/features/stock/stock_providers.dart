@@ -38,7 +38,7 @@ class StockLocation extends ChosenLocation {
   @override
   String get name => 'stock';
   @override
-  String get permission => 'stock.view';
+  bool allows(Set<String> permissions) => permissions.contains('stock.view');
 }
 
 /// What the Stock list shows at a location.

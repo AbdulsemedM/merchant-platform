@@ -1651,4 +1651,89 @@ class AppLocalizationsEn extends AppLocalizations {
   String priceSetIs(String price) {
     return 'Set price: $price';
   }
+
+  @override
+  String get homeSales => 'Sales';
+
+  @override
+  String get salesSearchHint => 'Search by number';
+
+  @override
+  String get salesAllDays => 'All days';
+
+  @override
+  String get salesToday => 'Today';
+
+  @override
+  String get salesChooseDay => 'Choose a day';
+
+  @override
+  String get salesNone => 'No sales here.';
+
+  @override
+  String get salesOffline =>
+      'These are this phone’s sales. Connect to see the others.';
+
+  @override
+  String get salesMore => 'Show older';
+
+  @override
+  String get saleWaiting => 'Waiting to send';
+
+  @override
+  String get saleHeld => 'Waiting for the owner';
+
+  @override
+  String saleReturned(String amount) {
+    return '$amount given back';
+  }
+
+  @override
+  String get saleNotHere => 'Connect to find this sale.';
+
+  @override
+  String get returnsTitle => 'Returns';
+
+  @override
+  String get returnAction => 'Return';
+
+  @override
+  String get returnAll => 'Return everything';
+
+  @override
+  String returnLeft(String quantity) {
+    return '$quantity can be returned';
+  }
+
+  @override
+  String get returnNoneLeft => 'All returned';
+
+  @override
+  String returnTooMuch(String quantity) {
+    return 'Only $quantity of this line can still be returned.';
+  }
+
+  @override
+  String get returnRestock => 'Put back in stock';
+
+  @override
+  String get returnNotRestocked => 'not put back in stock';
+
+  @override
+  String get returnReason => 'Reason';
+
+  @override
+  String get returnReasonRequired => 'Say why it was returned.';
+
+  @override
+  String get returnNothing => 'Choose what is returned.';
+
+  @override
+  String get returnGiveBack => 'To give back';
+
+  @override
+  String get returnSaved => 'Return recorded.';
+
+  @override
+  String get returnNotSaved => 'The return wasn’t saved. Try again.';
 }

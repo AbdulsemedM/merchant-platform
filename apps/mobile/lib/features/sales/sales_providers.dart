@@ -23,6 +23,10 @@ String _businessId(Ref ref) => ref.watch(selectedBusinessProvider)!.id;
 extension SalesPermissions on BusinessAccess {
   bool canSell(String locationId) => can('sales.create', locationId);
   bool canDiscount(String locationId) => can('sales.discount', locationId);
+  bool canReturn(String locationId) => can('sales.return', locationId);
+
+  /// Everyone's sales there, not only one's own.
+  bool seesAllSales(String locationId) => can('reports.location', locationId);
 }
 
 /// Where the person may sell now (D-029), in the business's order; null while it loads.
@@ -42,7 +46,27 @@ class SellLocation extends ChosenLocation {
   @override
   String get name => 'sell';
   @override
-  String get permission => 'sales.create';
+  bool allows(Set<String> permissions) => permissions.contains('sales.create');
+}
+
+/// Where the person may see sales, their own at least (§5), in the business's
+/// order; null while it loads. Also where nothing is sold any more.
+final salesLocationsProvider = Provider.autoDispose<List<Location>?>((ref) {
+  final access = ref.watch(knownAccessProvider);
+  final locations = ref.watch(locationsProvider).value;
+  if (access == null || locations == null) return null;
+  return [
+    for (final l in locations)
+      if (access.canSell(l.id) || access.seesAllSales(l.id)) l,
+  ];
+});
+
+/// The location whose sales are listed: at first the one last sold at.
+final salesLocationProvider = NotifierProvider.autoDispose<SalesLocation, String?>(SalesLocation.new);
+
+class SalesLocation extends SellLocation {
+  @override
+  bool allows(Set<String> permissions) => permissions.contains('sales.create') || permissions.contains('reports.location');
 }
 
 /// The price level last used on this phone in this business, if any.
