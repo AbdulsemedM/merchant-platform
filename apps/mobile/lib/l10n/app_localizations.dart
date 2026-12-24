@@ -2793,6 +2793,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set price: {price}'**
   String priceSetIs(String price);
+
+  /// No description provided for @homeSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get homeSales;
+
+  /// No description provided for @salesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by number'**
+  String get salesSearchHint;
+
+  /// No description provided for @salesAllDays.
+  ///
+  /// In en, this message translates to:
+  /// **'All days'**
+  String get salesAllDays;
+
+  /// No description provided for @salesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get salesToday;
+
+  /// No description provided for @salesChooseDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a day'**
+  String get salesChooseDay;
+
+  /// No description provided for @salesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales here.'**
+  String get salesNone;
+
+  /// No description provided for @salesOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'These are this phone’s sales. Connect to see the others.'**
+  String get salesOffline;
+
+  /// No description provided for @salesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show older'**
+  String get salesMore;
+
+  /// No description provided for @saleWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to send'**
+  String get saleWaiting;
+
+  /// No description provided for @saleHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the owner'**
+  String get saleHeld;
+
+  /// No description provided for @saleReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} given back'**
+  String saleReturned(String amount);
+
+  /// No description provided for @saleNotHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to find this sale.'**
+  String get saleNotHere;
+
+  /// No description provided for @returnsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get returnsTitle;
+
+  /// No description provided for @returnAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get returnAction;
+
+  /// No description provided for @returnAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Return everything'**
+  String get returnAll;
+
+  /// No description provided for @returnLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} can be returned'**
+  String returnLeft(String quantity);
+
+  /// No description provided for @returnNoneLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'All returned'**
+  String get returnNoneLeft;
+
+  /// No description provided for @returnTooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {quantity} of this line can still be returned.'**
+  String returnTooMuch(String quantity);
+
+  /// No description provided for @returnRestock.
+  ///
+  /// In en, this message translates to:
+  /// **'Put back in stock'**
+  String get returnRestock;
+
+  /// No description provided for @returnNotRestocked.
+  ///
+  /// In en, this message translates to:
+  /// **'not put back in stock'**
+  String get returnNotRestocked;
+
+  /// No description provided for @returnReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get returnReason;
+
+  /// No description provided for @returnReasonRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Say why it was returned.'**
+  String get returnReasonRequired;
+
+  /// No description provided for @returnNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what is returned.'**
+  String get returnNothing;
+
+  /// No description provided for @returnGiveBack.
+  ///
+  /// In en, this message translates to:
+  /// **'To give back'**
+  String get returnGiveBack;
+
+  /// No description provided for @returnSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Return recorded.'**
+  String get returnSaved;
+
+  /// No description provided for @returnNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The return wasn’t saved. Try again.'**
+  String get returnNotSaved;
 }
 
 class _AppLocalizationsDelegate

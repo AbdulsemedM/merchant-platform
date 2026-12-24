@@ -38,6 +38,7 @@ class HomeScreen extends ConsumerWidget {
     // A null route is a later slice: it says "coming soon".
     final actions = <(String, IconData, String, String?)>[
       ('sell', Icons.point_of_sale, l10n.homeSell, Routes.sell),
+      ('sales', Icons.receipt_long, l10n.homeSales, Routes.sales),
       ('products', Icons.sell, l10n.homeProducts, Routes.products),
       ('stock', Icons.inventory_2, l10n.homeStock, Routes.stock),
       ('money', Icons.payments, l10n.homeMoney, null),

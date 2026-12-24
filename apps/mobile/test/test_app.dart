@@ -21,6 +21,7 @@ import 'package:stock_mobile/core/auth/session_store.dart';
 import 'package:stock_mobile/core/db/app_database.dart';
 import 'package:stock_mobile/core/stock/stock.dart';
 import 'package:stock_mobile/core/sales/sale_math.dart';
+import 'package:stock_mobile/core/sales/sales.dart';
 import 'package:stock_mobile/core/sync/entities.dart';
 import 'package:synclane/synclane.dart';
 
@@ -278,6 +279,37 @@ class FakeApi extends ApiClient {
         if (m['locationId'] == locationId && m['productId'] == productId) StockMove.fromJson(m.cast<String, dynamic>()),
     ];
     return (movements: moves, next: null);
+  }
+
+  /// Sales a page of the list has.
+  int salesPageSize = 50;
+
+  @override
+  Future<SalesPage> sales(String businessId, {required String locationId, DateTime? from, DateTime? to, String? number, String? before}) async {
+    calls.add('sales ${number ?? ''}');
+    if (sync.offline) throw const NetworkException();
+    final all = [
+      for (final s in sync.sales.values)
+        if (s['locationId'] == locationId &&
+            (accessResult.can('reports.location', locationId) || s['actorUserId'] == user.id) &&
+            (number == null || (s['number']! as String).contains(number)))
+          SaleSummary.fromJson({
+            ...s,
+            'returnedSantim': [for (final r in s['returns']! as List) (r as Map)['totalSantim'] as int].fold(0, (a, b) => a + b),
+          }),
+    ]..removeWhere((s) => (from != null && s.occurredAt.isBefore(from)) || (to != null && !s.occurredAt.isBefore(to)));
+    all.sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+    final rest = before == null ? all : all.sublist(all.indexWhere((s) => s.id == before) + 1);
+    final page = rest.take(salesPageSize).toList();
+    return (sales: page, next: rest.length > page.length ? page.last.id : null);
+  }
+
+  @override
+  Future<Sale> sale(String businessId, String id) async {
+    if (sync.offline) throw const NetworkException();
+    final sale = sync.sales[id];
+    if (sale == null) throw const ApiException(404, 'sale_not_found', '');
+    return Sale.fromJson(sale.cast<String, dynamic>());
   }
 }
 
@@ -697,6 +729,49 @@ class FakeSyncServer implements SyncTransport {
         'balances': [for (final m in movements) stockBalances['${m['locationId']}/${m['productId']}']],
       },
     );
+  }
+
+  /// Another phone sold [quantityMilli] bottles of [productId] at 95.00 each.
+  void sellElsewhere(String id, String productId, int quantityMilli, {required DateTime at, String number = 'ME-D07-000001', String actorId = 'u7'}) {
+    final santim = lineAmount(9500, quantityMilli);
+    final answer = _sell({
+      'id': id,
+      'locationId': 'l1',
+      'number': number,
+      'priceLevelId': 'pl-retail',
+      'taxName': null,
+      'taxIncluded': true,
+      'discountSantim': 0,
+      'taxSantim': 0,
+      'totalSantim': santim,
+      'lines': [
+        {
+          'id': '$id-line',
+          'productId': productId,
+          'productName': catalog[SyncedEntity.products]![productId]!['name'],
+          'productUnitId': '$productId-bottle',
+          'unitKey': 'bottle',
+          'unitName': null,
+          'factorMilli': 1000,
+          'quantityMilli': quantityMilli,
+          'listPriceSantim': 9500,
+          'priceSantim': 9500,
+          'amountSantim': santim,
+          'discountSantim': 0,
+          'taxRateBp': 0,
+          'taxSantim': 0,
+          'totalSantim': santim,
+        },
+      ],
+      'payments': [
+        {'id': '$id-pay', 'method': 'cash', 'amountSantim': santim},
+      ],
+      'occurredAt': at.toUtc().toIso8601String(),
+    });
+    assert(answer.statusCode == 201, 'the sale is right');
+    sales[id]!
+      ..['actorUserId'] = actorId
+      ..['actorName'] = 'Dawit';
   }
 
   /// Checks a sale's arithmetic and moves its stock, as the API does.

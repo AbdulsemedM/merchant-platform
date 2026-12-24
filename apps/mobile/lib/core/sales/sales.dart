@@ -246,6 +246,18 @@ class SaleSummary {
   final DateTime occurredAt;
   final SaleStatus status;
 
+  SaleSummary copyWith({SaleStatus? status}) => SaleSummary(
+    id: id,
+    locationId: locationId,
+    number: number,
+    totalSantim: totalSantim,
+    returnedSantim: returnedSantim,
+    actorUserId: actorUserId,
+    actorName: actorName,
+    occurredAt: occurredAt,
+    status: status ?? this.status,
+  );
+
   factory SaleSummary.fromJson(Map<String, dynamic> json) => SaleSummary(
     id: json['id'] as String,
     locationId: json['locationId'] as String,
@@ -255,6 +267,39 @@ class SaleSummary {
     actorUserId: json['actorUserId'] as String,
     actorName: json['actorName'] as String?,
     occurredAt: DateTime.parse(json['occurredAt'] as String),
+  );
+}
+
+/// One page of the server's sales (`GET /sales`).
+typedef SalesPage = ({List<SaleSummary> sales, String? next});
+
+/// This phone's sales and the server's as one list, newest first (§3.5).
+/// The server's copy says what it recorded; more may have been given back
+/// here than it knows. While there are older pages ([more]), this phone's
+/// sales beyond the last one read wait for their place, but unsent ones show.
+List<SaleSummary> mergeSales(List<SaleSummary> here, List<SaleSummary> server, {required bool more}) {
+  final byId = {for (final s in server) s.id: s};
+  final last = more && server.isNotEmpty ? server.last.occurredAt : null;
+  for (final s in here) {
+    final known = byId[s.id];
+    if (known != null) {
+      if (s.returnedSantim > known.returnedSantim) byId[s.id] = s.copyWith(status: SaleStatus.recorded);
+    } else if (last == null || !s.occurredAt.isBefore(last) || s.status == SaleStatus.pending) {
+      byId[s.id] = s;
+    }
+  }
+  return byId.values.toList()
+    ..sort((a, b) => a.occurredAt == b.occurredAt ? b.id.compareTo(a.id) : b.occurredAt.compareTo(a.occurredAt));
+}
+
+/// One sale from what this phone has ([here], and [returnsHere] made on it)
+/// and what the server says; null when neither knows it.
+Sale? mergeSale(Sale? here, List<SaleReturn> returnsHere, Sale? server) {
+  final sale = server ?? here;
+  if (sale == null) return null;
+  final byId = {for (final r in returnsHere) r.id: r, for (final r in server?.returns ?? const <SaleReturn>[]) r.id: r};
+  return sale.copyWith(
+    returns: byId.values.toList()..sort((a, b) => a.occurredAt == b.occurredAt ? a.id.compareTo(b.id) : a.occurredAt.compareTo(b.occurredAt)),
   );
 }
 
