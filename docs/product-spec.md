@@ -2,7 +2,7 @@
 
 ## Product Requirements & Technical Planning Document
 
-**Document version:** 0.5.3
+**Document version:** 0.5.6
 **Status:** Discovery / pre-MVP specification — slice 0 (foundation) in progress
 **Prepared for:** Product owner and Claude AI development assistant
 **Primary market:** Ethiopia
@@ -20,6 +20,7 @@
 | 0.5.3 | Catalog (slice 3): `products.manage` permission (D-032), prices by location as a business option (D-033), optional sales tax (D-034), pilot catalog limits (D-035). Cost price comes with stock receiving; products are typed on the phone, no import. Spec in `docs/slices/03-catalog.md`. |
 | 0.5.4 | Passwords (D-036): sign in with email or phone and a password; email codes only to create an account (owners and invited employees) and for a forgotten password; phone required; PIN per phone unchanged. Gmail sends email in the pilot (D-037). D-026 and ADR 0004 revised. Spec in `docs/slices/01b-passwords.md`. Brand: the app is called Vexon. |
 | 0.5.5 | Inventory ledger (slice 4), proposed: stock is a ledger of movements per location in thousandths of the base unit; opening stock, adjustments with reasons (damaged, expired, lost tracked separately) and counts recorded as differences; no count approval, batches or expiry in the pilot; one low-stock level per product (D-038, proposed). Answers §10 questions 13–17 as proposals. Spec in `docs/slices/04-inventory.md`. |
+| 0.5.6 | Sales (slice 5, D-039) and customers with credit (slice 6, D-040), going ahead unless changed: customers optional on a sale and required for credit; one debt per customer for the whole business, kept as a ledger; new permissions `sales.credit` and `customers.manage`. Answers §10 question 10 as a proposal. Specs in `docs/slices/05-sales.md` and `docs/slices/06-customers-credit.md`. |
 
 ------------------------------------------------------------------------
 
@@ -796,7 +797,7 @@ Answered questions are marked with their decision. Do not assume answers to open
 7. Should a sale support cash, bank transfer, mobile money, and split payments? *(Proposal: yes, recorded only — confirm with merchants.)*
 8. ~~Should credit sales be included in the first release?~~ **Yes (D-022).**
 9. Should receipts be printable, shareable, or both?
-10. Should a sale require customer information, or should walk-in sales be possible without a customer profile?
+10. Should a sale require customer information, or should walk-in sales be possible without a customer profile? *Proposed: walk-in sales are possible; a customer is required only when something is left unpaid (D-040).*
 11. Who can change prices or apply discounts?
 
 ### Inventory
@@ -981,6 +982,7 @@ Most importantly, a merchant should be able to complete common daily tasks witho
 | D-037 | Pilot email through Gmail (`vexonmailservice@gmail.com`) with an app password; a transactional provider on Vexon's domain before launch | Confirmed for the pilot (v0.5.4) |
 | D-038 | Inventory: append-only movement ledger per location; counts recorded as differences; damaged/expired/lost as adjustment reasons; no count approval, batches or expiry in the pilot; low-stock level per product | Proposed (v0.5.5), going ahead unless changed |
 | D-039 | Sales: one append-only command per completed sale, recorded as made even if the catalog changed; paid in full until slice 6; returns as reversing commands with a new `sales.return` permission; quarantine review moves from slice 10 to slice 5 | Proposed (slice 5 spec §11), going ahead unless changed |
+| D-040 | Customers and credit: a ledger of entries per customer, one debt for the whole business; a customer is required only for credit; payments lower the total debt, not a chosen sale; optional credit limit checked on the phone; new permissions `sales.credit` and `customers.manage`; no due dates in the pilot | Proposed (slice 6 spec §11), going ahead unless changed |
 
 ------------------------------------------------------------------------
 
