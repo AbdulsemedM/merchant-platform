@@ -7,6 +7,7 @@ import '../../features/admin/employees_screen.dart';
 import '../../features/admin/locations_screen.dart';
 import '../../features/auth/sign_in_screens.dart';
 import '../../features/lock/change_pin_screen.dart';
+import '../../features/business/business_details_screen.dart';
 import '../../features/business/business_screens.dart';
 import '../../features/catalog/catalog_settings_screens.dart';
 import '../../features/catalog/prices_screen.dart';
@@ -115,6 +116,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.lock, builder: (_, _) => const LockScreen()),
       GoRoute(path: Routes.setPin, builder: (_, _) => const SetPinScreen()),
       GoRoute(path: Routes.changePin, builder: (_, _) => const ChangePinScreen()),
+      GoRoute(path: Routes.businessDetails, builder: (_, _) => const BusinessDetailsScreen()),
       GoRoute(path: Routes.locations, builder: (_, _) => const LocationsScreen()),
       GoRoute(path: Routes.employees, builder: (_, _) => const EmployeesScreen()),
       GoRoute(path: Routes.devices, builder: (_, _) => const DevicesScreen()),

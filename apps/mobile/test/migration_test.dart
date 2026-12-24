@@ -7,8 +7,16 @@ import 'package:stock_mobile/core/catalog/catalog.dart';
 import 'package:stock_mobile/core/db/app_database.dart';
 import 'package:stock_mobile/core/stock/stock.dart';
 
-/// Takes away what version 6 added.
+/// Takes away what version 7 added.
+Future<void> dropVersion7(AppDatabase db) async {
+  for (final column in ['city', 'address', 'tin']) {
+    await db.customStatement('ALTER TABLE cached_businesses DROP COLUMN $column');
+  }
+}
+
+/// Takes away what version 6 and later added.
 Future<void> dropVersion6(AppDatabase db) async {
+  await dropVersion7(db);
   for (final table in ['local_payments', 'local_return_lines', 'local_returns', 'local_sale_lines', 'local_sales', 'sale_counters', 'cart_lines', 'carts']) {
     await db.customStatement('DROP TABLE $table');
   }
@@ -115,12 +123,43 @@ void main() {
     addTearDown(v6.close);
     expect((await v6.select(v6.cachedStockBalances).getSingle()).quantityMilli, 5000);
 
-    // The same tables and indexes as on a new phone.
+    // The same tables and indexes as on a new phone; columns added to an old table are written differently.
     Future<List<String>> schema(AppDatabase db) async => [
-      for (final row in await db.customSelect("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY name").get()) row.read<String>('sql'),
+      for (final row in await db
+          .customSelect("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name <> 'cached_businesses' ORDER BY name")
+          .get())
+        row.read<String>('sql'),
     ];
     final fresh = AppDatabase(NativeDatabase.memory());
     addTearDown(fresh.close);
     expect(await schema(v6), await schema(fresh));
+  });
+
+  test('schema 6 → 7 adds the city, address and TIN, and keeps the business and its settings', () async {
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    final dir = await Directory.systemTemp.createTemp('stock-migration');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/stock.sqlite');
+    final v6 = AppDatabase(NativeDatabase(file));
+    await v6.into(v6.cachedBusinesses).insert(
+      CachedBusinessesCompanion.insert(id: 'b1', name: 'Almaz Trading', phone: const Value('+251911223344'), taxName: const Value('VAT'), taxRateBp: const Value(1500)),
+    );
+    await dropVersion7(v6);
+    await v6.customStatement('PRAGMA user_version = 6');
+    await v6.close();
+
+    final v7 = AppDatabase(NativeDatabase(file));
+    addTearDown(v7.close);
+    final business = await v7.select(v7.cachedBusinesses).getSingle();
+    expect((business.name, business.phone, business.taxName, business.taxRateBp), ('Almaz Trading', '+251911223344', 'VAT', 1500));
+    expect((business.city, business.address, business.tin), (null, null, null));
+
+    Future<List<(String, String, bool, String?)>> columns(AppDatabase db) async => [
+      for (final c in await db.customSelect('PRAGMA table_info(cached_businesses)').get())
+        (c.read<String>('name'), c.read<String>('type'), c.read<bool>('notnull'), c.read<String?>('dflt_value')),
+    ];
+    final fresh = AppDatabase(NativeDatabase.memory());
+    addTearDown(fresh.close);
+    expect(await columns(v7), await columns(fresh));
   });
 }

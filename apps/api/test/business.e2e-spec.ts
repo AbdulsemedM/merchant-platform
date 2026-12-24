@@ -80,7 +80,6 @@ describe('Business admin (e2e, real database)', () => {
     expect((await owner.patch(base, { lockAfterMinutes: 10, version: 1 }).expect(412)).body.code).toBe('version_conflict');
     await owner.patch(base, { lockAfterMinutes: 0 }).expect(400);
     await owner.patch(base, { lockAfterMinutes: 61 }).expect(400);
-    await owner.patch(base, { name: 'Renamed' }).expect(400); // only the lock time, for now
 
     const { person: manager } = await join(owner, base, { locations: [{ locationId: shopId, role: 'manager' }] });
     expect((await manager.get(`${base}/access`).expect(200)).body.lockAfterMinutes).toBe(2);
@@ -89,6 +88,30 @@ describe('Business admin (e2e, real database)', () => {
 
     const audit = await owner.get(`${base}/audit?entity=business`).expect(200);
     expect(audit.body.items[0]).toMatchObject({ action: 'business.update', before: { lockAfterMinutes: 5 }, after: { lockAfterMinutes: 2 } });
+  });
+
+  it('lets only an owner change the details on receipts; every phone pulls them', async () => {
+    const { owner, base, shopId } = await ownerWithBusiness();
+    const { body: before } = await owner.patch(base, { lockAfterMinutes: 5 }).expect(200);
+
+    const details = { name: 'Almaz & Sons', city: 'Addis Ababa', address: 'Merkato, Military Tera', tin: '0012345678' };
+    const changed = await owner.patch(base, { ...details, phone: '0911 22 33 44' }).expect(200);
+    expect(changed.body).toEqual({ ...before, ...details, phone: '+251911223344', version: before.version + 1 });
+
+    // Only what is given changes; null removes.
+    const removed = await owner.patch(base, { tin: null }).expect(200);
+    expect(removed.body).toMatchObject({ ...details, phone: '+251911223344', tin: null });
+
+    expect((await owner.patch(base, { phone: '12345' }).expect(400)).body.code).toBe('invalid_phone');
+    expect((await owner.patch(base, { phone: '' }).expect(400)).body.code).toBe('invalid_phone');
+    for (const bad of [{ name: ' ' }, { name: null }, { phone: null }, { address: '' }, { tin: '1'.repeat(21) }]) {
+      await owner.patch(base, bad).expect(400);
+    }
+
+    const { person: manager } = await join(owner, base, { locations: [{ locationId: shopId, role: 'manager' }] });
+    await manager.patch(base, { address: 'Bole' }).expect(403);
+    const pulled = await manager.get(`${base}/sync/business/changes?limit=100`).expect(200);
+    expect(pulled.body.changes.at(-1).data).toMatchObject({ ...details, tin: null });
   });
 
   it('invites a cashier by email, who accepts and gets only their shop', async () => {

@@ -1853,4 +1853,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewWhyRequired => 'Say why it is dismissed.';
+
+  @override
+  String get businessDetailsTitle => 'Business details';
+
+  @override
+  String get businessDetailsHelp => 'These are on the receipts you share.';
+
+  @override
+  String get businessCityLabel => 'City (optional)';
+
+  @override
+  String get businessAddressLabel => 'Address (optional)';
+
+  @override
+  String get businessTinField => 'TIN (optional)';
+
+  @override
+  String get businessTinLabel => 'TIN';
+
+  @override
+  String get businessDetailsSaved => 'Saved. New receipts show it.';
 }

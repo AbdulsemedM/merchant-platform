@@ -1054,5 +1054,12 @@
   "reviewDismissMessage": "It won’t be recorded, and this can’t be undone.",
   "reviewDismissReturns": "{count, plural, =1{Its return is dismissed too.} other{Its {count} returns are dismissed too.}}",
   "@reviewDismissReturns": {"placeholders": {"count": {"type": "int"}}},
-  "reviewWhyRequired": "Say why it is dismissed."
+  "reviewWhyRequired": "Say why it is dismissed.",
+  "businessDetailsTitle": "Business details",
+  "businessDetailsHelp": "These are on the receipts you share.",
+  "businessCityLabel": "City (optional)",
+  "businessAddressLabel": "Address (optional)",
+  "businessTinField": "TIN (optional)",
+  "businessTinLabel": "TIN",
+  "businessDetailsSaved": "Saved. New receipts show it."
 }

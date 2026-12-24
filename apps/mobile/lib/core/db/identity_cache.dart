@@ -40,12 +40,8 @@ class IdentityCache {
       ..where(_db.cachedMemberships.userId.equals(userId))
       ..orderBy([OrderingTerm.asc(_db.cachedMemberships.position)]);
     return [
-      for (final row in await query.get())
-        BusinessSummary(
-          id: row.readTable(_db.cachedBusinesses).id,
-          name: row.readTable(_db.cachedBusinesses).name,
-          phone: row.readTable(_db.cachedBusinesses).phone,
-        ),
+      for (final b in await query.map((row) => row.readTable(_db.cachedBusinesses)).get())
+        BusinessSummary(id: b.id, name: b.name, phone: b.phone, city: b.city, address: b.address, tin: b.tin),
     ];
   }
 
@@ -163,11 +159,24 @@ class IdentityCache {
   Future<void> wipeBusiness(String businessId) =>
       (_db.delete(_db.cachedBusinesses)..where((b) => b.id.equals(businessId))).go();
 
+  /// Stores the details the server just accepted; the business feed brings
+  /// them to the other phones.
+  Future<void> saveBusiness(BusinessSummary business) => _upsertBusiness(business);
+
   // ---- Internals ----
 
   Future<void> _upsertBusiness(BusinessSummary b) => _db
       .into(_db.cachedBusinesses)
-      .insertOnConflictUpdate(CachedBusinessesCompanion.insert(id: b.id, name: b.name, phone: Value(b.phone)));
+      .insertOnConflictUpdate(
+        CachedBusinessesCompanion.insert(
+          id: b.id,
+          name: b.name,
+          phone: Value(b.phone),
+          city: Value(b.city),
+          address: Value(b.address),
+          tin: Value(b.tin),
+        ),
+      );
 
   Future<void> _remember(String userId, BusinessSummary business) async {
     await _upsertBusiness(business);

@@ -180,7 +180,7 @@ All endpoints are in the OpenAPI contract. Errors use one body shape: `{ code, m
 | `GET /me/businesses` | user | Active memberships and pending invitations. |
 | `POST /invitations/:id/accept` | invited user | The email must match. |
 | `GET /businesses/:bid/access` | member | The caller's roles, personal changes, effective permissions per location, and this device's code (`D03`), plus the business's lock time. The app caches it for offline checks. |
-| `PATCH /businesses/:bid` | owner | Business settings; for now only `lockAfterMinutes` (1–60). Takes `version`, so a stale edit gets `412`. |
+| `PATCH /businesses/:bid` | owner | The details on receipts (name, phone, city, address, TIN) and the settings (`lockAfterMinutes`, 1–60; prices and tax in slice 3). Takes `version`, so a stale edit gets `412`. |
 | `GET/POST/PATCH /businesses/:bid/locations` | `locations.manage` | |
 | `GET/POST/PATCH /businesses/:bid/members` | `employees.manage` | Invite, assign, set personal changes, deactivate. |
 | `GET /businesses/:bid/devices`, `POST …/:id/revoke` | `devices.manage` | |

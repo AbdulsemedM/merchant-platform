@@ -500,5 +500,12 @@
   "reviewDismissTitle": "Kun haa kufuu?",
   "reviewDismissMessage": "Hin galmaa’u, kunis deebi’uu hin danda’u.",
   "reviewDismissReturns": "Deebi’aan isaa {count}s ni kufa.",
-  "reviewWhyRequired": "Maaliif akka kufu barreessaa."
+  "reviewWhyRequired": "Maaliif akka kufu barreessaa.",
+  "businessDetailsTitle": "Odeeffannoo daldalaa",
+  "businessDetailsHelp": "Isaan kun nagahee isin qooddan irratti mul’atu.",
+  "businessCityLabel": "Magaalaa (filannoo)",
+  "businessAddressLabel": "Teessoo (filannoo)",
+  "businessTinField": "TIN (filannoo)",
+  "businessTinLabel": "TIN",
+  "businessDetailsSaved": "Kuufameera. Nagahee haaraa irratti mul’ata."
 }

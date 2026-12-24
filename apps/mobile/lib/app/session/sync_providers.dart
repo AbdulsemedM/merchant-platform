@@ -128,13 +128,13 @@ Future<void> _onEvent(Ref ref, SyncService service, SyncEvent event) async {
       await ref.read(sharedPreferencesProvider).setString(_stockPulledKey(accountId), at.toUtc().toIso8601String());
       ref.invalidate(stockPulledAtProvider(accountId));
     case RemoteChangesApplied(:final accountId, entityName: SyncedEntity.business, :final changes) when changes > 0:
-      // The business was renamed elsewhere: the app bar shows the new name.
+      // Its details changed elsewhere: the app bar and receipts show the new ones.
       final selected = ref.read(selectedBusinessProvider);
       if (selected?.id != accountId) return;
       final cached = (await ref.read(identityCacheProvider).businesses(ref.read(accountsProvider).activeUserId ?? ''))
           .where((b) => b.id == accountId)
           .firstOrNull;
-      if (cached != null && cached.name != selected!.name) {
+      if (cached != null && cached != selected) {
         await ref.read(selectedBusinessProvider.notifier).select(cached);
       }
       ref.invalidate(accessProvider);

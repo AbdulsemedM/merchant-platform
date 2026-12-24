@@ -88,6 +88,35 @@ class $CachedBusinessesTable extends CachedBusinesses
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _cityMeta = const VerificationMeta('city');
+  @override
+  late final GeneratedColumn<String> city = GeneratedColumn<String>(
+    'city',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _addressMeta = const VerificationMeta(
+    'address',
+  );
+  @override
+  late final GeneratedColumn<String> address = GeneratedColumn<String>(
+    'address',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tinMeta = const VerificationMeta('tin');
+  @override
+  late final GeneratedColumn<String> tin = GeneratedColumn<String>(
+    'tin',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -97,6 +126,9 @@ class $CachedBusinessesTable extends CachedBusinesses
     taxName,
     taxRateBp,
     taxIncluded,
+    city,
+    address,
+    tin,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -159,6 +191,24 @@ class $CachedBusinessesTable extends CachedBusinesses
         ),
       );
     }
+    if (data.containsKey('city')) {
+      context.handle(
+        _cityMeta,
+        city.isAcceptableOrUnknown(data['city']!, _cityMeta),
+      );
+    }
+    if (data.containsKey('address')) {
+      context.handle(
+        _addressMeta,
+        address.isAcceptableOrUnknown(data['address']!, _addressMeta),
+      );
+    }
+    if (data.containsKey('tin')) {
+      context.handle(
+        _tinMeta,
+        tin.isAcceptableOrUnknown(data['tin']!, _tinMeta),
+      );
+    }
     return context;
   }
 
@@ -196,6 +246,18 @@ class $CachedBusinessesTable extends CachedBusinesses
         DriftSqlType.bool,
         data['${effectivePrefix}tax_included'],
       )!,
+      city: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}city'],
+      ),
+      address: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}address'],
+      ),
+      tin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tin'],
+      ),
     );
   }
 
@@ -218,6 +280,11 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
   final String? taxName;
   final int? taxRateBp;
   final bool taxIncluded;
+
+  /// On receipts when set (schema 7, slice 5 spec §3.4).
+  final String? city;
+  final String? address;
+  final String? tin;
   const BusinessRow({
     required this.id,
     required this.name,
@@ -226,6 +293,9 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
     this.taxName,
     this.taxRateBp,
     required this.taxIncluded,
+    this.city,
+    this.address,
+    this.tin,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -243,6 +313,15 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
       map['tax_rate_bp'] = Variable<int>(taxRateBp);
     }
     map['tax_included'] = Variable<bool>(taxIncluded);
+    if (!nullToAbsent || city != null) {
+      map['city'] = Variable<String>(city);
+    }
+    if (!nullToAbsent || address != null) {
+      map['address'] = Variable<String>(address);
+    }
+    if (!nullToAbsent || tin != null) {
+      map['tin'] = Variable<String>(tin);
+    }
     return map;
   }
 
@@ -261,6 +340,11 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
           ? const Value.absent()
           : Value(taxRateBp),
       taxIncluded: Value(taxIncluded),
+      city: city == null && nullToAbsent ? const Value.absent() : Value(city),
+      address: address == null && nullToAbsent
+          ? const Value.absent()
+          : Value(address),
+      tin: tin == null && nullToAbsent ? const Value.absent() : Value(tin),
     );
   }
 
@@ -277,6 +361,9 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
       taxName: serializer.fromJson<String?>(json['taxName']),
       taxRateBp: serializer.fromJson<int?>(json['taxRateBp']),
       taxIncluded: serializer.fromJson<bool>(json['taxIncluded']),
+      city: serializer.fromJson<String?>(json['city']),
+      address: serializer.fromJson<String?>(json['address']),
+      tin: serializer.fromJson<String?>(json['tin']),
     );
   }
   @override
@@ -290,6 +377,9 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
       'taxName': serializer.toJson<String?>(taxName),
       'taxRateBp': serializer.toJson<int?>(taxRateBp),
       'taxIncluded': serializer.toJson<bool>(taxIncluded),
+      'city': serializer.toJson<String?>(city),
+      'address': serializer.toJson<String?>(address),
+      'tin': serializer.toJson<String?>(tin),
     };
   }
 
@@ -301,6 +391,9 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
     Value<String?> taxName = const Value.absent(),
     Value<int?> taxRateBp = const Value.absent(),
     bool? taxIncluded,
+    Value<String?> city = const Value.absent(),
+    Value<String?> address = const Value.absent(),
+    Value<String?> tin = const Value.absent(),
   }) => BusinessRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -309,6 +402,9 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
     taxName: taxName.present ? taxName.value : this.taxName,
     taxRateBp: taxRateBp.present ? taxRateBp.value : this.taxRateBp,
     taxIncluded: taxIncluded ?? this.taxIncluded,
+    city: city.present ? city.value : this.city,
+    address: address.present ? address.value : this.address,
+    tin: tin.present ? tin.value : this.tin,
   );
   BusinessRow copyWithCompanion(CachedBusinessesCompanion data) {
     return BusinessRow(
@@ -323,6 +419,9 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
       taxIncluded: data.taxIncluded.present
           ? data.taxIncluded.value
           : this.taxIncluded,
+      city: data.city.present ? data.city.value : this.city,
+      address: data.address.present ? data.address.value : this.address,
+      tin: data.tin.present ? data.tin.value : this.tin,
     );
   }
 
@@ -335,7 +434,10 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
           ..write('pricesPerLocation: $pricesPerLocation, ')
           ..write('taxName: $taxName, ')
           ..write('taxRateBp: $taxRateBp, ')
-          ..write('taxIncluded: $taxIncluded')
+          ..write('taxIncluded: $taxIncluded, ')
+          ..write('city: $city, ')
+          ..write('address: $address, ')
+          ..write('tin: $tin')
           ..write(')'))
         .toString();
   }
@@ -349,6 +451,9 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
     taxName,
     taxRateBp,
     taxIncluded,
+    city,
+    address,
+    tin,
   );
   @override
   bool operator ==(Object other) =>
@@ -360,7 +465,10 @@ class BusinessRow extends DataClass implements Insertable<BusinessRow> {
           other.pricesPerLocation == this.pricesPerLocation &&
           other.taxName == this.taxName &&
           other.taxRateBp == this.taxRateBp &&
-          other.taxIncluded == this.taxIncluded);
+          other.taxIncluded == this.taxIncluded &&
+          other.city == this.city &&
+          other.address == this.address &&
+          other.tin == this.tin);
 }
 
 class CachedBusinessesCompanion extends UpdateCompanion<BusinessRow> {
@@ -371,6 +479,9 @@ class CachedBusinessesCompanion extends UpdateCompanion<BusinessRow> {
   final Value<String?> taxName;
   final Value<int?> taxRateBp;
   final Value<bool> taxIncluded;
+  final Value<String?> city;
+  final Value<String?> address;
+  final Value<String?> tin;
   final Value<int> rowid;
   const CachedBusinessesCompanion({
     this.id = const Value.absent(),
@@ -380,6 +491,9 @@ class CachedBusinessesCompanion extends UpdateCompanion<BusinessRow> {
     this.taxName = const Value.absent(),
     this.taxRateBp = const Value.absent(),
     this.taxIncluded = const Value.absent(),
+    this.city = const Value.absent(),
+    this.address = const Value.absent(),
+    this.tin = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CachedBusinessesCompanion.insert({
@@ -390,6 +504,9 @@ class CachedBusinessesCompanion extends UpdateCompanion<BusinessRow> {
     this.taxName = const Value.absent(),
     this.taxRateBp = const Value.absent(),
     this.taxIncluded = const Value.absent(),
+    this.city = const Value.absent(),
+    this.address = const Value.absent(),
+    this.tin = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name);
@@ -401,6 +518,9 @@ class CachedBusinessesCompanion extends UpdateCompanion<BusinessRow> {
     Expression<String>? taxName,
     Expression<int>? taxRateBp,
     Expression<bool>? taxIncluded,
+    Expression<String>? city,
+    Expression<String>? address,
+    Expression<String>? tin,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -411,6 +531,9 @@ class CachedBusinessesCompanion extends UpdateCompanion<BusinessRow> {
       if (taxName != null) 'tax_name': taxName,
       if (taxRateBp != null) 'tax_rate_bp': taxRateBp,
       if (taxIncluded != null) 'tax_included': taxIncluded,
+      if (city != null) 'city': city,
+      if (address != null) 'address': address,
+      if (tin != null) 'tin': tin,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -423,6 +546,9 @@ class CachedBusinessesCompanion extends UpdateCompanion<BusinessRow> {
     Value<String?>? taxName,
     Value<int?>? taxRateBp,
     Value<bool>? taxIncluded,
+    Value<String?>? city,
+    Value<String?>? address,
+    Value<String?>? tin,
     Value<int>? rowid,
   }) {
     return CachedBusinessesCompanion(
@@ -433,6 +559,9 @@ class CachedBusinessesCompanion extends UpdateCompanion<BusinessRow> {
       taxName: taxName ?? this.taxName,
       taxRateBp: taxRateBp ?? this.taxRateBp,
       taxIncluded: taxIncluded ?? this.taxIncluded,
+      city: city ?? this.city,
+      address: address ?? this.address,
+      tin: tin ?? this.tin,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -461,6 +590,15 @@ class CachedBusinessesCompanion extends UpdateCompanion<BusinessRow> {
     if (taxIncluded.present) {
       map['tax_included'] = Variable<bool>(taxIncluded.value);
     }
+    if (city.present) {
+      map['city'] = Variable<String>(city.value);
+    }
+    if (address.present) {
+      map['address'] = Variable<String>(address.value);
+    }
+    if (tin.present) {
+      map['tin'] = Variable<String>(tin.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -477,6 +615,9 @@ class CachedBusinessesCompanion extends UpdateCompanion<BusinessRow> {
           ..write('taxName: $taxName, ')
           ..write('taxRateBp: $taxRateBp, ')
           ..write('taxIncluded: $taxIncluded, ')
+          ..write('city: $city, ')
+          ..write('address: $address, ')
+          ..write('tin: $tin, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -11343,6 +11484,9 @@ typedef $$CachedBusinessesTableCreateCompanionBuilder =
       Value<String?> taxName,
       Value<int?> taxRateBp,
       Value<bool> taxIncluded,
+      Value<String?> city,
+      Value<String?> address,
+      Value<String?> tin,
       Value<int> rowid,
     });
 typedef $$CachedBusinessesTableUpdateCompanionBuilder =
@@ -11354,6 +11498,9 @@ typedef $$CachedBusinessesTableUpdateCompanionBuilder =
       Value<String?> taxName,
       Value<int?> taxRateBp,
       Value<bool> taxIncluded,
+      Value<String?> city,
+      Value<String?> address,
+      Value<String?> tin,
       Value<int> rowid,
     });
 
@@ -11697,6 +11844,21 @@ class $$CachedBusinessesTableFilterComposer
 
   ColumnFilters<bool> get taxIncluded => $composableBuilder(
     column: $table.taxIncluded,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get city => $composableBuilder(
+    column: $table.city,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get address => $composableBuilder(
+    column: $table.address,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tin => $composableBuilder(
+    column: $table.tin,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12069,6 +12231,21 @@ class $$CachedBusinessesTableOrderingComposer
     column: $table.taxIncluded,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get city => $composableBuilder(
+    column: $table.city,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get address => $composableBuilder(
+    column: $table.address,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tin => $composableBuilder(
+    column: $table.tin,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CachedBusinessesTableAnnotationComposer
@@ -12104,6 +12281,15 @@ class $$CachedBusinessesTableAnnotationComposer
     column: $table.taxIncluded,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get city =>
+      $composableBuilder(column: $table.city, builder: (column) => column);
+
+  GeneratedColumn<String> get address =>
+      $composableBuilder(column: $table.address, builder: (column) => column);
+
+  GeneratedColumn<String> get tin =>
+      $composableBuilder(column: $table.tin, builder: (column) => column);
 
   Expression<T> cachedMembershipsRefs<T extends Object>(
     Expression<T> Function($$CachedMembershipsTableAnnotationComposer a) f,
@@ -12486,6 +12672,9 @@ class $$CachedBusinessesTableTableManager
                 Value<String?> taxName = const Value.absent(),
                 Value<int?> taxRateBp = const Value.absent(),
                 Value<bool> taxIncluded = const Value.absent(),
+                Value<String?> city = const Value.absent(),
+                Value<String?> address = const Value.absent(),
+                Value<String?> tin = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CachedBusinessesCompanion(
                 id: id,
@@ -12495,6 +12684,9 @@ class $$CachedBusinessesTableTableManager
                 taxName: taxName,
                 taxRateBp: taxRateBp,
                 taxIncluded: taxIncluded,
+                city: city,
+                address: address,
+                tin: tin,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -12506,6 +12698,9 @@ class $$CachedBusinessesTableTableManager
                 Value<String?> taxName = const Value.absent(),
                 Value<int?> taxRateBp = const Value.absent(),
                 Value<bool> taxIncluded = const Value.absent(),
+                Value<String?> city = const Value.absent(),
+                Value<String?> address = const Value.absent(),
+                Value<String?> tin = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CachedBusinessesCompanion.insert(
                 id: id,
@@ -12515,6 +12710,9 @@ class $$CachedBusinessesTableTableManager
                 taxName: taxName,
                 taxRateBp: taxRateBp,
                 taxIncluded: taxIncluded,
+                city: city,
+                address: address,
+                tin: tin,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

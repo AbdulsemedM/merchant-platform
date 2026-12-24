@@ -1715,4 +1715,25 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get reviewWhyRequired => 'ለምን ውድቅ እንደሚደረግ ይጻፉ።';
+
+  @override
+  String get businessDetailsTitle => 'የንግዱ ዝርዝሮች';
+
+  @override
+  String get businessDetailsHelp => 'እነዚህ በሚያጋሯቸው ደረሰኞች ላይ ይታያሉ።';
+
+  @override
+  String get businessCityLabel => 'ከተማ (አማራጭ)';
+
+  @override
+  String get businessAddressLabel => 'አድራሻ (አማራጭ)';
+
+  @override
+  String get businessTinField => 'የግብር ከፋይ መለያ ቁጥር፣ TIN (አማራጭ)';
+
+  @override
+  String get businessTinLabel => 'TIN';
+
+  @override
+  String get businessDetailsSaved => 'ተቀምጧል። አዳዲስ ደረሰኞች ላይ ይታያል።';
 }

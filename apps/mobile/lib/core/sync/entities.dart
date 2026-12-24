@@ -270,7 +270,7 @@ Future<int> nextPosition(AppDatabase db, String businessId) async {
   return (max ?? -1) + 1;
 }
 
-/// Writes the pulled business row: its name and phone in `cached_businesses`,
+/// Writes the pulled business row: its details and settings in `cached_businesses`,
 /// its lock time in everyone's cached access.
 class BusinessAdapter extends SyncEntityAdapter {
   const BusinessAdapter(this._db);
@@ -284,7 +284,13 @@ class BusinessAdapter extends SyncEntityAdapter {
       if (change.type != RemoteChangeType.upsert || data == null) continue;
       final id = change.entityId;
       await (_db.update(_db.cachedBusinesses)..where((b) => b.id.equals(id))).write(
-        CachedBusinessesCompanion(name: Value(data['name']! as String), phone: Value(data['phone'] as String?)),
+        CachedBusinessesCompanion(
+          name: Value(data['name']! as String),
+          phone: Value(data['phone'] as String?),
+          city: Value(data['city'] as String?),
+          address: Value(data['address'] as String?),
+          tin: Value(data['tin'] as String?),
+        ),
       );
       // Older feed rows have no price or tax settings: they mean the defaults.
       final tax = data['tax'];

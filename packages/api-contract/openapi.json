@@ -1947,6 +1947,33 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "phone": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "city": {
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "address": {
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "tin": {
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
+                  },
                   "lockAfterMinutes": {
                     "type": "integer",
                     "minimum": 1,
@@ -2088,7 +2115,7 @@
             }
           },
           "400": {
-            "description": "invalid_idempotency_key or invalid_if_match",
+            "description": "invalid_phone\n\ninvalid_idempotency_key or invalid_if_match",
             "content": {
               "application/json": {
                 "schema": {
