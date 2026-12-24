@@ -360,8 +360,8 @@
       }
     }
   },
-  "syncFailedCount": "{count, plural, =1{1 change was not accepted} other{{count} changes were not accepted}}",
-  "@syncFailedCount": {
+  "syncAttention": "{count, plural, =1{1 change needs your attention} other{{count} changes need your attention}}",
+  "@syncAttention": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -369,6 +369,7 @@
     }
   },
   "syncWaitingTitle": "Waiting to be sent",
+  "syncChooseTitle": "Choose which stays",
   "syncFailedTitle": "Not accepted",
   "syncNowAction": "Sync now",
   "syncDiscardAction": "Discard",

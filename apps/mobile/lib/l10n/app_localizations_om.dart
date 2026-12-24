@@ -615,12 +615,15 @@ class AppLocalizationsOm extends AppLocalizations {
   }
 
   @override
-  String syncFailedCount(int count) {
-    return 'Jijjiiramni $count hin fudhatamne';
+  String syncAttention(int count) {
+    return 'Jijjiiramni $count murtoo keessan barbaada';
   }
 
   @override
   String get syncWaitingTitle => 'Erguuf kan eegaa jiru';
+
+  @override
+  String get syncChooseTitle => 'Isa turu filadhaa';
 
   @override
   String get syncFailedTitle => 'Kan hin fudhatamne';

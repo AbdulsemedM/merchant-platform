@@ -67,8 +67,8 @@ class SyncNotices extends ConsumerWidget {
 }
 
 /// Home's sync indicator (slice 2 spec §8): nothing when everything is sent,
-/// how many changes are waiting, or a warning when one was not accepted or
-/// nobody can send them. Opens the sync screen.
+/// how many changes are waiting, or a warning when one needs the person
+/// (refused, or changed by someone else too) or nobody can send them. Opens the sync screen.
 class SyncIndicator extends ConsumerWidget {
   const SyncIndicator({super.key});
 
@@ -83,7 +83,7 @@ class SyncIndicator extends ConsumerWidget {
 
     final business = ref.watch(selectedBusinessProvider)?.name ?? '';
     final (icon, text, color) = switch (status) {
-      _ when failed > 0 => (Icons.error_outline, l10n.syncFailedCount(failed), theme.colorScheme.error),
+      _ when failed > 0 => (Icons.error_outline, l10n.syncAttention(failed), theme.colorScheme.error),
       _ when status.authenticationRequired => (Icons.login, l10n.syncSignInToSend(waiting, business), theme.colorScheme.error),
       _ => (Icons.cloud_upload_outlined, l10n.syncWaiting(waiting), theme.colorScheme.primary),
     };

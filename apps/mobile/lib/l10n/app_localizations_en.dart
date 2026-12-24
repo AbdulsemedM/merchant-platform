@@ -625,18 +625,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String syncFailedCount(int count) {
+  String syncAttention(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count changes were not accepted',
-      one: '1 change was not accepted',
+      other: '$count changes need your attention',
+      one: '1 change needs your attention',
     );
     return '$_temp0';
   }
 
   @override
   String get syncWaitingTitle => 'Waiting to be sent';
+
+  @override
+  String get syncChooseTitle => 'Choose which stays';
 
   @override
   String get syncFailedTitle => 'Not accepted';

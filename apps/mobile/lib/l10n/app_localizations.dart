@@ -1174,17 +1174,23 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 change waiting to be sent} other{{count} changes waiting to be sent}}'**
   String syncWaiting(int count);
 
-  /// No description provided for @syncFailedCount.
+  /// No description provided for @syncAttention.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 change was not accepted} other{{count} changes were not accepted}}'**
-  String syncFailedCount(int count);
+  /// **'{count, plural, =1{1 change needs your attention} other{{count} changes need your attention}}'**
+  String syncAttention(int count);
 
   /// No description provided for @syncWaitingTitle.
   ///
   /// In en, this message translates to:
   /// **'Waiting to be sent'**
   String get syncWaitingTitle;
+
+  /// No description provided for @syncChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which stays'**
+  String get syncChooseTitle;
 
   /// No description provided for @syncFailedTitle.
   ///

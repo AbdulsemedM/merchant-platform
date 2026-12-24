@@ -9,6 +9,7 @@ import 'package:stock_mobile/l10n/app_localizations.dart';
 import 'package:synclane/synclane.dart';
 import 'package:synclane_drift/synclane_drift.dart';
 
+import 'sales_helpers.dart' show textOf;
 import 'test_app.dart';
 
 // Slice 2 acceptance criteria on the phone (spec §10): 1, 3, 5, 6, 8, 9.
@@ -167,8 +168,11 @@ void main() {
     expect(api.locationList, hasLength(1));
 
     await backHome(tester);
-    expect(find.text('1 change was not accepted'), findsOneWidget);
+    expect(find.text('1 change needs your attention'), findsOneWidget);
     await tap(tester, 'sync-indicator');
+    expect(textOf(tester, 'sync-state'), '1 change needs your attention', reason: 'not "0 changes waiting"');
+    expect(find.text('Not accepted'), findsOneWidget);
+    expect(find.text('Choose which stays'), findsNothing);
     expect(find.text('Add location Back store'), findsOneWidget);
     expect(find.textContaining("You don't have permission to do this."), findsOneWidget);
     expect(find.textContaining('Almaz'), findsOneWidget, reason: 'who made it');
