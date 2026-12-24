@@ -1,0 +1,1935 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6a6dae5c-1921-48f3-9917-a889f0269744",
+  "prevIds": [
+    "09bc60bf-fd02-40f7-8fae-7f77da747aa0"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_balances"
+      ],
+      "writes": [
+        "s|tbl|public.stock_balances",
+        "n|tbl|public.stock_balances",
+        "e|tbl|public.stock_balances",
+        "n|rel|public.stock_balances",
+        "n|type|public.stock_balances",
+        "n|rel|public.stock_balances_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_count_lines"
+      ],
+      "writes": [
+        "s|tbl|public.stock_count_lines",
+        "n|tbl|public.stock_count_lines",
+        "e|tbl|public.stock_count_lines",
+        "n|rel|public.stock_count_lines",
+        "n|type|public.stock_count_lines",
+        "n|rel|public.stock_count_lines_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_counts"
+      ],
+      "writes": [
+        "s|tbl|public.stock_counts",
+        "n|tbl|public.stock_counts",
+        "e|tbl|public.stock_counts",
+        "n|rel|public.stock_counts",
+        "n|type|public.stock_counts",
+        "n|rel|public.stock_counts_pkey",
+        "n|rel|public.stock_counts_business_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|tbl|public.stock_movements",
+        "n|tbl|public.stock_movements",
+        "e|tbl|public.stock_movements",
+        "n|rel|public.stock_movements",
+        "n|type|public.stock_movements",
+        "n|rel|public.stock_movements_pkey",
+        "n|rel|public.stock_movements_business_id_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "products",
+        "low_stock_milli"
+      ],
+      "writes": [
+        "s|col|public.products.low_stock_milli",
+        "n|col|public.products.low_stock_milli",
+        "e|col|public.products.low_stock_milli"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "stock_movements",
+        "stock_movements_opening_key"
+      ],
+      "writes": [
+        "s|idx|public.stock_movements_opening_key",
+        "n|idx|public.stock_movements_opening_key",
+        "e|idx|public.stock_movements_opening_key",
+        "n|rel|public.stock_movements_opening_key"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|col|public.stock_movements.location_id",
+        "n|col|public.stock_movements.product_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "stock_movements",
+        "stock_movements_history_idx"
+      ],
+      "writes": [
+        "s|idx|public.stock_movements_history_idx",
+        "n|idx|public.stock_movements_history_idx",
+        "e|idx|public.stock_movements_history_idx",
+        "n|rel|public.stock_movements_history_idx"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|col|public.stock_movements.location_id",
+        "n|col|public.stock_movements.product_id",
+        "n|col|public.stock_movements.created_at"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_balances"
+      ],
+      "writes": [
+        "s|fk|public.stock_balances.stock_balances_business_id_businesses_id_fkey",
+        "n|fk|public.stock_balances.stock_balances_business_id_businesses_id_fkey",
+        "e|fk|public.stock_balances.stock_balances_business_id_businesses_id_fkey",
+        "n|con|public.stock_balances.stock_balances_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_balances",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.stock_balances.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_balances"
+      ],
+      "writes": [
+        "s|fk|public.stock_balances.stock_balances_location_fkey",
+        "n|fk|public.stock_balances.stock_balances_location_fkey",
+        "e|fk|public.stock_balances.stock_balances_location_fkey",
+        "n|con|public.stock_balances.stock_balances_location_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_balances",
+        "n|sch|public",
+        "n|tbl|public.locations",
+        "n|sch|public",
+        "n|col|public.stock_balances.business_id",
+        "n|col|public.stock_balances.location_id",
+        "n|col|public.locations.business_id",
+        "n|col|public.locations.id",
+        "e|uniqueness|public.locations.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_balances"
+      ],
+      "writes": [
+        "s|fk|public.stock_balances.stock_balances_product_fkey",
+        "n|fk|public.stock_balances.stock_balances_product_fkey",
+        "e|fk|public.stock_balances.stock_balances_product_fkey",
+        "n|con|public.stock_balances.stock_balances_product_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_balances",
+        "n|sch|public",
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.stock_balances.business_id",
+        "n|col|public.stock_balances.product_id",
+        "n|col|public.products.business_id",
+        "n|col|public.products.id",
+        "e|uniqueness|public.products.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_count_lines"
+      ],
+      "writes": [
+        "s|fk|public.stock_count_lines.stock_count_lines_business_id_businesses_id_fkey",
+        "n|fk|public.stock_count_lines.stock_count_lines_business_id_businesses_id_fkey",
+        "e|fk|public.stock_count_lines.stock_count_lines_business_id_businesses_id_fkey",
+        "n|con|public.stock_count_lines.stock_count_lines_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_count_lines",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.stock_count_lines.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_count_lines"
+      ],
+      "writes": [
+        "s|fk|public.stock_count_lines.stock_count_lines_count_fkey",
+        "n|fk|public.stock_count_lines.stock_count_lines_count_fkey",
+        "e|fk|public.stock_count_lines.stock_count_lines_count_fkey",
+        "n|con|public.stock_count_lines.stock_count_lines_count_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_count_lines",
+        "n|sch|public",
+        "n|tbl|public.stock_counts",
+        "n|sch|public",
+        "n|col|public.stock_count_lines.business_id",
+        "n|col|public.stock_count_lines.count_id",
+        "n|col|public.stock_counts.business_id",
+        "n|col|public.stock_counts.id",
+        "e|uniqueness|public.stock_counts.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_count_lines"
+      ],
+      "writes": [
+        "s|fk|public.stock_count_lines.stock_count_lines_product_fkey",
+        "n|fk|public.stock_count_lines.stock_count_lines_product_fkey",
+        "e|fk|public.stock_count_lines.stock_count_lines_product_fkey",
+        "n|con|public.stock_count_lines.stock_count_lines_product_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_count_lines",
+        "n|sch|public",
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.stock_count_lines.business_id",
+        "n|col|public.stock_count_lines.product_id",
+        "n|col|public.products.business_id",
+        "n|col|public.products.id",
+        "e|uniqueness|public.products.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_counts"
+      ],
+      "writes": [
+        "s|fk|public.stock_counts.stock_counts_business_id_businesses_id_fkey",
+        "n|fk|public.stock_counts.stock_counts_business_id_businesses_id_fkey",
+        "e|fk|public.stock_counts.stock_counts_business_id_businesses_id_fkey",
+        "n|con|public.stock_counts.stock_counts_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_counts",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.stock_counts.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_counts"
+      ],
+      "writes": [
+        "s|fk|public.stock_counts.stock_counts_actor_user_id_users_id_fkey",
+        "n|fk|public.stock_counts.stock_counts_actor_user_id_users_id_fkey",
+        "e|fk|public.stock_counts.stock_counts_actor_user_id_users_id_fkey",
+        "n|con|public.stock_counts.stock_counts_actor_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_counts",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.stock_counts.actor_user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_counts"
+      ],
+      "writes": [
+        "s|fk|public.stock_counts.stock_counts_device_id_devices_id_fkey",
+        "n|fk|public.stock_counts.stock_counts_device_id_devices_id_fkey",
+        "e|fk|public.stock_counts.stock_counts_device_id_devices_id_fkey",
+        "n|con|public.stock_counts.stock_counts_device_id_devices_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_counts",
+        "n|sch|public",
+        "n|tbl|public.devices",
+        "n|sch|public",
+        "n|col|public.stock_counts.device_id",
+        "n|col|public.devices.id",
+        "e|uniqueness|public.devices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_counts"
+      ],
+      "writes": [
+        "s|fk|public.stock_counts.stock_counts_location_fkey",
+        "n|fk|public.stock_counts.stock_counts_location_fkey",
+        "e|fk|public.stock_counts.stock_counts_location_fkey",
+        "n|con|public.stock_counts.stock_counts_location_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_counts",
+        "n|sch|public",
+        "n|tbl|public.locations",
+        "n|sch|public",
+        "n|col|public.stock_counts.business_id",
+        "n|col|public.stock_counts.location_id",
+        "n|col|public.locations.business_id",
+        "n|col|public.locations.id",
+        "e|uniqueness|public.locations.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|fk|public.stock_movements.stock_movements_business_id_businesses_id_fkey",
+        "n|fk|public.stock_movements.stock_movements_business_id_businesses_id_fkey",
+        "e|fk|public.stock_movements.stock_movements_business_id_businesses_id_fkey",
+        "n|con|public.stock_movements.stock_movements_business_id_businesses_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|tbl|public.businesses",
+        "n|sch|public",
+        "n|col|public.stock_movements.business_id",
+        "n|col|public.businesses.id",
+        "e|uniqueness|public.businesses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|fk|public.stock_movements.stock_movements_actor_user_id_users_id_fkey",
+        "n|fk|public.stock_movements.stock_movements_actor_user_id_users_id_fkey",
+        "e|fk|public.stock_movements.stock_movements_actor_user_id_users_id_fkey",
+        "n|con|public.stock_movements.stock_movements_actor_user_id_users_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.stock_movements.actor_user_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|fk|public.stock_movements.stock_movements_device_id_devices_id_fkey",
+        "n|fk|public.stock_movements.stock_movements_device_id_devices_id_fkey",
+        "e|fk|public.stock_movements.stock_movements_device_id_devices_id_fkey",
+        "n|con|public.stock_movements.stock_movements_device_id_devices_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|tbl|public.devices",
+        "n|sch|public",
+        "n|col|public.stock_movements.device_id",
+        "n|col|public.devices.id",
+        "e|uniqueness|public.devices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|fk|public.stock_movements.stock_movements_location_fkey",
+        "n|fk|public.stock_movements.stock_movements_location_fkey",
+        "e|fk|public.stock_movements.stock_movements_location_fkey",
+        "n|con|public.stock_movements.stock_movements_location_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|tbl|public.locations",
+        "n|sch|public",
+        "n|col|public.stock_movements.business_id",
+        "n|col|public.stock_movements.location_id",
+        "n|col|public.locations.business_id",
+        "n|col|public.locations.id",
+        "e|uniqueness|public.locations.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|fk|public.stock_movements.stock_movements_product_fkey",
+        "n|fk|public.stock_movements.stock_movements_product_fkey",
+        "e|fk|public.stock_movements.stock_movements_product_fkey",
+        "n|con|public.stock_movements.stock_movements_product_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.stock_movements.business_id",
+        "n|col|public.stock_movements.product_id",
+        "n|col|public.products.business_id",
+        "n|col|public.products.id",
+        "e|uniqueness|public.products.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|fk|public.stock_movements.stock_movements_unit_fkey",
+        "n|fk|public.stock_movements.stock_movements_unit_fkey",
+        "e|fk|public.stock_movements.stock_movements_unit_fkey",
+        "n|con|public.stock_movements.stock_movements_unit_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|tbl|public.product_units",
+        "n|sch|public",
+        "n|col|public.stock_movements.business_id",
+        "n|col|public.stock_movements.product_unit_id",
+        "n|col|public.product_units.business_id",
+        "n|col|public.product_units.id",
+        "e|uniqueness|public.product_units.business_id.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "stock_movements"
+      ],
+      "writes": [
+        "s|fk|public.stock_movements.stock_movements_count_fkey",
+        "n|fk|public.stock_movements.stock_movements_count_fkey",
+        "e|fk|public.stock_movements.stock_movements_count_fkey",
+        "n|con|public.stock_movements.stock_movements_count_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.stock_movements",
+        "n|sch|public",
+        "n|tbl|public.stock_counts",
+        "n|sch|public",
+        "n|col|public.stock_movements.business_id",
+        "n|col|public.stock_movements.count_id",
+        "n|col|public.stock_counts.business_id",
+        "n|col|public.stock_counts.id",
+        "e|uniqueness|public.stock_counts.business_id.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "products"
+      ],
+      "writes": [
+        "s|ck|public.products.products_low_stock",
+        "n|ck|public.products.products_low_stock",
+        "e|ck|public.products.products_low_stock",
+        "n|con|public.products.products_low_stock"
+      ],
+      "reads": [
+        "n|tbl|public.products",
+        "n|sch|public",
+        "n|col|public.products.low_stock_milli"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "stock_balances",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "stock_count_lines",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "stock_counts",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "stock_movements",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "low_stock_milli",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_balances",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_balances",
+        "name": "location_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_balances",
+        "name": "product_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_balances",
+        "name": "quantity_milli",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_balances",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_balances",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "count_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "product_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "counted_milli",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "expected_milli",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "product_unit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "entered_milli",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "location_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "category_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "actor_user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "started_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "finished_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "business_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "location_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "product_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "quantity_milli",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "product_unit_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "unit_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "unit_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "factor_milli",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "entered_milli",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "unit_cost_santim",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "count_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "balance_version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "actor_user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "device_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "occurred_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_opening_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "location_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "product_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"kind\" = 'opening'",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_history_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "location_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "product_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_balances",
+        "name": "stock_balances_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_balances",
+        "name": "stock_balances_location_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "location_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "locations",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_balances",
+        "name": "stock_balances_product_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "product_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "products",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "stock_count_lines_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "stock_count_lines_count_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "count_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "stock_counts",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "stock_count_lines_product_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "product_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "products",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "stock_counts_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "stock_counts_actor_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "stock_counts_device_id_devices_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "device_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "devices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "stock_counts_location_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "location_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "locations",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_business_id_businesses_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "business_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "businesses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_actor_user_id_users_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "actor_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_device_id_devices_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "device_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "devices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_location_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "location_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "locations",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_product_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "product_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "products",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_unit_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "product_unit_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "product_units",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_count_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "count_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "stock_counts",
+        "columnsTo": [
+          "business_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_balances",
+        "name": "stock_balances_pkey",
+        "columns": [
+          "location_id",
+          "product_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "stock_count_lines_pkey",
+        "columns": [
+          "count_id",
+          "product_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "stock_counts_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "stock_counts_business_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_business_id_key",
+        "nameExplicit": true,
+        "columns": [
+          "business_id",
+          "id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "products",
+        "name": "products_low_stock",
+        "value": "\"low_stock_milli\" is null or \"low_stock_milli\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_count_lines",
+        "name": "stock_count_lines_counted",
+        "value": "\"counted_milli\" >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_counts",
+        "name": "stock_counts_scope",
+        "value": "\"scope\" in ('all', 'category', 'picked')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_kind",
+        "value": "\"kind\" in ('opening', 'adjustment', 'count')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_nonzero",
+        "value": "\"quantity_milli\" <> 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_unit_named",
+        "value": "(\"unit_key\" is null) <> (\"unit_name\" is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_reason",
+        "value": "(\"kind\" = 'adjustment') = (\"reason\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_cost",
+        "value": "\"unit_cost_santim\" is null or (\"kind\" = 'opening' and \"unit_cost_santim\" >= 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "stock_movements",
+        "name": "stock_movements_count",
+        "value": "(\"kind\" = 'count') = (\"count_id\" is not null)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

@@ -43,6 +43,8 @@ export const products = pgTable(
     code: text('code'),
     /** Left out of the business's tax, when it has one (slice 3 spec §4.11). */
     taxExempt: boolean('tax_exempt').notNull().default(false),
+    /** Below this, in base thousandths, the product is low at a location (slice 4 spec §3.4). */
+    lowStockMilli: bigint('low_stock_milli', { mode: 'number' }),
     archivedAt: tstz('archived_at'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -59,6 +61,7 @@ export const products = pgTable(
     }),
     check('products_name_present', sql`length(btrim(${t.name})) > 0`),
     check('products_code_format', sql`${t.code} ~ '^[A-Z0-9-]{1,20}$'`),
+    check('products_low_stock', sql`${t.lowStockMilli} is null or ${t.lowStockMilli} >= 0`),
   ],
 );
 

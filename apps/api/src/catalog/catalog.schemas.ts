@@ -42,6 +42,8 @@ export const createProductSchema = z.strictObject({
   categoryId: z.uuid().nullable().optional(),
   code: code.nullable().optional(),
   taxExempt: z.boolean().default(false),
+  /** Low below this, in thousandths of the base unit (slice 4 spec §3.4). */
+  lowStockMilli: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).nullable().optional(),
   units,
 });
 export type CreateProductBody = z.infer<typeof createProductSchema>;
@@ -51,6 +53,7 @@ export const updateProductSchema = z.strictObject({
   categoryId: z.uuid().nullable().optional(),
   code: code.nullable().optional(),
   taxExempt: z.boolean().optional(),
+  lowStockMilli: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).nullable().optional(),
   archived: z.boolean().optional(),
   /** Every unit the product has, new ones included. A unit is archived, never left out (§4.2). */
   units: units.optional(),
@@ -73,6 +76,7 @@ export const productResponse = z.object({
   categoryId: z.uuid().nullable(),
   code: z.string().nullable(),
   taxExempt: z.boolean(),
+  lowStockMilli: z.number().int().nullable(),
   archived: z.boolean(),
   units: z.array(unitResponse),
   version: z.number().int(),
